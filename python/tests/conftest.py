@@ -115,6 +115,9 @@ CREATE TABLE Pagamentos (ID_Pagamentos TEXT PRIMARY KEY, ID_Assinaturas TEXT,
 CREATE TABLE Sessoes (ID_Sessoes TEXT PRIMARY KEY, ID_Usuarios TEXT, UserAgent TEXT,
   CriadaEm TEXT DEFAULT CURRENT_TIMESTAMP, UltimaAtividadeEm TEXT DEFAULT CURRENT_TIMESTAMP,
   ExpiraEm TEXT, RevogadaEm TEXT);
+CREATE TABLE Status_Candidatura (ID_Status_Candidatura INTEGER PRIMARY KEY, Codigo TEXT, Descricao TEXT);
+INSERT INTO Status_Candidatura VALUES (1,'ENVIADA','Enviada'),(2,'EM_ANALISE','Em análise'),(3,'TRIAGEM','Triagem'),
+  (4,'ENTREVISTA','Entrevista'),(5,'APROVADA','Aprovada'),(6,'RECUSADA','Recusada'),(7,'CANCELADA','Cancelada');
 CREATE TABLE Audit_Logs (ID_Audit_Logs TEXT PRIMARY KEY, ID_Usuarios TEXT, Acao TEXT,
   Recurso TEXT, RecursoId TEXT, RequestId TEXT, UserAgent TEXT, ValorAnterior TEXT,
   ValorNovo TEXT, CriadoEm TEXT DEFAULT CURRENT_TIMESTAMP);

@@ -44,7 +44,8 @@ try:
     path=f'/ats/candidaturas/{a}/scorecards/{mid}/avaliacoes'
     score=call(e1,'POST',path,201,json={'notas':[4,2],'parecer':'Boa base','recomendacao':'Aprovar'});assert score['Media']==3.5
     assert call(r1,'GET',path)['bloqueado'] is True
-    assert call(c1,'GET',f'/candidaturas/{a}')['ID_Status_Candidatura']==2
+    # Mover para a etapa "Triagem" do kanban atualiza o status visto pelo candidato.
+    assert call(c1,'GET',f'/candidaturas/{a}')['ID_Status_Candidatura']==3
     call(c1,'GET',path,403);call(e2,'GET',path,403)
     call(r1,'POST',path,201,json={'notas':[2,4],'parecer':'Avaliar evolução','recomendacao':'Avaliar'})
     assert call(r1,'GET',path)['media']==3
@@ -72,6 +73,17 @@ try:
     assert call(e1,'GET','/ats/talentos')['total']==0
     call(e1,'POST',f'/ats/talentos/{cid}/convites',403,json={'id_vaga':v})
     call(e1,'DELETE',f'/ats/pools/{pid}')
+    # Mudar o status pelo painel move o card para a etapa correspondente do kanban.
+    a2=call(c2,'POST','/candidaturas',201,json={'id_vaga':v})['ID_Candidaturas']
+    def etapa_do_card():
+        pipeline=call(e1,'GET',f'/ats/vagas/{v}/pipeline')
+        etapa=next(c['ID_Etapa'] for c in pipeline['cards'] if c['ID_Candidaturas']==a2)
+        return next(e['Nome'] for e in pipeline['etapas'] if e['ID_Etapa']==etapa)
+    call(e1,'PATCH',f'/candidaturas/{a2}/status?id_status_candidatura=3')
+    call(e1,'POST',f'/ats/vagas/{v}/inicializar')
+    assert etapa_do_card()=='Triagem'
+    call(e1,'PATCH',f'/candidaturas/{a2}/status?id_status_candidatura=4')
+    assert etapa_do_card()=='Entrevista RH'
     # Request from the same real authenticated browser without CSRF must fail.
     bad=httpx.Client(base_url=API,cookies=e1.cookies,trust_env=False)
     assert bad.post('/ats/pools',json={'nome':'Sem CSRF'}).status_code==403;bad.close()

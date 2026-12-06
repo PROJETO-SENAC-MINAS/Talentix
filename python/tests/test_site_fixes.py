@@ -1,0 +1,66 @@
+"""Regressões das correções de site (dez/2026): ATS x status, arquivamento e etapas."""
+
+from app.routers.ats import status_por_etapa
+
+
+def _colunas_arquivamento(db):
+    for tabela in ("Usuarios", "Candidatos", "Empresas", "Administradores", "Recrutadores"):
+        colunas = {linha[1] for linha in db.execute(f"PRAGMA table_info({tabela})")}
+        if "DeletadoEm" not in colunas:
+            db.execute(f"ALTER TABLE {tabela} ADD COLUMN DeletadoEm TEXT")
+    db.commit()
+
+
+def test_etapa_do_kanban_define_status_da_candidatura():
+    assert status_por_etapa("Novos") == 2
+    assert status_por_etapa("Triagem") == 3
+    assert status_por_etapa("Entrevista RH") == 4
+    assert status_por_etapa("Entrevista técnica") == 4
+    assert status_por_etapa("Proposta") == 4
+    assert status_por_etapa("Contratado") == 5
+    assert status_por_etapa(None) == 2
+
+
+def test_admin_arquiva_usuario_sem_apagar_historico(ambiente, autenticar):
+    c, db = ambiente
+    _colunas_arquivamento(db)
+    autenticar(c, "ua", "administrador")
+    assert c.delete("/admin/usuarios/uc2").status_code == 400
+    resposta = c.delete("/admin/usuarios/uc2?confirmar=true")
+    assert resposta.status_code == 200, resposta.text
+    usuario = db.execute("SELECT Ativo, DeletadoEm FROM Usuarios WHERE ID_Usuarios='uc2'").fetchone()
+    assert usuario["Ativo"] == 0 and usuario["DeletadoEm"]
+    assert db.execute("SELECT Ativo FROM Candidatos WHERE ID_Usuarios='uc2'").fetchone()["Ativo"] == 0
+    assert db.execute("SELECT COUNT(*) FROM Candidaturas WHERE ID_Candidaturas='ca2'").fetchone()[0] == 1
+
+
+def test_admin_arquiva_empresa_e_tira_vagas_do_ar(ambiente, autenticar):
+    c, db = ambiente
+    _colunas_arquivamento(db)
+    autenticar(c, "ua", "administrador")
+    resposta = c.delete("/admin/empresas/e2?confirmar=true")
+    assert resposta.status_code == 200, resposta.text
+    assert db.execute("SELECT Ativo FROM Empresas WHERE ID_Empresas='e2'").fetchone()["Ativo"] == 0
+    assert db.execute("SELECT Ativo FROM Vagas WHERE ID_Empresas='e2'").fetchone()["Ativo"] == 0
+    assert db.execute("SELECT COUNT(*) FROM Candidaturas WHERE ID_Vagas='v2'").fetchone()[0] == 1
+
+
+def test_detalhe_da_candidatura_traz_nome_do_candidato(ambiente, autenticar):
+    c, _ = ambiente
+    autenticar(c, "ue1", "empresa")
+    resposta = c.get("/candidaturas/ca1")
+    assert resposta.status_code == 200, resposta.text
+    assert resposta.json()["NomeCandidato"] == "uc1"
+    assert resposta.json()["TituloVaga"] == "Vaga 1"
+
+
+def test_nova_etapa_encerra_as_anteriores(ambiente, autenticar):
+    c, db = ambiente
+    db.execute("INSERT INTO Etapas_Processo VALUES ('et1', 'ca1', 2, 'Triagem', 1, CURRENT_TIMESTAMP, NULL)")
+    db.commit()
+    autenticar(c, "ue1", "empresa")
+    resposta = c.post("/candidaturas/ca1/etapas", json={"nome": "Entrevista", "ordem": 2})
+    assert resposta.status_code == 201, resposta.text
+    assert resposta.json()["ID_Status_Etapa"] == 2
+    anterior = db.execute("SELECT ID_Status_Etapa, FimEm FROM Etapas_Processo WHERE ID_Etapas_Processo='et1'").fetchone()
+    assert anterior["ID_Status_Etapa"] == 3 and anterior["FimEm"]

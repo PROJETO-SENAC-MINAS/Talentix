@@ -161,7 +161,15 @@ async def _checar_acesso_candidatura(candidatura: dict, sessao: dict) -> None:
 
 @router.get("/candidaturas/{id_candidatura}", tags=["Candidaturas"])
 async def obter_candidatura(id_candidatura: str, sessao: dict = Depends(usuario_atual)):
-    candidatura = await fetch_one("SELECT * FROM Candidaturas WHERE ID_Candidaturas=%s AND Ativo=1", (id_candidatura,))
+    candidatura = await fetch_one(
+        """SELECT c.*, u.Nome AS NomeCandidato, v.Titulo AS TituloVaga
+           FROM Candidaturas c
+           JOIN Candidatos perfil ON perfil.ID_Candidatos = c.ID_Candidatos
+           JOIN Usuarios u ON u.ID_Usuarios = perfil.ID_Usuarios
+           JOIN Vagas v ON v.ID_Vagas = c.ID_Vagas
+           WHERE c.ID_Candidaturas=%s AND c.Ativo=1""",
+        (id_candidatura,),
+    )
     if not candidatura:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Candidatura não encontrada.")
     await _checar_acesso_candidatura(candidatura, sessao)
@@ -248,10 +256,17 @@ async def criar_etapa(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Candidatura não encontrada.")
     await _checar_acesso_candidatura(candidatura, sessao)
 
+    # Avançar para uma nova etapa encerra as anteriores que ainda estavam abertas,
+    # para o candidato nunca ver duas etapas "Em andamento" ao mesmo tempo.
+    await execute(
+        """UPDATE Etapas_Processo SET ID_Status_Etapa=3, FimEm=COALESCE(FimEm, NOW())
+           WHERE ID_Candidaturas=%s AND Ordem<%s AND ID_Status_Etapa IN (1, 2)""",
+        (id_candidatura, dados.ordem),
+    )
     id_etapa = novo_uuid()
     await execute(
-        """INSERT INTO Etapas_Processo (ID_Etapas_Processo, ID_Candidaturas, ID_Status_Etapa, Nome, Ordem)
-           VALUES (%s, %s, 1, %s, %s)""",
+        """INSERT INTO Etapas_Processo (ID_Etapas_Processo, ID_Candidaturas, ID_Status_Etapa, Nome, Ordem, InicioEm)
+           VALUES (%s, %s, 2, %s, %s, NOW())""",
         (id_etapa, id_candidatura, dados.nome, dados.ordem),
     )
     return await fetch_one("SELECT * FROM Etapas_Processo WHERE ID_Etapas_Processo=%s", (id_etapa,))

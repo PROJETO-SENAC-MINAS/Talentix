@@ -19,6 +19,19 @@ def unpack(d): return json.loads(d) if isinstance(d,str) else d
 
 def fail(code,message): raise HTTPException(code,message)
 
+# Ligação entre o status da candidatura (painel) e a etapa do kanban (ATS).
+ETAPA_POR_STATUS={3:'triagem',4:'entrevista',5:'contratad'}
+
+
+def status_por_etapa(nome:str)->int:
+    """Status da candidatura que corresponde a uma etapa ativa do kanban."""
+    n=(nome or '').lower()
+    if 'contratad' in n: return 5
+    if 'entrevista' in n or 'proposta' in n: return 4
+    if 'triagem' in n: return 3
+    return 2
+
+
 async def company(s, id_empresa=None):
     if s['tipo_usuario']=='administrador':
         if not id_empresa: fail(422,'Selecione a empresa para o acesso administrativo.')
@@ -109,8 +122,11 @@ async def initialize(id:str,request:Request,s:dict=Depends(rh)):
     for i,c in enumerate(rows):
         if await fetch_one('SELECT ID_Candidaturas FROM ATS_Cards WHERE ID_Candidaturas=%s FOR UPDATE',(c['ID_Candidaturas'],)): continue
         state={5:'aprovado',6:'reprovado',7:'desistente'}.get(c['ID_Status_Candidatura'],'ativo')
-        await execute('INSERT INTO ATS_Cards(ID_Candidaturas,ID_Etapa,Ordem,Estado,EntradaEm) VALUES (%s,%s,%s,%s,%s)',(c['ID_Candidaturas'],stages[0]['ID_Etapa'],i,state,c['CriadaEm']))
-        await event(c['ID_Candidaturas'],'ats.entrada',None,{'etapa':stages[0]['ID_Etapa'],'estado':state,'NomeEtapa':stages[0]['Nome']},s,request)
+        # O card entra na etapa que corresponde ao status atual (ex.: "Entrevista" → Entrevista RH).
+        keyword=ETAPA_POR_STATUS.get(c['ID_Status_Candidatura'])
+        stage=next((t for t in stages if keyword and keyword in (t['Nome'] or '').lower()),stages[0])
+        await execute('INSERT INTO ATS_Cards(ID_Candidaturas,ID_Etapa,Ordem,Estado,EntradaEm) VALUES (%s,%s,%s,%s,%s)',(c['ID_Candidaturas'],stage['ID_Etapa'],i,state,c['CriadaEm']))
+        await event(c['ID_Candidaturas'],'ats.entrada',None,{'etapa':stage['ID_Etapa'],'estado':state,'NomeEtapa':stage['Nome']},s,request)
     return {'mensagem':'Pipeline atualizado; histórico preservado.'}
 
 @router.get('/vagas/{id}/pipeline')
@@ -169,7 +185,7 @@ async def move(id:str,d:Move,request:Request,s:dict=Depends(rh)):
     for i,cid in enumerate(ordered):
         if cid==id: await execute('UPDATE ATS_Cards SET Ordem=%s WHERE ID_Candidaturas=%s',(i,cid))
         else: await execute('UPDATE ATS_Cards SET Ordem=%s,Versao=Versao+1 WHERE ID_Candidaturas=%s',(i,cid))
-    status={'ativo':2,'aprovado':5,'reprovado':6,'retirado':7,'desistente':7}[d.estado]
+    status=status_por_etapa(target['Nome']) if d.estado=='ativo' else {'aprovado':5,'reprovado':6,'retirado':7,'desistente':7}[d.estado]
     await execute('UPDATE Candidaturas SET ID_Status_Candidatura=%s WHERE ID_Candidaturas=%s',(status,id))
     new=await fetch_one('SELECT * FROM ATS_Cards WHERE ID_Candidaturas=%s',(id,))
     previous=await fetch_one('SELECT Nome FROM ATS_Etapas WHERE ID_Etapa=%s',(old['ID_Etapa'],))
@@ -179,7 +195,7 @@ async def move(id:str,d:Move,request:Request,s:dict=Depends(rh)):
 @router.get('/candidaturas/{id}/historico')
 async def history(id:str,s:dict=Depends(rh)):
     await application(id,s)
-    return await fetch_all('SELECT * FROM ATS_Eventos WHERE ID_Candidaturas=%s ORDER BY Sequencia',(id,))
+    return await fetch_all('SELECT ev.*,u.Nome AS NomeUsuario FROM ATS_Eventos ev LEFT JOIN Usuarios u ON u.ID_Usuarios=ev.ID_Usuarios WHERE ev.ID_Candidaturas=%s ORDER BY ev.Sequencia',(id,))
 
 class Criterion(BaseModel):
     nome: str=Field(min_length=1,max_length=150,pattern=r'.*\S.*')
@@ -402,13 +418,26 @@ async def invite(cid:str,d:Invite,request:Request,s:dict=Depends(rh)):
 
 
 async def sync_legacy(id,status,s,request):
-    """Legacy cancellation/status still records the ATS transition, never deletes it."""
+    """Legacy cancellation/status still records the ATS transition, never deletes it.
+
+    When the status names a stage (triagem, entrevista, aprovada), the card follows it,
+    so the kanban and the application status never tell different stories."""
     old=await fetch_one('SELECT * FROM ATS_Cards WHERE ID_Candidaturas=%s FOR UPDATE',(id,))
     if not old: return
     state={5:'aprovado',6:'reprovado',7:'desistente'}.get(status,'ativo')
     if status==6 and not (old.get('Motivo') or '').strip():
         fail(422,'Use o Pipeline ATS para reprovar e informar o motivo.')
-    await execute('UPDATE ATS_Cards SET Estado=%s,Versao=Versao+1 WHERE ID_Candidaturas=%s',(state,id))
+    target_id=old['ID_Etapa']
+    keyword=ETAPA_POR_STATUS.get(status)
+    if keyword:
+        c=await fetch_one('SELECT ID_Vagas FROM Candidaturas WHERE ID_Candidaturas=%s',(id,))
+        target=await fetch_one("SELECT ID_Etapa FROM ATS_Etapas WHERE ID_Vagas=%s AND Ativa=1 AND LOWER(Nome) LIKE %s ORDER BY Ordem,ID_Etapa LIMIT 1",(c['ID_Vagas'],f'%{keyword}%'))
+        if target: target_id=target['ID_Etapa']
+    if target_id!=old['ID_Etapa']:
+        await execute('UPDATE ATS_Cards SET Estado=%s,ID_Etapa=%s,EntradaEm=NOW(),Versao=Versao+1 WHERE ID_Candidaturas=%s',(state,target_id,id))
+    else:
+        await execute('UPDATE ATS_Cards SET Estado=%s,Versao=Versao+1 WHERE ID_Candidaturas=%s',(state,id))
     new=await fetch_one('SELECT * FROM ATS_Cards WHERE ID_Candidaturas=%s',(id,))
     etapa=await fetch_one('SELECT Nome FROM ATS_Etapas WHERE ID_Etapa=%s',(old['ID_Etapa'],))
-    await event(id,'ats.status',{**old,'NomeEtapa':etapa['Nome']},{**new,'NomeEtapa':etapa['Nome']},s,request)
+    nova=await fetch_one('SELECT Nome FROM ATS_Etapas WHERE ID_Etapa=%s',(new['ID_Etapa'],))
+    await event(id,'ats.status',{**old,'NomeEtapa':etapa['Nome']},{**new,'NomeEtapa':nova['Nome']},s,request)
