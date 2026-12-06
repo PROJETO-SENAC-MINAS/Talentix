@@ -512,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
     modalSucesso.classList.remove('show');
     recuperarEmailInput.value = '';
     limparErro(recuperarEmailInput, $('#erroRecuperarEmail'));
+    $('#erroRecuperarEnvio')?.classList.remove('show');
     setTimeout(() => recuperarEmailInput.focus(), 150);
   }
 
@@ -546,34 +547,29 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!ok) return;
 
     btnRecuperarSubmit.setAttribute('data-loading', 'true');
+    const erroEnvio = $('#erroRecuperarEnvio');
+    erroEnvio.classList.remove('show');
 
     try {
-      // TODO_API (backend): este endpoint ainda não existe em auth.py.
-      // Sugestão de implementação:
-      //   POST /auth/recuperar-senha { email }
-      //     -> gera token (itsdangerous, mesma lib da sessão), grava
-      //        ou embute o token assinado, envia link por e-mail via
-      //        app/core/notificar.py (respeitando SMTP_ENABLED).
-      //   POST /auth/redefinir-senha { token, nova_senha }
-      //     -> valida o token e faz UPDATE Usuarios SET SenhaHash=...
+      // A API responde da mesma forma exista ou não o e-mail (não revela contas).
       const resposta = await fetch(`${API_BASE_URL}/auth/recuperar-senha`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: recuperarEmailInput.value.trim() }),
       });
-
-      // Por segurança, tratamos 404 (endpoint ainda não implementado)
-      // e 2xx da mesma forma visível ao usuário: nunca revelamos se o
-      // e-mail existe ou não na base.
-      if (resposta.status === 404) {
-        console.warn('Endpoint /auth/recuperar-senha ainda não implementado na API.');
+      if (!resposta.ok) {
+        const corpo = await resposta.json().catch(() => ({}));
+        throw new Error(extrairMensagemErro(corpo, 'Não foi possível enviar o link agora. Tente novamente em alguns minutos.'));
       }
-    } catch (erro) {
-      console.error('Falha ao conectar com a API:', erro);
-    } finally {
-      btnRecuperarSubmit.removeAttribute('data-loading');
       formRecuperar.style.display = 'none';
       modalSucesso.classList.add('show');
+    } catch (erro) {
+      erroEnvio.textContent = erro instanceof TypeError
+        ? 'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.'
+        : erro.message;
+      erroEnvio.classList.add('show');
+    } finally {
+      btnRecuperarSubmit.removeAttribute('data-loading');
     }
   });
 
