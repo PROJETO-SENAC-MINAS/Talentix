@@ -27,6 +27,8 @@ for(const width of [390,768,1280,1440]){
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Pipeline reflow '+width);await audit(page,'pipeline-'+width);
  await page.locator('[data-move="ca1"]').focus();await page.keyboard.press('Enter');await page.locator('#atsCardDialog[open]').waitFor();await page.locator('#atsCardEtapa').selectOption('s2');await page.locator('#atsCardNotas').fill('Observação interna');await audit(page,'card-'+width);
  await page.locator('#atsCardSalvar').focus();await page.keyboard.press('Enter');await page.locator('#atsCardDialog').waitFor({state:'hidden'});assert.equal(card.ID_Etapa,'s2');
+ // Espera o pipeline recarregar com o card na nova etapa antes de arrastar (no CI o recarregamento é mais lento).
+ await page.waitForFunction(()=>document.querySelector('[data-column="s2"] [data-card="ca1"]'));
  // Exercise the actual HTML drag/drop handlers with a browser DataTransfer.
  await page.evaluate(()=>{const item=document.querySelector('[data-card="ca1"]'),target=document.querySelector('[data-column="s1"]'),data=new DataTransfer();item.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:data}));target.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:data}));target.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:data}));});
  await page.waitForFunction(()=>document.querySelector('[data-column="s1"] [data-card="ca1"]'));assert.equal(card.ID_Etapa,'s1');

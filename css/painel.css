@@ -142,7 +142,7 @@ body[data-painel] :is(#processoEtapas, #processoEntrevistas) { margin-bottom: 20
 }
 
 /* Campo de arquivo traduzido (js/config.js → TalentixArquivo). */
-.file-picker{position:relative;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 14px;border:1.5px dashed var(--border);border-radius:var(--radius);background:var(--panel);transition:border-color .15s,background-color .15s}
+.file-picker{position:relative;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 14px;border:1.5px dashed var(--border);border-radius:var(--radius);background:var(--panel)}
 .file-picker--arrastando{border-color:var(--accent);background:var(--accent-soft)}
 .file-picker__dica{font-size:13px;color:var(--text-muted)}
 .file-picker__name{flex-basis:100%}
