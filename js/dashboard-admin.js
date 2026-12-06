@@ -35,11 +35,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderUsuarios(lista) {
     $('#usuariosAdmin').innerHTML = lista.length ? lista.map(u =>
-      '<tr><td><strong>' + esc(u.Nome) + '</strong>' + (u.EhUsuarioAtual ? '<span class="mini-label">Você</span>' : '') + '<small>' + esc(u.ID_Usuarios) + '</small></td>' +
+      '<tr><td><strong>' + esc(u.Nome) + '</strong>' + (u.EhUsuarioAtual ? '<span class="mini-label">Você</span>' : '') + '</td>' +
       '<td>' + esc(u.Email) + '<small>' + esc(u.Telefone || 'Sem telefone') + '</small></td>' +
       '<td>' + esc(u.Perfis) + '</td><td>' + badgeAtivo(Boolean(u.Ativo)) + '</td><td>' + esc(dataBR(u.CriadoEm)) + '</td>' +
       '<td><div class="table-actions"><button class="btn btn-secondary btn-small" data-u-edit="' + esc(u.ID_Usuarios) + '">Editar</button>' +
-      (u.EhUsuarioAtual ? '' : '<button class="btn btn-secondary btn-small" data-u-status="' + esc(u.ID_Usuarios) + '" data-ativo="' + (u.Ativo ? '0' : '1') + '">' + (u.Ativo ? 'Desativar' : 'Ativar') + '</button><button class="btn-danger-ghost btn-small" data-u-del="' + esc(u.ID_Usuarios) + '">Excluir</button>') +
+      (u.EhUsuarioAtual ? '' : '<button class="btn btn-secondary btn-small" data-u-status="' + esc(u.ID_Usuarios) + '" data-ativo="' + (u.Ativo ? '0' : '1') + '">' + (u.Ativo ? 'Desativar' : 'Ativar') + '</button>') +
       '</div></td></tr>'
     ).join('') : vazio(6,'Nenhum usuário encontrado.');
   }
@@ -58,14 +58,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#empresasAdmin').innerHTML = lista.length ? lista.map(e =>
       '<tr><td><strong>' + esc(e.NomeFantasia || e.RazaoSocial) + '</strong><small>' + esc(e.RazaoSocial) + '</small></td>' +
       '<td>' + esc(e.Cnpj) + '</td><td class="cell-wrap">' + esc(e.Descricao || '—') + '</td>' +
-      '<td>' + esc(e.FuncionariosCadastrados ?? 0) + '<small>' + esc(e.VagasAtivas ?? 0) + ' vaga(s) ativa(s)</small></td>' +
+      '<td>' + esc(e.FuncionariosCadastrados ?? 0) + '<small>' + esc(TalentixFormato.plural(e.VagasAtivas ?? 0, 'vaga ativa', 'vagas ativas')) + '</small></td>' +
       '<td class="cell-wrap">' + esc(e.Endereco || '—') + '</td>' +
       '<td><strong>' + esc(e.NomeResponsavel) + '</strong><small>' + esc(e.EmailResponsavel) + (e.TelefoneResponsavel ? ' · ' + esc(e.TelefoneResponsavel) : '') + '</small></td>' +
       '<td>' + (e.Verificada ? '<span class="badge">Verificada</span>' : '<span class="badge badge-warning">Não verificada</span>') + ' ' + badgeAtivo(Boolean(e.Ativo)) + '</td>' +
       '<td><div class="table-actions"><button class="btn btn-secondary btn-small" data-e-edit="' + esc(e.ID_Empresas) + '">Editar</button>' +
       (e.Verificada ? '' : '<button class="btn btn-primary btn-small" data-e-check="' + esc(e.ID_Empresas) + '">Verificar</button>') +
       '<button class="btn btn-secondary btn-small" data-e-status="' + esc(e.ID_Empresas) + '" data-ativo="' + (e.Ativo ? '0' : '1') + '">' + (e.Ativo ? 'Desativar' : 'Ativar') + '</button>' +
-      '<button class="btn-danger-ghost btn-small" data-e-del="' + esc(e.ID_Empresas) + '">Excluir</button></div></td></tr>'
+      '</div></td></tr>'
     ).join('') : vazio(8,'Nenhuma empresa encontrada.');
   }
 
@@ -134,20 +134,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#buscaEmpresas').addEventListener('input',filtrarEmpresas);
 
   $('#usuariosAdmin').addEventListener('click',run(async e=>{
-    const edit=e.target.dataset.uEdit, stat=e.target.dataset.uStatus, del=e.target.dataset.uDel;
+    const edit=e.target.dataset.uEdit, stat=e.target.dataset.uStatus;
     if(edit){const u=usuarios.find(x=>x.ID_Usuarios===edit); if(!u)return; $('#usuarioId').value=u.ID_Usuarios;$('#usuarioNome').value=u.Nome||'';$('#usuarioEmail').value=u.Email||'';$('#usuarioTelefone').value=u.Telefone||'';$('#modalUsuario').showModal();}
     if(stat){const ativo=e.target.dataset.ativo==='1';await api('/admin/usuarios/'+stat+'/status',{method:'PATCH',body:JSON.stringify({ativo})});await Promise.all([carregarUsuarios(),metricas()]);toast(ativo?'Usuário ativado.':'Usuário desativado.');}
-    if(del){if(!confirm('Excluir permanentemente este usuário? Dados vinculados podem ser removidos em cascata.'))return;await api('/admin/usuarios/'+del+'?confirmar=true',{method:'DELETE'});await Promise.all([carregarUsuarios(),metricas()]);toast('Usuário excluído permanentemente.');}
+    
   }));
 
   $('#formUsuarioAdmin').addEventListener('submit',run(async e=>{e.preventDefault();await api('/admin/usuarios/'+$('#usuarioId').value,{method:'PUT',body:JSON.stringify({nome:$('#usuarioNome').value.trim(),email:$('#usuarioEmail').value.trim(),telefone:$('#usuarioTelefone').value.trim()||null})});$('#modalUsuario').close();await carregarUsuarios();toast('Usuário atualizado.');}));
 
   $('#empresasAdmin').addEventListener('click',run(async e=>{
-    const edit=e.target.dataset.eEdit, check=e.target.dataset.eCheck, stat=e.target.dataset.eStatus, del=e.target.dataset.eDel;
+    const edit=e.target.dataset.eEdit, check=e.target.dataset.eCheck, stat=e.target.dataset.eStatus;
     if(edit){const x=empresas.find(v=>v.ID_Empresas===edit);if(!x)return;$('#empresaId').value=x.ID_Empresas;$('#empresaRazao').value=x.RazaoSocial||'';$('#empresaFantasia').value=x.NomeFantasia||'';$('#empresaCnpj').value=x.Cnpj||'';$('#empresaSetor').value=x.Setor||'';$('#empresaPorte').value=x.Porte||'';$('#empresaSite').value=x.SiteUrl||'';$('#empresaEndereco').value=x.Endereco||'';$('#empresaDescricao').value=x.Descricao||'';$('#empresaVerificada').checked=Boolean(x.Verificada);$('#modalEmpresa').showModal();}
     if(check){await api('/empresas/'+check+'/verificar',{method:'PATCH'});await carregarEmpresas();toast('Empresa verificada.');}
     if(stat){const ativo=e.target.dataset.ativo==='1';await api('/admin/empresas/'+stat+'/status',{method:'PATCH',body:JSON.stringify({ativo})});await Promise.all([carregarEmpresas(),metricas()]);toast(ativo?'Empresa ativada.':'Empresa desativada.');}
-    if(del){if(!confirm('Excluir permanentemente esta empresa? Vagas e vínculos relacionados podem ser removidos.'))return;await api('/admin/empresas/'+del+'?confirmar=true',{method:'DELETE'});await Promise.all([carregarEmpresas(),metricas()]);toast('Empresa excluída permanentemente.');}
+    
   }));
 
   $('#formEmpresaAdmin').addEventListener('submit',run(async e=>{e.preventDefault();await api('/admin/empresas/'+$('#empresaId').value,{method:'PUT',body:JSON.stringify({razao_social:$('#empresaRazao').value.trim(),nome_fantasia:$('#empresaFantasia').value.trim()||null,cnpj:$('#empresaCnpj').value.trim(),descricao:$('#empresaDescricao').value.trim()||null,setor:$('#empresaSetor').value.trim()||null,porte:$('#empresaPorte').value.trim()||null,site_url:$('#empresaSite').value.trim()||null,endereco:$('#empresaEndereco').value.trim()||null,verificada:$('#empresaVerificada').checked})});$('#modalEmpresa').close();await carregarEmpresas();toast('Empresa atualizada.');}));

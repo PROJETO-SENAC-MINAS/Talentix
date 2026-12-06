@@ -101,11 +101,6 @@ async def editar_usuario_admin(
     )
     await registrar_auditoria(request, "ADMIN_USUARIO_EDITADO", "Usuarios", sessao["id_usuario"], id_usuario, usuario, atualizado)
     return atualizado
-    # retorno abaixo mantido inalcançável por compatibilidade de diff
-    return await fetch_one(
-        "SELECT ID_Usuarios, Nome, Email, Telefone, Ativo, CriadoEm, AtualizadoEm FROM Usuarios WHERE ID_Usuarios=%s",
-        (id_usuario,),
-    )
 
 
 @router.patch("/usuarios/{id_usuario}/status")
@@ -142,14 +137,21 @@ async def excluir_usuario_admin(
     sessao: dict = Depends(exigir_tipo("administrador")),
 ):
     if not confirmar:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Confirmação obrigatória para exclusão permanente.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Confirmação obrigatória para arquivar.")
     if id_usuario == sessao["id_usuario"]:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Você não pode excluir sua própria conta administrativa.")
     if not await fetch_one("SELECT ID_Usuarios FROM Usuarios WHERE ID_Usuarios=%s", (id_usuario,)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Usuário não encontrado.")
-    await registrar_auditoria(request, "ADMIN_USUARIO_EXCLUIDO", "Usuarios", sessao["id_usuario"], id_usuario)
-    await execute("DELETE FROM Usuarios WHERE ID_Usuarios=%s", (id_usuario,))
-    return {"mensagem": "Usuário excluído permanentemente."}
+    # Exclusão física quebraria o histórico (candidaturas, auditoria, vínculos com empresas)
+    # e esbarra nas chaves estrangeiras; por isso a conta é arquivada: desativada e marcada.
+    await execute("UPDATE Usuarios SET Ativo=0, DeletadoEm=NOW() WHERE ID_Usuarios=%s", (id_usuario,))
+    for tabela in ("Candidatos", "Empresas", "Administradores", "Recrutadores"):
+        await execute(
+            f"UPDATE {tabela} SET Ativo=0, DeletadoEm=NOW() WHERE ID_Usuarios=%s",
+            (id_usuario,),
+        )
+    await registrar_auditoria(request, "ADMIN_USUARIO_EXCLUIDO", "Usuarios", sessao["id_usuario"], id_usuario, novo={"arquivado": True})
+    return {"mensagem": "Usuário arquivado: a conta foi desativada e o histórico foi preservado."}
 
 
 @router.get("/empresas")
@@ -230,12 +232,15 @@ async def excluir_empresa_admin(
     sessao: dict = Depends(exigir_tipo("administrador")),
 ):
     if not confirmar:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Confirmação obrigatória para exclusão permanente.")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Confirmação obrigatória para arquivar.")
     if not await fetch_one("SELECT ID_Empresas FROM Empresas WHERE ID_Empresas=%s", (id_empresa,)):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Empresa não encontrada.")
-    await registrar_auditoria(request, "ADMIN_EMPRESA_EXCLUIDA", "Empresas", sessao["id_usuario"], id_empresa)
-    await execute("DELETE FROM Empresas WHERE ID_Empresas=%s", (id_empresa,))
-    return {"mensagem": "Empresa excluída permanentemente."}
+    # Mesma regra dos usuários: a empresa é arquivada e suas vagas saem do ar,
+    # preservando candidaturas e auditoria.
+    await execute("UPDATE Empresas SET Ativo=0, DeletadoEm=NOW() WHERE ID_Empresas=%s", (id_empresa,))
+    await execute("UPDATE Vagas SET Ativo=0 WHERE ID_Empresas=%s", (id_empresa,))
+    await registrar_auditoria(request, "ADMIN_EMPRESA_EXCLUIDA", "Empresas", sessao["id_usuario"], id_empresa, novo={"arquivada": True})
+    return {"mensagem": "Empresa arquivada: as vagas saíram do ar e o histórico foi preservado."}
 
 
 @router.get("/auditoria")
