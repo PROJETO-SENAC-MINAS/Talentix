@@ -114,8 +114,11 @@ async def buscar(filtros: Annotated[FiltrosBusca, Query()], sessao=Depends(usuar
     for row in rows:
         required = await fetch_all("""SELECT h.ID_Habilidades,h.Nome,vh.NivelMinimo,vh.Obrigatoria FROM Vaga_Habilidades vh
             JOIN Habilidades h ON h.ID_Habilidades=vh.ID_Habilidades AND h.Ativo=1 WHERE vh.ID_Vagas=%s""", (row["ID_Vagas"],))
+        # "Atende" explica a compatibilidade ao candidato: quais habilidades da vaga ele já cobre.
+        for skill in required:
+            skill["Atende"] = bool(candidate) and skill["ID_Habilidades"] in skills and skills[skill["ID_Habilidades"]] >= (skill["NivelMinimo"] or 0)
         row["habilidades"] = required
-        row["compatibilidade"] = round(100 * sum(s["ID_Habilidades"] in skills and skills[s["ID_Habilidades"]] >= (s["NivelMinimo"] or 0) for s in required) / len(required)) if candidate and required else None
+        row["compatibilidade"] = round(100 * sum(s["Atende"] for s in required) / len(required)) if candidate and required else None
         row["ja_candidatado"] = bool(candidate and await fetch_one("SELECT ID_Candidaturas FROM Candidaturas WHERE ID_Candidatos=%s AND ID_Vagas=%s AND Ativo=1", (candidate["ID_Candidatos"], row["ID_Vagas"])))
     return {"resultados": rows, "total": total["total"], "pagina": filtros.pagina, "por_pagina": filtros.por_pagina,
             "compatibilidade_base": "Correspondência de habilidades e níveis cadastrados; não é previsão de contratação."}

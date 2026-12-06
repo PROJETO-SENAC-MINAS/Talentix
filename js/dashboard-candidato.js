@@ -981,8 +981,9 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#painelFiltrosVagas').hidden = !aberto;
     $('#opcoesBuscaSalva').hidden = !aberto;
     botaoFiltros.setAttribute('aria-expanded', String(aberto));
-    botaoFiltros.setAttribute('aria-label', aberto ? 'Ocultar filtros e opções de busca' : 'Mostrar filtros e opções de busca');
   }
+  // Filtros rápidos aplicam na hora; os demais continuam no botão "Buscar vagas".
+  ['fvModalidade','fvNivel','fvOrdenar'].forEach(id => $('#'+id)?.addEventListener('change', () => carregarVagas()));
   botaoFiltros?.addEventListener('click', () => alternarOpcoesBusca(botaoFiltros.getAttribute('aria-expanded') !== 'true'));
   if (Object.keys(camposBusca).some(key => key !== 'palavra_chave' && queryInicial.has(key))) alternarOpcoesBusca(true);
   function filtrosAtuais() {
@@ -1024,39 +1025,79 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function faixaSalarialTexto(v) {
+    if (v.SalarioConfidencial) return 'Salário confidencial';
+    const brl = n => Number(n).toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0});
+    if (v.SalarioMin && v.SalarioMax) return `${brl(v.SalarioMin)} a ${brl(v.SalarioMax)}`;
+    if (v.SalarioMin) return `A partir de ${brl(v.SalarioMin)}`;
+    if (v.SalarioMax) return `Até ${brl(v.SalarioMax)}`;
+    return 'Salário a combinar';
+  }
+
+  function publicadaHa(v) {
+    const data = TalentixFormato.paraData(v.PublicadaEm || v.CriadoEm);
+    if (!data) return '';
+    const dias = Math.floor((Date.now() - data.getTime()) / 86400000);
+    if (dias <= 0) return 'Publicada hoje';
+    if (dias === 1) return 'Publicada ontem';
+    return `Publicada há ${dias} dias`;
+  }
+
+  function habilidadesDaVaga(v) {
+    return (v.habilidades || []).map(h => ({nome: h.Nome || h.NomeHabilidade, atende: Boolean(h.Atende)})).filter(h => h.nome);
+  }
+
+  // Compatibilidade com explicação: quais habilidades pedidas o candidato já tem.
+  function compatibilidadeHtml(v) {
+    if (v.compatibilidade == null) return '';
+    const habilidades = habilidadesDaVaga(v);
+    const atendidas = habilidades.filter(h => h.atende).length;
+    const valor = Math.max(0, Math.min(100, Number(v.compatibilidade)));
+    return `<div class="job-match">
+        <p class="job-match__valor"><strong>${valor}% compatível</strong> · você tem ${atendidas} de ${TalentixFormato.plural(habilidades.length, 'habilidade pedida', 'habilidades pedidas')}</p>
+        <span class="job-match__barra" aria-hidden="true"><span style="width:${valor}%"></span></span>
+      </div>`;
+  }
+
+  function habilidadesHtml(v) {
+    const habilidades = habilidadesDaVaga(v);
+    if (!habilidades.length) return '<p class="list-item__meta">Habilidades não informadas pela empresa.</p>';
+    const comCompatibilidade = v.compatibilidade != null;
+    return `<ul class="job-skills" aria-label="Habilidades pedidas">${habilidades.map(h => comCompatibilidade
+      ? `<li class="${h.atende ? 'atende' : 'falta'}"><span aria-hidden="true">${h.atende ? '✓' : '+'}</span> ${escapeHtml(h.nome)}<span class="visually-hidden">${h.atende ? ' (você tem)' : ' (ainda não está no seu perfil)'}</span></li>`
+      : `<li>${escapeHtml(h.nome)}</li>`).join('')}</ul>`;
+  }
+
   function renderizarVagas(vagas) {
     const container = $('#listaVagas');
     if (vagas.length === 0) {
-      container.innerHTML = '<p class="empty-state">Nenhuma vaga encontrada com esses filtros.</p>';
+      container.innerHTML = '<p class="empty-state">Nenhuma vaga encontrada com esses filtros. Tente remover algum filtro ou buscar por outra palavra.</p>';
       return;
     }
 
     container.innerHTML = vagas.map((v) => {
       const jaCandidatado = idsVagasCandidatadas.has(v.ID_Vagas);
-      const faixaSalarial = v.SalarioConfidencial
-        ? 'Salário confidencial'
-        : (v.SalarioMin || v.SalarioMax)
-          ? `R$ ${Number(v.SalarioMin || 0).toLocaleString('pt-BR')} — R$ ${Number(v.SalarioMax || 0).toLocaleString('pt-BR')}`
-          : '';
-
       return `
-        <div class="list-item">
+        <article class="list-item job-card">
           <div class="list-item__main">
-            <p class="list-item__title">${escapeHtml(v.Titulo)}</p>
-            <p class="list-item__sub">${[v.NomeEmpresa, v.Modalidade, v.Nivel, v.Localizacao].filter(Boolean).map(escapeHtml).join(' · ')}</p>
-            <p class="list-item__meta">Habilidades: ${(v.habilidades || []).map(h => escapeHtml(h.Nome)).join(', ') || 'Não informadas'}</p>
-            ${v.compatibilidade != null ? `<p>Compatibilidade de habilidades: ${v.compatibilidade}%</p>` : ''}
-            ${faixaSalarial ? `<p class="list-item__meta">${escapeHtml(faixaSalarial)}</p>` : ''}
+            <p class="job-card__empresa">${escapeHtml(v.NomeEmpresa || '')}</p>
+            <h2 class="list-item__title job-card__titulo">${escapeHtml(v.Titulo)}</h2>
+            <p class="list-item__sub">${[v.Modalidade, v.Nivel, v.Localizacao].filter(Boolean).map(escapeHtml).join(' · ')}</p>
+            <p class="job-card__fatos"><span>${escapeHtml(faixaSalarialTexto(v))}</span>${publicadaHa(v) ? `<span>${escapeHtml(publicadaHa(v))}</span>` : ''}</p>
+            ${compatibilidadeHtml(v)}
+            ${habilidadesHtml(v)}
           </div>
-          <div class="list-item__actions">
-            <button type="button" class="btn btn-secondary" data-favoritar="${v.ID_Vagas}">Favoritar</button>
-            <button type="button" class="btn btn-secondary" data-ver-vaga="${v.ID_Vagas}">Ver detalhes</button>
-            <button type="button" class="btn btn-secondary" data-compartilhar="${v.ID_Vagas}">Compartilhar</button>
+          <div class="list-item__actions job-card__acoes">
             ${jaCandidatado
               ? '<span class="badge">Já candidatado</span>'
-              : `<button type="button" class="btn btn-primary" data-candidatar="${v.ID_Vagas}">Candidatar-se</button>`}
+              : `<button type="button" class="btn btn-primary" data-candidatar="${escapeHtml(v.ID_Vagas)}">Candidatar-se</button>`}
+            <button type="button" class="btn btn-secondary" data-ver-vaga="${escapeHtml(v.ID_Vagas)}">Ver detalhes</button>
+            <span class="job-card__extras">
+              <button type="button" class="btn-link" data-favoritar="${escapeHtml(v.ID_Vagas)}" aria-label="Favoritar ${escapeHtml(v.Titulo)}">Favoritar</button>
+              <button type="button" class="btn-link" data-compartilhar="${escapeHtml(v.ID_Vagas)}" aria-label="Compartilhar ${escapeHtml(v.Titulo)}">Compartilhar</button>
+            </span>
           </div>
-        </div>
+        </article>
       `;
     }).join('');
   }
@@ -1102,15 +1143,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  async function acoesSecundariasVaga(alvo) {
+    if (alvo.dataset.compartilhar) {
+      const url = new URL(location.href); url.search = new URLSearchParams({vaga:alvo.dataset.compartilhar}).toString();
+      try {if(navigator.share) await navigator.share({title:'Vaga no Talentix',url:url.href}); else {await navigator.clipboard.writeText(url.href); mostrarToast('Link da vaga copiado.');}} catch(error) {if(error.name!=='AbortError')mostrarToast('Não foi possível copiar. Use o endereço da página.','error');}
+    }
+    if (alvo.dataset.favoritar) { try { await api('/favoritos', {method:'POST',body:JSON.stringify({id_vaga:alvo.dataset.favoritar})}); mostrarToast('Vaga adicionada aos favoritos.'); } catch(error) { mostrarToast(error.message,'error'); } }
+  }
+
   $('#listaVagas')?.addEventListener('click', async (e) => {
     const idVer = e.target.getAttribute('data-ver-vaga');
     const idCandidatar = e.target.getAttribute('data-candidatar');
-    const idFavoritar = e.target.getAttribute('data-favoritar');
-    if (e.target.dataset.compartilhar) {
-      const url = new URL(location.href); url.search = new URLSearchParams({vaga:e.target.dataset.compartilhar}).toString();
-      try {if(navigator.share) await navigator.share({title:'Vaga no Talentix',url:url.href}); else {await navigator.clipboard.writeText(url.href); mostrarToast('Link da vaga copiado.');}} catch(error) {if(error.name!=='AbortError')mostrarToast('Não foi possível copiar. Use o endereço da página.','error');}
-    }
-    if (idFavoritar) { try { await api('/favoritos', {method:'POST',body:JSON.stringify({id_vaga:idFavoritar})}); mostrarToast('Vaga adicionada aos favoritos.'); } catch(error) { mostrarToast(error.message,'error'); } }
+    await acoesSecundariasVaga(e.target);
 
     if (idVer) {
       abrirDetalheVaga(idVer);
@@ -1159,17 +1203,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!vaga) return;
 
     const jaCandidatado = idsVagasCandidatadas.has(idVaga);
+    const etiquetas = [vaga.Modalidade, vaga.Nivel, vaga.TipoContrato, vaga.Localizacao, vaga.AreaProfissional].filter(Boolean);
 
     $('#modalVagaConteudo').innerHTML = `
+      ${vaga.NomeEmpresa ? `<p class="job-card__empresa">${escapeHtml(vaga.NomeEmpresa)}</p>` : ''}
       <h2 id="modalVagaTitulo">${escapeHtml(vaga.Titulo)}</h2>
-      <p class="list-item__sub" style="margin-bottom:16px;">
-        ${[vaga.Modalidade, vaga.Nivel, vaga.TipoContrato, vaga.Localizacao].filter(Boolean).map(escapeHtml).join(' · ')}
-      </p>
-      <p style="white-space:pre-line;">${escapeHtml(vaga.Descricao)}</p>
-      <div class="form-actions" style="margin-top:20px;">
+      ${etiquetas.length ? `<ul class="job-tags">${etiquetas.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
+      <p class="job-card__fatos"><span>${escapeHtml(faixaSalarialTexto(vaga))}</span>${publicadaHa(vaga) ? `<span>${escapeHtml(publicadaHa(vaga))}</span>` : ''}</p>
+      ${compatibilidadeHtml(vaga)}
+      <h3 class="job-detail__secao">Habilidades pedidas</h3>
+      ${habilidadesHtml(vaga)}
+      ${vaga.compatibilidade != null && vaga.compatibilidade < 100 ? '<p class="hint">Habilidades marcadas com + ainda não estão no seu perfil. Se você já as tem, adicione-as na aba Perfil.</p>' : ''}
+      <h3 class="job-detail__secao">Sobre a vaga</h3>
+      <p class="job-detail__descricao">${escapeHtml(vaga.Descricao || 'A empresa não incluiu uma descrição.')}</p>
+      <div class="form-actions job-detail__acoes">
         ${jaCandidatado
           ? '<span class="badge">Você já se candidatou a esta vaga</span>'
-          : `<button type="button" class="btn btn-primary" data-candidatar="${vaga.ID_Vagas}">Candidatar-se a esta vaga</button>`}
+          : `<button type="button" class="btn btn-primary" data-candidatar="${escapeHtml(vaga.ID_Vagas)}">Candidatar-se a esta vaga</button>`}
+        <button type="button" class="btn btn-secondary" data-favoritar="${escapeHtml(vaga.ID_Vagas)}">Favoritar</button>
+        <button type="button" class="btn btn-secondary" data-compartilhar="${escapeHtml(vaga.ID_Vagas)}">Compartilhar</button>
       </div>
     `;
     modalVaga.showModal();
@@ -1182,6 +1234,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#fecharModalVaga')?.addEventListener('click', fecharModalVaga);
   modalVaga?.addEventListener('click', (e) => { if (e.target === modalVaga) fecharModalVaga(); });
   $('#modalVagaConteudo')?.addEventListener('click', async (e) => {
+    await acoesSecundariasVaga(e.target);
     const id = e.target.getAttribute('data-candidatar');
     if (id) await candidatarSe(id, e.target);
   });
@@ -1189,6 +1242,18 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ============================================================
      MINHAS CANDIDATURAS
      ============================================================ */
+
+  // Andamento em passos: Enviada → Em análise → Triagem → Entrevista → resultado (5, 6 ou 7).
+  function linhaDoTempoCandidatura(status) {
+    const resultado = status >= 5 ? (statusCandidaturaMap[status] || 'Resultado') : 'Resultado';
+    const passos = [[1,'Enviada'],[2,'Em análise'],[3,'Triagem'],[4,'Entrevista'],[5,resultado]];
+    const atual = Math.min(Number(status) || 1, 5);
+    const encerrada = status >= 6;
+    return `<ol class="app-steps${encerrada ? ' app-steps--encerrada' : ''}" aria-label="Andamento da candidatura">${passos.map(([id, nome]) => {
+      const estado = id < atual ? 'feito' : id === atual ? 'atual' : 'futuro';
+      return `<li class="app-steps__item app-steps__item--${estado}"${estado === 'atual' ? ' aria-current="step"' : ''}><span class="app-steps__ponto" aria-hidden="true"></span><span class="app-steps__nome">${escapeHtml(nome)}</span></li>`;
+    }).join('')}</ol>`;
+  }
 
   async function carregarCandidaturas() {
     const container = $('#listaCandidaturas');
@@ -1205,11 +1270,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const statusTexto = statusCandidaturaMap[c.ID_Status_Candidatura] || `Status ${c.ID_Status_Candidatura}`;
 
         return `
-          <div class="list-item">
+          <div class="list-item application-card">
             <div class="list-item__main">
               <p class="list-item__title">${escapeHtml(c.TituloVaga)}</p>
+              <p class="list-item__sub">${[c.NomeEmpresa, c.ModalidadeVaga, c.LocalizacaoVaga].filter(Boolean).map(escapeHtml).join(' · ')}</p>
               <p class="list-item__meta">Candidatura enviada em ${formatarData(c.CriadaEm)}</p>
-              ${c.CurriculoUrl ? `<p><a href="${escapeHtml(Talentix.safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Currículo anexado</a></p>` : '<p>Nenhum currículo anexado.</p>'}
+              ${linhaDoTempoCandidatura(Number(c.ID_Status_Candidatura))}
+              ${c.CurriculoUrl ? `<p class="list-item__meta"><a href="${escapeHtml(Talentix.safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Currículo anexado</a></p>` : '<p class="list-item__meta">Nenhum currículo anexado.</p>'}
             </div>
             <div class="list-item__actions">
               <span class="badge status-${Number(c.ID_Status_Candidatura)}">${escapeHtml(statusTexto)}</span>

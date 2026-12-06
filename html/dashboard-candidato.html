@@ -67,6 +67,9 @@
               <p class="content__sub">Essas informações aparecem para as empresas quando você se candidata.</p>
             </div>
           </header>
+          <nav class="profile-index" aria-label="Seções do perfil">
+            <a href="#secaoCurriculos">Currículo</a><a href="#secaoDadosPerfil">Dados pessoais</a><a href="#secaoHabilidades">Habilidades</a><a href="#secaoIdiomas">Idiomas</a><a href="#secaoProjetos">Projetos</a><a href="#secaoExperiencias">Experiências</a><a href="#secaoFormacaoAcademica">Formação</a><a href="#secaoCertificados">Certificados</a>
+          </nav>
           <div class="card profile-resume-card" id="secaoCurriculos">
             <header class="curriculum-import-card__header">
               <div>
@@ -107,7 +110,7 @@
             <div class="inline-actions"><button type="button" id="verHistoricoCurriculos" class="btn btn-secondary">Histórico de versões</button></div>
             <div class="list" id="listaCurriculos"><p class="empty-state">Nenhum currículo enviado ainda.</p></div>
           </div>
-          <div class="card">
+          <div class="card" id="secaoDadosPerfil">
             <h2 class="section-subtitle">Seu perfil profissional</h2>
             <p id="completudeTexto" role="status">Calculando completude do perfil…</p>
             <progress id="completudeBarra" max="100" value="0" aria-label="Completude do perfil"></progress>
@@ -192,7 +195,7 @@
               </div>
             </form>
           </div>
-          <div class="card">
+          <div class="card" id="secaoHabilidades">
             <h2 class="section-subtitle">Habilidades técnicas</h2>
             <p class="content__sub" style="margin-top:-6px;">Adicione as tecnologias e competências que você domina.</p>
             <form id="formHabilidade" class="inline-form">
@@ -204,7 +207,7 @@
             </form>
             <ul class="chip-list" id="listaHabilidades"></ul>
           </div>
-          <div class="card"><h2 class="section-subtitle">Idiomas</h2>
+          <div class="card" id="secaoIdiomas"><h2 class="section-subtitle">Idiomas</h2>
             <form id="formIdioma" class="inline-form"><select id="idiomaCatalogo" aria-label="Idioma" required><option value="">Selecione um idioma</option></select><select id="idiomaNivel" aria-label="Proficiência" required><option value="basico">Básico</option><option value="intermediario">Intermediário</option><option value="avancado">Avançado</option><option value="fluente">Fluente</option><option value="nativo">Nativo</option></select><button class="btn btn-secondary" type="submit">Salvar idioma</button></form><div id="listaIdiomasProfissionais" class="list"></div>
           </div>
           <div class="card" id="secaoProjetos"><h2 class="section-subtitle">Projetos</h2>
@@ -217,7 +220,7 @@
               <div class="form-actions form-actions--start"><button class="btn btn-primary" type="submit">Salvar projeto</button><button class="btn btn-secondary" id="cancelarItem" type="button">Cancelar edição</button></div>
             </form><div id="listaItensProfissionais" class="list"></div>
           </div>
-          <div class="card">
+          <div class="card" id="secaoExperiencias">
             <h2 class="section-subtitle">Experiências profissionais</h2>
             <form id="formExperiencia" class="inline-form-stack">
               <div class="grid-2">
@@ -318,7 +321,7 @@
             </div>
             <div class="list" id="listaCursosAcademicos"></div>
           </div>
-          <div class="card">
+          <div class="card" id="secaoCertificados">
             <h2 class="section-subtitle">Certificados</h2>
             <div class="list" id="listaCertificados">
               <p class="empty-state">Nenhum certificado cadastrado ainda.</p>
@@ -341,15 +344,18 @@
                 <label class="visually-hidden" for="fvTitulo">Cargo ou palavra-chave</label>
                 <input type="search" id="fvTitulo" aria-label="Cargo ou palavra-chave" placeholder="Cargo ou palavra-chave" maxlength="200" list="cargosSugeridos"><datalist id="cargosSugeridos"></datalist>
                 <button type="submit" class="btn btn-primary">Buscar vagas</button>
-                <button type="button" class="btn btn-filter-settings" id="btnFiltrosVagas" aria-label="Mostrar filtros e opções de busca" aria-expanded="false" aria-controls="painelFiltrosVagas opcoesBuscaSalva">⋯</button>
+              </div>
+              <div class="job-quick-filters">
+                <select id="fvModalidade" aria-label="Modalidade"><option value="">Todas as modalidades</option><option value="Remoto">Remoto</option><option value="Híbrido">Híbrido</option><option value="Presencial">Presencial</option></select>
+                <select id="fvNivel" aria-label="Nível de experiência"><option value="">Todos os níveis</option><option value="Estágio">Estágio</option><option value="Júnior">Júnior</option><option value="Pleno">Pleno</option><option value="Sênior">Sênior</option></select>
+                <select id="fvOrdenar" aria-label="Ordenar resultados"><option value="relevancia">Mais relevantes e compatíveis</option><option value="data">Mais recentes</option><option value="salario">Maior salário</option></select>
+                <button type="button" class="btn btn-secondary btn-small" id="btnFiltrosVagas" aria-expanded="false" aria-controls="painelFiltrosVagas opcoesBuscaSalva">Mais filtros e buscas salvas</button>
               </div>
               <div id="painelFiltrosVagas" class="job-search-options" hidden>
                 <h2 class="section-subtitle">Refinar resultados</h2>
                 <div class="job-filter-grid">
                   <input type="text" id="fvCargo" aria-label="Cargo específico" placeholder="Filtrar por cargo" maxlength="200">
                   <input type="text" id="fvLocalizacao" aria-label="Localização" placeholder="Localização">
-                  <select id="fvModalidade" aria-label="Modalidade"><option value="">Todas as modalidades</option><option value="Remoto">Remoto</option><option value="Híbrido">Híbrido</option><option value="Presencial">Presencial</option></select>
-                  <select id="fvNivel" aria-label="Nível de experiência"><option value="">Todos os níveis</option><option value="Estágio">Estágio</option><option value="Júnior">Júnior</option><option value="Pleno">Pleno</option><option value="Sênior">Sênior</option></select>
                   <input id="fvSalarioMin" type="number" min="0" max="99999999" step="0.01" aria-label="Salário mínimo" placeholder="Salário mínimo">
                   <input id="fvSalarioMax" type="number" min="0" max="99999999" step="0.01" aria-label="Salário máximo" placeholder="Salário máximo">
                   <input id="fvContrato" maxlength="50" aria-label="Tipo de contrato" placeholder="Tipo de contrato (CLT, PJ…) ">
@@ -357,7 +363,6 @@
                   <select id="fvDias" aria-label="Data de publicação"><option value="">Qualquer data</option><option value="1">Últimas 24 horas</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
                   <input id="fvHabilidades" maxlength="500" aria-label="Habilidades exigidas" placeholder="Habilidades (Python, SQL…) ">
                   <input id="fvArea" maxlength="100" aria-label="Área profissional" placeholder="Área profissional">
-                  <select id="fvOrdenar" aria-label="Ordenar resultados"><option value="relevancia">Ordenar por relevância</option><option value="data">Mais recentes</option><option value="salario">Maior salário</option></select>
                 </div>
                 <button type="submit" class="btn btn-secondary">Aplicar filtros</button>
               </div>

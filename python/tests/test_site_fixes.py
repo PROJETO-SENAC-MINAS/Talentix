@@ -98,3 +98,21 @@ def test_evolucao_semanal_do_admin(ambiente, autenticar):
     autenticar(c, "ue1", "empresa")
     assert c.get("/dashboard/admin/semanal").status_code == 403
 
+
+def test_busca_explica_compatibilidade_habilidade_por_habilidade(ambiente, autenticar):
+    c, db = ambiente
+    db.execute("INSERT INTO Habilidades(ID_Habilidades, Nome) VALUES ('h2', 'SQL')")
+    db.execute("INSERT INTO Vaga_Habilidades(ID_Vaga_Habilidades,ID_Vagas,ID_Habilidades,NivelMinimo) VALUES ('vhx1','v1','h',2)")
+    db.execute("INSERT INTO Vaga_Habilidades(ID_Vaga_Habilidades,ID_Vagas,ID_Habilidades,NivelMinimo) VALUES ('vhx2','v1','h2',1)")
+    db.execute("INSERT INTO Candidato_Habilidades(ID_Candidato_Habilidades,ID_Candidatos,ID_Habilidades,Nivel) VALUES ('chx','c1','h',3)")
+    db.commit()
+    autenticar(c, "uc1", "candidato")
+    vaga = next(v for v in c.get("/vagas/busca").json()["resultados"] if v["ID_Vagas"] == "v1")
+    atende = {h["Nome"]: h["Atende"] for h in vaga["habilidades"]}
+    assert atende == {"Python": True, "SQL": False}
+    assert vaga["compatibilidade"] == 50
+    # Visitante sem sessão não recebe compatibilidade nem "Atende" verdadeiro.
+    c.cookies.clear()
+    anonima = next(v for v in c.get("/vagas/busca").json()["resultados"] if v["ID_Vagas"] == "v1")
+    assert anonima["compatibilidade"] is None and not any(h["Atende"] for h in anonima["habilidades"])
+

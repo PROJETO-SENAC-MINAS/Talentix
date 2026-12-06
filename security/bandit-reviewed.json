@@ -57,15 +57,6 @@
       "reason": "IN contém somente marcadores %s gerados do tamanho da coorte; IDs são argumentos separados e a coorte foi limitada à empresa autorizada."
     },
     {
-      "file": "python/app/routers/busca.py",
-      "file_sha256": "9728bb2e0641879a2d9cd90fb695ccf409e0195ade1f63b292e4a08487a5e4b7",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "LOW",
-      "line": 108,
-      "reason": "Ordenação e subquery são fragmentos estáticos escolhidos por enum; candidato é argumento %s."
-    },
-    {
       "file": "python/app/routers/curriculo.py",
       "file_sha256": "08ade423e7d26e5297056b2f9a0d8ab563e384350bc01389a04497c52424af3d",
       "test_id": "B608",
@@ -280,6 +271,15 @@
       "confidence": "MEDIUM",
       "line": 180,
       "reason": "Única interpolação é o fragmento literal EntradaEm=NOW() escolhido por booleano; todos os dados são parametrizados."
+    },
+    {
+      "file": "python/app/routers/busca.py",
+      "file_sha256": "bf38d1b7a6595e10792c6433a45a2c507792309620f8a409c9dfeb564f60d849",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "line": 108,
+      "reason": "Ordenação e subquery são fragmentos estáticos escolhidos por enum; candidato é argumento %s."
     }
   ]
 }
