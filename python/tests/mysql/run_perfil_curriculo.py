@@ -39,7 +39,7 @@ class Client(httpx.Client):
 
 def account(role):
     c=Client(base_url=API,timeout=30,trust_env=False);clients.append(c)
-    email=role+'-'+str(len(clients))+'-'+nonce+'@november.example.com'
+    email=role+'-'+str(len(clients))+'-'+nonce+'@perfil.example.com'
     d={'nome':'Teste Novembro','email':email,'senha':'Novembro123!'}
     if role=='empresa':d.update(razao_social='Empresa Novembro',cnpj=str(int(uuid.uuid4().hex[:12],16)).zfill(14)[-14:])
     r=c.post('/auth/cadastro/'+role,json=d);check('Cadastro '+email,r.status_code==201)
@@ -165,7 +165,7 @@ except Exception as exc:
     failure=f'{type(exc).__name__}: {exc}'
 finally:
     summary={'cases':len(cases),'passed':sum(x['passed'] for x in cases),'execution_error':failure}
-    (OUT/'november-mysql.json').write_text(json.dumps({'summary':summary,'cases':cases},ensure_ascii=False,indent=2))
+    (OUT/'perfil-curriculo-mysql.json').write_text(json.dumps({'summary':summary,'cases':cases},ensure_ascii=False,indent=2))
     print(json.dumps(summary,ensure_ascii=False));conn.close()
     for c in clients:c.close()
 sys.exit(1 if failure else 0)

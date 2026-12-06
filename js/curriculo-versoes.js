@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const section = (title, contents) => `<section class="card"><h3>${esc(title)}</h3>${contents || '<p class="muted">Não informado.</p>'}</section>`;
   const registro = (title, subtitle, description) => `<article><h4>${esc(title)}</h4><p>${esc(subtitle)}</p>${description ? `<p>${esc(description).replace(/\n/g,'<br>')}</p>` : ''}</article>`;
   document.addEventListener('perfil:pronto', e => {candidato = e.detail;});
-  document.querySelectorAll('[data-fechar-novembro]').forEach(button => button.addEventListener('click', () => $('#'+button.dataset.fecharNovembro).close()));
+  document.querySelectorAll('[data-fechar-dialogo]').forEach(button => button.addEventListener('click', () => $('#'+button.dataset.fecharDialogo).close()));
 
   $('#visualizarPerfil').addEventListener('click', async e => {
     if (!candidato) return;

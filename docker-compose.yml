@@ -89,7 +89,7 @@ services:
       - ./html:/site/html:ro
       - ./css:/site/css:ro
       - ./js:/site/js:ro
-      - ./docs:/site/docs:ro
+      - ./img:/site/img:ro
       - ./icons:/site/icons:ro
       - ./fonts:/site/fonts:ro
       - ./manifest.webmanifest:/site/manifest.webmanifest:ro

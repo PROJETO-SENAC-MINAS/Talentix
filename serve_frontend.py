@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC_FILES = {"/manifest.webmanifest", "/service-worker.js"}
-PUBLIC_DIRS = {"html", "css", "js", "icons", "fonts"}
+PUBLIC_DIRS = {"html", "css", "js", "icons", "fonts", "img"}
 
 
 class FrontendHandler(SimpleHTTPRequestHandler):
@@ -34,21 +34,11 @@ class FrontendHandler(SimpleHTTPRequestHandler):
         path = (ROOT / raw.lstrip("/")).resolve()
         parts = Path(raw.lstrip("/")).parts
         public = raw in PUBLIC_FILES or (parts and parts[0] in PUBLIC_DIRS)
-        public = public or (
-            parts
-            and parts[0] == "docs"
-            and path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".svg"}
-        )
         if ROOT in path.parents:
             resolved = path.relative_to(ROOT).parts
             public = public and (
                 resolved[0] in PUBLIC_DIRS
                 or "/" + str(path.relative_to(ROOT)) in PUBLIC_FILES
-                or (
-                    resolved[0] == "docs"
-                    and path.suffix.lower()
-                    in {".png", ".jpg", ".jpeg", ".webp", ".svg"}
-                )
             )
         if (
             not public

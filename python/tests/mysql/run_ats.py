@@ -16,7 +16,7 @@ def call(c,method,path,status=200,**kwargs):
     assert r.status_code==status,(path,r.status_code,r.text)
     return r.json()
 def account(role):
-    c=Client(base_url=API,timeout=30,trust_env=False);clients.append(c);email=f'{role}-{len(clients)}-{nonce}@december.example.com'
+    c=Client(base_url=API,timeout=30,trust_env=False);clients.append(c);email=f'{role}-{len(clients)}-{nonce}@ats.example.com'
     d={'nome':'Dezembro '+role,'email':email,'senha':'Dezembro123!'}
     if role=='empresa':d.update(razao_social='Empresa ATS',cnpj=str(int(uuid.uuid4().hex[:12],16)).zfill(14)[-14:])
     ids=call(c,'POST','/auth/cadastro/'+role,201,json=d);call(c,'POST','/auth/login',json={'email':email,'senha':d['senha']});return c,ids
@@ -25,7 +25,7 @@ try:
     eid=ed1['id_empresa'];cid=cd1['id_candidato']
     call(e1,'POST',f'/empresas/{eid}/recrutadores',201,json={'id_usuario_recrutador':rd1['id_usuario'],'cargo':'RH ATS'})
     # Login again after linking updates the effective recruiter role.
-    call(r1,'POST','/auth/login',json={'email':f'recrutador-5-{nonce}@december.example.com','senha':'Dezembro123!'})
+    call(r1,'POST','/auth/login',json={'email':f'recrutador-5-{nonce}@ats.example.com','senha':'Dezembro123!'})
     v=call(e1,'POST','/vagas',201,json={'id_empresa':eid,'titulo':'Backend ATS '+nonce,'descricao':'Python SQL','modalidade':'Remoto','nivel':'Junior'})['ID_Vagas']
     call(e1,'PATCH',f'/vagas/{v}/publicar')
     a=call(c1,'POST','/candidaturas',201,json={'id_vaga':v})['ID_Candidaturas']
@@ -96,5 +96,5 @@ try:
     conn.close()
     print(f'ATS MySQL: {len(records)} checks passed.')
 finally:
-    out=Path(os.environ['TEST_RESULTS_DIR']);out.mkdir(parents=True,exist_ok=True);(out/'december-mysql.json').write_text(json.dumps(records,indent=2))
+    out=Path(os.environ['TEST_RESULTS_DIR']);out.mkdir(parents=True,exist_ok=True);(out/'ats-mysql.json').write_text(json.dumps(records,indent=2))
     for c in clients:c.close()
