@@ -205,6 +205,12 @@
           <input id="vagaHabilidades" placeholder="Python, SQL, comunicação" maxlength="2000">
           <small class="hint">Separe os nomes por vírgula. As habilidades são usadas na análise de compatibilidade.</small>
         </div>
+        <fieldset class="triage-editor">
+          <legend>Perguntas de triagem (opcional)</legend>
+          <p class="hint">Até 5 perguntas que o candidato responde ao se candidatar. Depois da primeira resposta, elas não podem mais ser alteradas.</p>
+          <div id="vagaPerguntas"></div>
+          <button type="button" class="btn btn-secondary btn-small" id="adicionarPergunta">Adicionar pergunta</button>
+        </fieldset>
         <label class="checkbox-row">
           <input id="vagaConfidencial" type="checkbox">
           Salário confidencial
@@ -220,6 +226,7 @@
         <button id="fecharProcesso" type="button" aria-label="Fechar processo">×</button>
       </div>
       <div id="processoPerfil"></div>
+      <div id="processoRespostas"></div>
       <p class="processo-ats"><a class="btn btn-secondary" id="processoAbrirAts" href="ats.html">Mover no pipeline (ATS)</a> <span class="hint">O status acompanha a etapa do pipeline, e vice-versa.</span></p>
       <div class="panel-toolbar">
         <label for="processoStatus">Status da candidatura</label>

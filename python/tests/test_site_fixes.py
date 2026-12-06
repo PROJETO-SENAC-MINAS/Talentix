@@ -138,3 +138,35 @@ def test_faixa_salarial_publica():
     assert faixa_salarial({"SalarioConfidencial": 0, "SalarioMin": 3000, "SalarioMax": 4500}) == "R$ 3.000 a R$ 4.500"
     assert faixa_salarial({"SalarioConfidencial": 0, "SalarioMin": None, "SalarioMax": None}) == "Salário a combinar"
 
+
+def test_perguntas_de_triagem_da_vaga(ambiente, autenticar):
+    c, db = ambiente
+    perguntas = [
+        {"pergunta": "Tem disponibilidade para trabalho presencial?", "tipo": "sim_nao"},
+        {"pergunta": "Qual sua pretensão salarial?", "tipo": "texto", "obrigatoria": False},
+    ]
+    autenticar(c, "uc1", "candidato")
+    assert c.put("/vagas/v2/perguntas", json=perguntas).status_code == 403
+    autenticar(c, "ue2", "empresa")
+    assert c.put("/vagas/v2/perguntas", json=perguntas * 3).status_code == 422
+    salvas = c.put("/vagas/v2/perguntas", json=perguntas)
+    assert salvas.status_code == 200, salvas.text
+    ids = [p["ID_Pergunta"] for p in salvas.json()]
+    c.cookies.clear()
+    assert [p["Pergunta"] for p in c.get("/vagas/v2/perguntas").json()] == [p["pergunta"] for p in perguntas]
+
+    autenticar(c, "uc1", "candidato")
+    sem_resposta = c.post("/candidaturas", json={"id_vaga": "v2"})
+    assert sem_resposta.status_code == 422 and "presencial" in sem_resposta.text
+    invalida = c.post("/candidaturas", json={"id_vaga": "v2", "respostas": [{"id_pergunta": ids[0], "resposta": "Talvez"}]})
+    assert invalida.status_code == 422
+    criada = c.post("/candidaturas", json={"id_vaga": "v2", "respostas": [{"id_pergunta": ids[0], "resposta": "Sim"}]})
+    assert criada.status_code == 201, criada.text
+
+    autenticar(c, "ue2", "empresa")
+    detalhe = c.get("/candidaturas/" + criada.json()["ID_Candidaturas"]).json()
+    assert detalhe["respostas"] == [{"Pergunta": perguntas[0]["pergunta"], "Tipo": "sim_nao", "Resposta": "Sim"}]
+    assert detalhe["ID_Usuario_Candidato"] == "uc1"
+    # Mesmas perguntas: nada muda; perguntas diferentes depois de respostas: bloqueado.
+    assert c.put("/vagas/v2/perguntas", json=perguntas).status_code == 200
+    assert c.put("/vagas/v2/perguntas", json=perguntas[:1]).status_code == 409

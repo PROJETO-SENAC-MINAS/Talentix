@@ -118,3 +118,42 @@ window.TalentixArquivo = (() => {
   else melhorar();
   return { melhorar };
 })();
+
+/* "Adicionar à agenda": gera um arquivo .ics (aceito por Google Agenda, Outlook e Apple)
+   no próprio navegador, sem enviar os dados da entrevista a nenhum serviço externo. */
+window.TalentixAgenda = (() => {
+  const escapar = v => String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const carimbo = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  function arquivo({inicio, titulo, local, descricao, duracaoMin = 60}) {
+    const comeco = TalentixFormato.paraData(inicio);
+    if (!comeco) return null;
+    const fim = new Date(comeco.getTime() + duracaoMin * 60000);
+    const uid = carimbo(comeco) + '-' + Math.random().toString(36).slice(2) + '@talentix';
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Talentix//Agenda//PT-BR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + carimbo(new Date()), 'DTSTART:' + carimbo(comeco), 'DTEND:' + carimbo(fim),
+      'SUMMARY:' + escapar(titulo), local ? 'LOCATION:' + escapar(local) : '', descricao ? 'DESCRIPTION:' + escapar(descricao) : '',
+      'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:' + escapar(titulo), 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  }
+  function baixar(dados) {
+    const conteudo = arquivo(dados);
+    if (!conteudo) return false;
+    const url = URL.createObjectURL(new Blob([conteudo], {type: 'text/calendar;charset=utf-8'}));
+    const link = Object.assign(document.createElement('a'), {href: url, download: 'entrevista-talentix.ics'});
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  }
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // Botão pronto para listas de entrevistas; o clique é tratado abaixo, por delegação.
+  function botao(entrevista, tituloVaga) {
+    const titulo = 'Entrevista' + ((tituloVaga || entrevista.TituloVaga) ? ' · ' + (tituloVaga || entrevista.TituloVaga) : '');
+    return `<button type="button" class="btn btn-secondary btn-small" data-agenda-inicio="${esc(entrevista.DataHora)}" data-agenda-titulo="${esc(titulo)}" data-agenda-local="${esc(entrevista.LocalOuLink || '')}">Adicionar à agenda</button>`;
+  }
+  document.addEventListener('click', event => {
+    const alvo = event.target.closest('[data-agenda-inicio]');
+    if (!alvo) return;
+    baixar({inicio: alvo.dataset.agendaInicio, titulo: alvo.dataset.agendaTitulo, local: alvo.dataset.agendaLocal, descricao: 'Agendada pelo Talentix.'});
+  });
+  return {arquivo, baixar, botao};
+})();

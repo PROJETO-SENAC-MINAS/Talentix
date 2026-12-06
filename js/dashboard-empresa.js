@@ -22,6 +22,35 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (tab === 'notificacoes') await Talentix.notifications();
     if (tab === 'mensagens') await Talentix.messages();
   });
+  // Relatório (CSV/PDF) gerado pela API de analytics; baixado com a sessão atual.
+  async function baixarRelatorio(formato, idVaga = '') {
+    const params = new URLSearchParams({id_empresa: company.ID_Empresas});
+    if (idVaga) params.set('id_vaga', idVaga);
+    const resposta = await fetch(`${API_BASE_URL}/analytics/exportar/${formato}?${params}`, {credentials:'include'});
+    if (!resposta.ok) {
+      const erro = await resposta.json().catch(() => ({}));
+      throw new Error(resposta.status === 403 ? 'Seu acesso não inclui relatórios. Peça ao responsável pela empresa.' : (erro.detail || 'Não foi possível gerar o relatório.'));
+    }
+    const url = URL.createObjectURL(await resposta.blob());
+    const link = Object.assign(document.createElement('a'), {href:url, download:`talentix-relatorio${idVaga ? '-vaga' : ''}.${formato}`});
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Relatório baixado.');
+  }
+
+  // Primeiros passos da empresa: some quando tudo estiver feito.
+  async function primeirosPassos(vagasPublicadas) {
+    if (role !== 'empresa') return '';
+    const equipe = await api(`/empresas/${company.ID_Empresas}/recrutadores`).catch(() => []);
+    const passos = [
+      ['Completar os dados da empresa (descrição e setor)', Boolean(company.Descricao && company.Setor), 'perfil'],
+      ['Publicar a primeira vaga', vagasPublicadas > 0, 'vagas'],
+      ['Convidar alguém da equipe de recrutamento', equipe.length > 0, 'recrutadores'],
+    ];
+    const feitos = passos.filter(p => p[1]).length;
+    if (feitos === passos.length) return '';
+    return section('Primeiros passos', `<p class="home-item__meta">${feitos} de ${passos.length} concluídos</p><div class="home-progress" aria-hidden="true"><span style="width:${Math.round(feitos / passos.length * 100)}%"></span></div><ul class="checklist">${passos.map(([texto, feito, aba]) => `<li class="${feito ? 'feito' : ''}"><span aria-hidden="true">${feito ? '✓' : '○'}</span> ${feito ? `${esc(texto)} <span class="visually-hidden">(concluído)</span>` : `<button type="button" class="btn-link" data-ir-aba="${aba}">${esc(texto)}</button>`}</li>`).join('')}</ul>`);
+  }
+
   // Início: números com contexto e listas do que pede atenção hoje.
   const plural = (...args) => TalentixFormato.plural(...args);
   const section = (title, body, action = '') => `<section class="card home-card"><div class="home-card__head"><h2 class="home-card__title">${esc(title)}</h2>${action}</div>${body}</section>`;
@@ -51,24 +80,62 @@ document.addEventListener('DOMContentLoaded', async () => {
       section('Parados há mais de 7 dias', stalled || emptyLine('Nenhum candidato parado. Bom trabalho!'), '<a class="btn-link" href="ats.html">Abrir pipeline</a>'),
     ];
     if (role === 'recrutador') blocks.unshift(section('Minhas tarefas', tasks || emptyLine('Nenhuma tarefa pendente para você.')));
-    blocks.push(section('Vagas por situação', jobsBySituation, '<button type="button" class="btn-link" data-ir-aba="vagas">Gerenciar vagas</button>'));
+    blocks.push(section('Vagas por situação', jobsBySituation + '<p class="home-relatorio">Relatório de todas as vagas: <button type="button" class="btn-link" data-relatorio-geral="csv">CSV</button> <button type="button" class="btn-link" data-relatorio-geral="pdf">PDF</button></p>', '<button type="button" class="btn-link" data-ir-aba="vagas">Gerenciar vagas</button>'));
+    const passos = await primeirosPassos(Number(data.vagas_publicadas) || 0);
+    if (passos) blocks.unshift(passos);
     $('#inicioEmpresa').innerHTML = blocks.join('');
   }
   document.querySelector('main').addEventListener('click', run(async event => {
     const goTo = event.target.closest('[data-ir-aba]');
     if (goTo) { document.querySelector(`.nav-item[data-tab="${goTo.dataset.irAba}"]`)?.click(); return; }
+    const relatorio = event.target.closest('[data-relatorio-geral]');
+    if (relatorio) { await baixarRelatorio(relatorio.dataset.relatorioGeral); return; }
     const process = event.target.closest('#inicioEmpresa [data-processo]');
     if (process) await openProcess(process.dataset.processo);
   }));
   async function loadJobs() {
     jobs = await api(`/vagas?id_empresa=${company.ID_Empresas}&apenas_publicadas=false`);
-    $('#listaVagasEmpresa').innerHTML = jobs.length ? jobs.map(v => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(v.Titulo)}</h2><p>${esc(v.Modalidade)} · ${esc(v.Localizacao)}</p><span class="badge">${esc(labels[v.ID_Status_Vaga])}</span></div><div class="list-item__actions"><button class="btn btn-secondary" data-editar="${esc(v.ID_Vagas)}">Editar</button>${v.ID_Status_Vaga !== 2 ? `<button class="btn btn-primary" data-acao="publicar" data-vaga="${esc(v.ID_Vagas)}">Publicar</button>` : `<button class="btn btn-secondary" data-acao="pausar" data-vaga="${esc(v.ID_Vagas)}">Pausar</button>`}${v.ID_Status_Vaga !== 4 ? `<button class="btn btn-secondary" data-acao="encerrar" data-vaga="${esc(v.ID_Vagas)}">Encerrar</button>` : ''}<button class="btn-danger-ghost" data-acao="excluir" data-vaga="${esc(v.ID_Vagas)}">Excluir</button></div></article>`).join('') : '<p class="empty-state">Crie a primeira vaga da empresa.</p>';
+    $('#listaVagasEmpresa').innerHTML = jobs.length ? jobs.map(v => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(v.Titulo)}</h2><p>${esc(v.Modalidade)} · ${esc(v.Localizacao)}</p><span class="badge">${esc(labels[v.ID_Status_Vaga])}</span></div><div class="list-item__actions"><button class="btn btn-secondary" data-editar="${esc(v.ID_Vagas)}">Editar</button>${v.ID_Status_Vaga !== 2 ? `<button class="btn btn-primary" data-acao="publicar" data-vaga="${esc(v.ID_Vagas)}">Publicar</button>` : `<button class="btn btn-secondary" data-acao="pausar" data-vaga="${esc(v.ID_Vagas)}">Pausar</button>`}${v.ID_Status_Vaga !== 4 ? `<button class="btn btn-secondary" data-acao="encerrar" data-vaga="${esc(v.ID_Vagas)}">Encerrar</button>` : ''}<button class="btn-link" data-relatorio="${esc(v.ID_Vagas)}" aria-label="Baixar relatório da vaga ${esc(v.Titulo)} (CSV)">Relatório</button><button class="btn-danger-ghost" data-acao="excluir" data-vaga="${esc(v.ID_Vagas)}">Excluir</button></div></article>`).join('') : '<p class="empty-state">Crie a primeira vaga da empresa.</p>';
     const selected = $('#filtroVagaEmpresa').value;
     $('#filtroVagaEmpresa').innerHTML = '<option value="">Todas as vagas</option>' + jobs.map(v => `<option value="${esc(v.ID_Vagas)}">${esc(v.Titulo)}</option>`).join('');
     $('#filtroVagaEmpresa').value = selected;
   }
+  // Perguntas de triagem: editor simples de até 5 linhas (pergunta, tipo, obrigatória).
+  const MAX_PERGUNTAS = 5;
+  function linhaPergunta(p = {}, i = 0) {
+    return `<div class="triage-row" data-pergunta-linha>
+      <div class="field"><label for="perguntaTexto${i}">Pergunta ${i + 1}</label><input id="perguntaTexto${i}" data-pergunta-texto maxlength="300" minlength="5" required value="${esc(p.Pergunta || '')}" placeholder="Ex.: Tem disponibilidade para trabalho presencial?"></div>
+      <div class="field"><label for="perguntaTipo${i}">Tipo de resposta</label><select id="perguntaTipo${i}" data-pergunta-tipo><option value="sim_nao"${p.Tipo === 'texto' ? '' : ' selected'}>Sim ou não</option><option value="texto"${p.Tipo === 'texto' ? ' selected' : ''}>Resposta curta</option></select></div>
+      <label class="checkbox-row"><input type="checkbox" data-pergunta-obrigatoria${p.Obrigatoria === 0 || p.Obrigatoria === false ? '' : ' checked'}> Obrigatória</label>
+      <button type="button" class="btn-danger-ghost btn-small" data-remover-pergunta aria-label="Remover pergunta ${i + 1}">Remover</button>
+    </div>`;
+  }
+  function lerPerguntas() {
+    return [...document.querySelectorAll('#vagaPerguntas [data-pergunta-linha]')].map(linha => ({
+      pergunta: linha.querySelector('[data-pergunta-texto]').value.trim(),
+      tipo: linha.querySelector('[data-pergunta-tipo]').value,
+      obrigatoria: linha.querySelector('[data-pergunta-obrigatoria]').checked,
+    }));
+  }
+  function desenharPerguntas(lista) {
+    $('#vagaPerguntas').innerHTML = lista.map((p, i) => linhaPergunta(p, i)).join('');
+    $('#adicionarPergunta').hidden = lista.length >= MAX_PERGUNTAS;
+  }
+  const comoLinha = p => ({Pergunta: p.pergunta, Tipo: p.tipo, Obrigatoria: p.obrigatoria});
+  $('#adicionarPergunta').addEventListener('click', () => {
+    desenharPerguntas([...lerPerguntas().map(comoLinha), {}]);
+    document.querySelector('#vagaPerguntas [data-pergunta-linha]:last-child [data-pergunta-texto]')?.focus();
+  });
+  $('#vagaPerguntas').addEventListener('click', event => {
+    const botao = event.target.closest('[data-remover-pergunta]'); if (!botao) return;
+    const linhas = [...document.querySelectorAll('#vagaPerguntas [data-pergunta-linha]')];
+    const indice = linhas.indexOf(botao.closest('[data-pergunta-linha]'));
+    desenharPerguntas(lerPerguntas().map(comoLinha).filter((_, i) => i !== indice));
+  });
+
   async function editJob(job = {}) {
     if (job.ID_Vagas) job = await api(`/vagas/${job.ID_Vagas}`);
+    desenharPerguntas(job.ID_Vagas ? await api(`/vagas/${job.ID_Vagas}/perguntas`) : []);
     editedSkills = job.habilidades || [];
     $('#formVagaEmpresa').reset(); $('#vagaId').value = job.ID_Vagas || ''; $('#tituloModalVaga').textContent = job.ID_Vagas ? 'Editar vaga' : 'Criar vaga';
     for (const [input, key] of [['vagaTitulo','Titulo'],['vagaDescricao','Descricao'],['vagaModalidade','Modalidade'],['vagaNivel','Nivel'],['vagaContrato','TipoContrato'],['vagaLocal','Localizacao'],['vagaArea','AreaProfissional'],['vagaSalarioMin','SalarioMin'],['vagaSalarioMax','SalarioMax']]) if (job[key] != null) $(`#${input}`).value = job[key];
@@ -98,6 +165,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const linked = await api(`/vagas/${saved.ID_Vagas}/habilidades`, {method:'POST',body:JSON.stringify({id_habilidade:skill.ID_Habilidades,obrigatoria:true,peso:1})});
         editedSkills.push({...linked,NomeHabilidade:skill.Nome});
       }
+      const perguntas = lerPerguntas();
+      if (id || perguntas.length) await api(`/vagas/${saved.ID_Vagas}/perguntas`, {method:'PUT', body:JSON.stringify(perguntas)});
       if (!id) {
         await api(`/vagas/${saved.ID_Vagas}/publicar`, {method:'PATCH'});
       }
@@ -109,6 +178,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#listaVagasEmpresa').addEventListener('click', run(async event => {
     const button = event.target.closest('button'); if (!button) return;
     if (button.dataset.editar) { await editJob(jobs.find(v => v.ID_Vagas === button.dataset.editar)); return; }
+    if (button.dataset.relatorio) { await baixarRelatorio('csv', button.dataset.relatorio); return; }
     if (!button.dataset.acao) return;
     if (button.dataset.acao === 'excluir' && !window.confirm('Excluir esta vaga da listagem? O histórico será preservado.')) return;
     button.disabled = true;
@@ -132,6 +202,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#processoTitulo').textContent = `Processo seletivo · ${current.NomeCandidato || 'Candidato'}`;
     $('#processoAbrirAts').href = `ats.html?vaga=${encodeURIComponent(current.ID_Vagas)}&candidatura=${encodeURIComponent(current.ID_Candidaturas)}`;
     $('#processoPerfil').innerHTML = `<p class="processo-vaga">${esc(current.TituloVaga || '')}</p><h3>${esc(profile.TituloProfissional || 'Perfil do candidato')}</h3><p>${esc(profile.Resumo)}</p><p>${esc(skills.map(h => h.NomeHabilidade).join(', '))}</p>${experiences.map(e => `<p>${esc(e.Cargo)} — ${esc(e.Empresa)}</p>`).join('')}${current.CurriculoUrl ? `<p><a href="${esc(safeUrl(current.CurriculoUrl))}" target="_blank" rel="noopener">Currículo anexado</a></p>` : ''}${current.CartaApresentacao ? `<p>${esc(current.CartaApresentacao)}</p>` : ''}`;
+    $('#processoRespostas').innerHTML = (current.respostas || []).length ? `<h3 class="section-heading">Respostas da triagem</h3><dl class="triage-answers">${current.respostas.map(r => `<dt>${esc(r.Pergunta)}</dt><dd>${esc(r.Resposta)}</dd>`).join('')}</dl>` : '';
     $('#processoStatus').innerHTML = status.map(s => `<option value="${s.ID_Status_Candidatura}">${esc(s.Descricao)}</option>`).join(''); $('#processoStatus').value = current.ID_Status_Candidatura;
     $('#processoEtapas').innerHTML = current.etapas.map(e => `<article class="list-item"><div>${esc(e.Ordem)}. ${esc(e.Nome)} <span class="badge">${e.ID_Status_Etapa === 3 ? 'Concluída' : 'Em andamento'}</span></div><button class="btn btn-secondary" data-etapa="${esc(e.ID_Etapas_Processo)}" data-etapa-acao="${e.ID_Status_Etapa === 3 ? 'reabrir' : 'concluir'}">${e.ID_Status_Etapa === 3 ? 'Reabrir' : 'Concluir'}</button></article>`).join('');
     $('#processoEntrevistas').innerHTML = current.entrevistas.length ? current.entrevistas.map(e => `<article class="list-item"><div><p>${esc(TalentixFormato.dataHora(e.DataHora))} · ${esc(interviewLabels[e.ID_Status_Entrevista])}</p><p>${esc(e.LocalOuLink)}</p></div><div class="inline-actions">${[1,3].includes(e.ID_Status_Entrevista) ? `<button class="btn btn-secondary" data-entrevista="${esc(e.ID_Entrevistas)}" data-entrevista-acao="realizar">Marcar realizada</button><button class="btn-danger-ghost" data-entrevista="${esc(e.ID_Entrevistas)}" data-entrevista-acao="cancelar">Cancelar</button>` : ''}</div></article>`).join('') : '<p>Nenhuma entrevista agendada.</p>';
@@ -139,7 +210,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (abrir) $('#modalProcesso').showModal();
   }
   $('#fecharProcesso').addEventListener('click', () => $('#modalProcesso').close());
-  $('#salvarStatus').addEventListener('click', run(async () => { await api(`/candidaturas/${current.ID_Candidaturas}/status?id_status_candidatura=${$('#processoStatus').value}`, {method:'PATCH'}); await openProcess(current.ID_Candidaturas, false); await loadApplications(); toast('Status atualizado.'); }));
+  // Retorno gentil ao candidato não selecionado: a mensagem vem pronta, mas só é enviada se a empresa quiser.
+  const ID_STATUS_RECUSADA = 6;
+  function mensagemDeRecusa(candidatura) {
+    const nome = (candidatura.NomeCandidato || '').trim().split(/\s+/)[0] || '';
+    const empresa = company?.NomeFantasia || company?.RazaoSocial || 'nossa equipe';
+    return `Olá${nome ? ', ' + nome : ''}! Agradecemos seu interesse na vaga ${candidatura.TituloVaga || ''} e o tempo dedicado ao processo seletivo. Neste momento, decidimos seguir com outros perfis. Esperamos contar com sua participação em próximas oportunidades. Desejamos sucesso na sua jornada! Equipe ${empresa}.`;
+  }
+  $('#salvarStatus').addEventListener('click', run(async () => {
+    const novoStatus = Number($('#processoStatus').value);
+    const mudouParaRecusada = novoStatus === ID_STATUS_RECUSADA && Number(current.ID_Status_Candidatura) !== ID_STATUS_RECUSADA;
+    await api(`/candidaturas/${current.ID_Candidaturas}/status?id_status_candidatura=${novoStatus}`, {method:'PATCH'});
+    await openProcess(current.ID_Candidaturas, false); await loadApplications();
+    if (mudouParaRecusada && current.ID_Usuario_Candidato) {
+      $('#modalProcesso').close();
+      await Talentix.conversation(current.ID_Usuario_Candidato, current.ID_Candidaturas);
+      $('#msgConteudo').value = mensagemDeRecusa(current);
+      toast('Status atualizado. Revise a mensagem de retorno e envie, se quiser.');
+      return;
+    }
+    toast('Status atualizado.');
+  }));
   $('#formEtapa').addEventListener('submit', run(async event => { event.preventDefault(); await api(`/candidaturas/${current.ID_Candidaturas}/etapas`, {method:'POST',body:JSON.stringify({nome:$('#etapaNome').value.trim(),ordem:Math.max(...current.etapas.map(e=>e.Ordem),0)+1})}); $('#formEtapa').reset(); await openProcess(current.ID_Candidaturas, false); }));
   $('#processoEtapas').addEventListener('click', run(async event => { if (!event.target.dataset.etapa) return; await api(`/etapas/${event.target.dataset.etapa}/${event.target.dataset.etapaAcao}`, {method:'PATCH'}); await openProcess(current.ID_Candidaturas, false); }));
   $('#formEntrevista').addEventListener('submit', run(async event => { event.preventDefault(); await api(`/candidaturas/${current.ID_Candidaturas}/entrevistas`, {method:'POST',body:JSON.stringify({id_recrutador:$('#entrevistaRecrutador').value,data_hora:$('#entrevistaData').value,tipo:'Entrevista',local_ou_link:$('#entrevistaLocal').value || null})}); $('#formEntrevista').reset(); await openProcess(current.ID_Candidaturas, false); toast('Entrevista agendada.'); }));

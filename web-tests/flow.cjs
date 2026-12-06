@@ -49,7 +49,7 @@ async function test(name,fn) {
     let jobId;
     await test('empresa cria e publica vaga pelo painel',async()=> {
       await tab(company,'vagas');await company.locator('#novaVaga').click();
-      await company.locator('#vagaTitulo').fill('Vaga navegador '+nonce);await company.locator('#vagaDescricao').fill('Desenvolvimento Python, SQL e testes de API.');await company.locator('#vagaModalidade').selectOption('Remoto');await company.locator('#vagaLocal').fill('Belo Horizonte');await company.locator('#vagaHabilidades').fill('Python, SQL');
+      await company.locator('#vagaTitulo').fill('Vaga navegador '+nonce);await company.locator('#vagaDescricao').fill('Desenvolvimento Python, SQL e testes de API.');await company.locator('#vagaModalidade').selectOption('Remoto');await company.locator('#vagaLocal').fill('Belo Horizonte');await company.locator('#vagaHabilidades').fill('Python, SQL');await company.locator('#adicionarPergunta').click();await company.locator('#perguntaTexto0').fill('Tem disponibilidade para trabalho remoto?');
       const job=await submit(company,'#formVagaEmpresa button[type="submit"]','/vagas');jobId=job.ID_Vagas;
       await company.locator('#modalVagaEmpresa').waitFor({state:'hidden'});
       await company.locator(`[data-acao="pausar"][data-vaga="${jobId}"]`).waitFor();
@@ -149,7 +149,7 @@ async function test(name,fn) {
     });
     await test('candidato seleciona e anexa curriculo ao se candidatar',async()=> {
       await tab(candidate,'vagas');await candidate.locator('#fvTitulo').fill('Vaga navegador '+nonce);await candidate.locator('#formFiltroVagas button[type="submit"]').first().click();await candidate.locator(`[data-candidatar="${jobId}"]`).waitFor();await candidate.locator(`[data-candidatar="${jobId}"]`).click();
-      await candidate.locator('#modalCandidatura[open]').waitFor();await audit(candidate,'candidatura-dialog');assert.equal(await candidate.locator('#candidaturaCurriculo').inputValue(),cvUrl);await candidate.locator('#candidaturaCarta').fill('Estou interessado nesta oportunidade.');
+      await candidate.locator('#modalCandidatura[open]').waitFor();await audit(candidate,'candidatura-dialog');assert.equal(await candidate.locator('#candidaturaCurriculo').inputValue(),cvUrl);await candidate.locator('#candidaturaCarta').fill('Estou interessado nesta oportunidade.');await candidate.locator('#candidaturaPerguntas input[value="Sim"]').check();
       const application=await submit(candidate,'#formCandidatura button[type="submit"]','/candidaturas');assert.equal(application.CurriculoUrl,cvUrl);applicationId=application.ID_Candidaturas;
     });
     await test('filtros URL buscas salvas historico e autocomplete persistem',async()=> {
@@ -173,7 +173,7 @@ async function test(name,fn) {
     await test('empresa ve inscricao e abre somente o curriculo anexado',async()=> {
       await tab(company,'candidaturas');const link=company.locator('#listaCandidaturasEmpresa a').filter({hasText:'Abrir currículo anexado'});await link.waitFor();assert.ok((await link.getAttribute('href')).endsWith(cvUrl));const response=await company.context().request.get(API+cvUrl);assert.equal(response.status(),200);assert.ok((await response.body()).toString().startsWith('%PDF'));
     });
-    await test('recrutador ve processo da empresa vinculada',async()=> { await tab(recruit,'candidaturas');await recruit.locator(`[data-processo="${applicationId}"]`).click();await recruit.locator('#modalProcesso[open]').waitFor();await audit(recruit,'processo-dialog');assert.ok((await recruit.locator('#processoPerfil').textContent()).includes('Desenvolvedor Python'));await recruit.locator('#fecharProcesso').click(); });
+    await test('recrutador ve processo da empresa vinculada',async()=> { await tab(recruit,'candidaturas');await recruit.locator(`[data-processo="${applicationId}"]`).click();await recruit.locator('#modalProcesso[open]').waitFor();await audit(recruit,'processo-dialog');assert.ok((await recruit.locator('#processoPerfil').textContent()).includes('Desenvolvedor Python'));assert.ok((await recruit.locator('#processoRespostas').textContent()).includes('trabalho remoto'));await recruit.locator('#fecharProcesso').click(); });
     await test('empresa adiciona etapa e agenda entrevista pela tela',async()=> {
       await company.locator(`[data-processo="${applicationId}"]`).click();await company.locator('#modalProcesso[open]').waitFor();await company.locator('#etapaNome').fill('Entrevista técnica');await submit(company,'#formEtapa button','/etapas');
       await company.locator('#entrevistaData').fill('2026-12-10T14:00');await company.locator('#entrevistaLocal').fill('Sala de entrevistas do Senac');await submit(company,'#formEntrevista button','/entrevistas');await company.locator('#processoEntrevistas').filter({hasText:'Sala de entrevistas do Senac'}).waitFor();

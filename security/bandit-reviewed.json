@@ -264,15 +264,6 @@
       "reason": "Colunas vêm dos mapas fixos indexados pelas chaves dos modelos Pydantic; valores e IDs parametrizados; acesso validado antes da escrita."
     },
     {
-      "file": "python/app/routers/ats.py",
-      "file_sha256": "22b7466b6e03a2fbad8448a0e7bde23eef291c4647583a2ea9537459f728c749",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "MEDIUM",
-      "line": 180,
-      "reason": "Única interpolação é o fragmento literal EntradaEm=NOW() escolhido por booleano; todos os dados são parametrizados."
-    },
-    {
       "file": "python/app/routers/busca.py",
       "file_sha256": "bf38d1b7a6595e10792c6433a45a2c507792309620f8a409c9dfeb564f60d849",
       "test_id": "B608",
@@ -280,6 +271,15 @@
       "confidence": "LOW",
       "line": 108,
       "reason": "Ordenação e subquery são fragmentos estáticos escolhidos por enum; candidato é argumento %s."
+    },
+    {
+      "file": "python/app/routers/ats.py",
+      "file_sha256": "6d777b5b45093096d69a23504a099717781903df16e897af544041005d58347d",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "line": 181,
+      "reason": "Única interpolação é o fragmento literal EntradaEm=NOW() escolhido por booleano; todos os dados são parametrizados."
     }
   ]
 }

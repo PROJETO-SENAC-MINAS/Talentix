@@ -20,6 +20,8 @@ from app.core.email_service import (
     email_entrevista_cancelada,
 )
 
+from app.routers.perguntas import Resposta, gravar_respostas, respostas_da_candidatura, validar_respostas
+
 router = APIRouter(tags=["Candidaturas"])
 
 _ID_STATUS_ENVIADA = 1
@@ -31,6 +33,7 @@ class CandidaturaCreate(BaseModel):
     id_vaga: str
     curriculo_url: str | None = Field(default=None, max_length=500)
     carta_apresentacao: str | None = Field(default=None, max_length=20000)
+    respostas: list[Resposta] = Field(default_factory=list, max_length=5)
 
 
 async def _obter_id_candidato_da_sessao(sessao: dict) -> str:
@@ -66,6 +69,7 @@ async def criar_candidatura(dados: CandidaturaCreate, sessao: dict = Depends(exi
     )
     if existente:
         raise HTTPException(status.HTTP_409_CONFLICT, "Você já se candidatou a esta vaga.")
+    respostas = await validar_respostas(dados.id_vaga, dados.respostas)
 
     id_candidatura = novo_uuid()
     await execute(
@@ -74,6 +78,7 @@ async def criar_candidatura(dados: CandidaturaCreate, sessao: dict = Depends(exi
         (id_candidatura, id_candidato, dados.id_vaga, _ID_STATUS_ENVIADA,
          dados.curriculo_url, dados.carta_apresentacao),
     )
+    await gravar_respostas(id_candidatura, respostas)
 
     # cria a primeira etapa do processo automaticamente
     id_etapa = novo_uuid()
@@ -162,7 +167,7 @@ async def _checar_acesso_candidatura(candidatura: dict, sessao: dict) -> None:
 @router.get("/candidaturas/{id_candidatura}", tags=["Candidaturas"])
 async def obter_candidatura(id_candidatura: str, sessao: dict = Depends(usuario_atual)):
     candidatura = await fetch_one(
-        """SELECT c.*, u.Nome AS NomeCandidato, v.Titulo AS TituloVaga
+        """SELECT c.*, u.Nome AS NomeCandidato, u.ID_Usuarios AS ID_Usuario_Candidato, v.Titulo AS TituloVaga
            FROM Candidaturas c
            JOIN Candidatos perfil ON perfil.ID_Candidatos = c.ID_Candidatos
            JOIN Usuarios u ON u.ID_Usuarios = perfil.ID_Usuarios
@@ -184,7 +189,7 @@ async def obter_candidatura(id_candidatura: str, sessao: dict = Depends(usuario_
     if sessao["tipo_usuario"] == "candidato":
         for entrevista in entrevistas:
             entrevista.pop("Observacoes",None)
-    return {**candidatura, "etapas": etapas, "entrevistas": entrevistas}
+    return {**candidatura, "etapas": etapas, "entrevistas": entrevistas, "respostas": await respostas_da_candidatura(id_candidatura)}
 
 
 @router.patch("/candidaturas/{id_candidatura}/status", tags=["Candidaturas"])

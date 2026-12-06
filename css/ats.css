@@ -16,3 +16,13 @@
 #atsBoard p, #atsHistorico p, #atsAvaliacoes p { overflow-wrap:anywhere; }
 #tab-talentos label, #tab-scorecards label { margin-right:12px; }
 @media (max-width:600px) { .ats-column { flex-basis:82vw; } }
+
+/* Comparar candidatos lado a lado. */
+.ats-compare-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 10px}
+.ats-card__comparar{display:inline-flex;align-items:center;gap:6px;font-size:13px;min-height:32px;color:var(--text-muted)}
+.ats-compare-dialog{width:min(980px,calc(100vw - 32px))}
+.ats-compare__scroll{overflow-x:auto}
+.ats-compare table{min-width:520px}
+.ats-compare th[scope="row"]{font-weight:600;color:var(--text-muted);width:180px;vertical-align:top}
+.ats-compare thead th{font-size:15px}
+.ats-compare td{vertical-align:top;overflow-wrap:anywhere}

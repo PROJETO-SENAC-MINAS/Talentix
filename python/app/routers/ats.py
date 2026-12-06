@@ -133,7 +133,8 @@ async def initialize(id:str,request:Request,s:dict=Depends(rh)):
 async def board(id:str,responsavel:str|None=None,estado:Literal['ativo','aprovado','reprovado','retirado','desistente']|None=None,s:dict=Depends(rh)):
     await job(id,s)
     stages=await fetch_all('SELECT * FROM ATS_Etapas WHERE ID_Vagas=%s ORDER BY Ordem,ID_Etapa',(id,))
-    q="""SELECT a.*,u.Nome AS NomeCandidato,c.ID_Candidatos,c.Ativo AS CandidaturaAtiva,c.ID_Status_Candidatura
+    q="""SELECT a.*,u.Nome AS NomeCandidato,c.ID_Candidatos,c.Ativo AS CandidaturaAtiva,c.ID_Status_Candidatura,
+    c.Compatibilidade,c.CriadaEm AS CandidaturaEm
     FROM ATS_Cards a JOIN Candidaturas c ON c.ID_Candidaturas=a.ID_Candidaturas
     JOIN Candidatos p ON p.ID_Candidatos=c.ID_Candidatos AND p.Ativo=1
     JOIN Usuarios u ON u.ID_Usuarios=p.ID_Usuarios AND u.Ativo=1 WHERE c.ID_Vagas=%s"""

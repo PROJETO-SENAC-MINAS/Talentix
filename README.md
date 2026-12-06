@@ -313,3 +313,39 @@ Contratos, operação e ensaio: [plataforma integrada](TALENTIX.md#plataforma-in
 Evidências e pendências por update: [agenda oficial](TALENTIX.md#estado-roadmap).
 Revisão de segurança: [controles e limites](TALENTIX.md#revisao-seguranca).
 As instruções para agentes estão somente em [TALENTIX.md](TALENTIX.md).
+
+## Melhorias de site de dezembro de 2026
+
+Correções e ideias da análise de UX de 06/12/2026, aplicadas em lotes na branch `arthur`.
+
+- **ATS e status sincronizados:** mover o candidato no pipeline atualiza o status da
+  candidatura (Triagem → 3, Entrevista RH/técnica/Proposta → 4, Contratado → 5) e mudar
+  o status pelo painel move o cartão para a etapa correspondente.
+- **Administração:** "Excluir" usuário/empresa passou a arquivar (mantém o histórico);
+  aba própria de Usuários com filtros e paginação; evolução semanal de cadastros e
+  candidaturas na tela de Início.
+- **Telas de Início** para candidato, empresa, recrutador e administrador
+  (`/dashboard/inicio/candidato`, `/dashboard/inicio/empresa/{id}`, `/dashboard/admin/semanal`),
+  com primeiros passos da empresa e relatório CSV/PDF por vaga.
+- **Vagas para o candidato:** salário ("a combinar" quando vazio), data de publicação,
+  compatibilidade explicada habilidade por habilidade (campo `Atende` em `/vagas/busca`),
+  filtros principais sempre visíveis e detalhe da vaga completo.
+- **Minhas candidaturas:** linha do tempo Enviada → Em análise → Triagem → Entrevista →
+  resultado e botão "Adicionar à agenda" (arquivo `.ics` gerado no navegador).
+- **Perguntas de triagem:** a empresa define até 5 perguntas (sim/não ou resposta curta);
+  o candidato responde ao se candidatar e a empresa vê as respostas no processo e na
+  comparação do ATS. Depois da primeira resposta, as perguntas da vaga ficam fixas.
+- **ATS:** quadro horizontal, cartões enxutos com dias na etapa, abertura direta da vaga
+  e comparação lado a lado de 2 ou 3 candidatos.
+- **Retorno ao candidato recusado:** ao marcar "Recusada", a conversa abre com uma
+  mensagem pronta e respeitosa, que a empresa revisa antes de enviar.
+- **Páginas públicas:** vitrine `/p/vagas`, números reais (`/publico/numeros`) na home e
+  no login no lugar dos números fictícios, seção "Sobre o projeto" no lugar dos
+  depoimentos e Open Graph completo nas páginas de vaga.
+- **Identidade visual:** `css/tokens.css` único, fontes Fraunces e Inter servidas de
+  `fonts/` (funcionam sem internet), favicon, ícones SVG no menu, cores fixas por status,
+  menu compacto no celular e modo escuro com cores de status próprias.
+
+Migrations novas: `008_idiomas_padrao.sql` (catálogo inicial de idiomas) e
+`009_perguntas_triagem.sql` (tabelas `Vaga_Perguntas` e `Candidatura_Respostas`).
+Em um banco existente, rode `python migrate.py` dentro de `python/`.

@@ -59,6 +59,14 @@ html[data-theme="dark"]{
   --border-strong:#536169;
   --accent-soft:rgba(80,180,154,.18);
   --accent-dark:#79D2BA;
+  /* Cores de status mais claras sobre fundo escuro (mesmo significado do modo claro). */
+  --status-enviada:#D3DADF;    --status-enviada-bg:rgba(211,218,223,.12);
+  --status-analise:#D3DADF;    --status-analise-bg:rgba(211,218,223,.12);
+  --status-triagem:#A9D1F5;    --status-triagem-bg:rgba(102,163,224,.18);
+  --status-entrevista:#F2CD7A; --status-entrevista-bg:rgba(226,174,64,.18);
+  --status-aprovada:#93DDB9;   --status-aprovada-bg:rgba(80,180,130,.18);
+  --status-recusada:#F5AE9F;   --status-recusada-bg:rgba(220,100,80,.18);
+  --status-cancelada:#C3CCD1;  --status-cancelada-bg:rgba(195,204,209,.12);
 }
 html[data-theme="dark"] body{background:var(--bg);color:var(--text)}
 html[data-theme="dark"] :where(.card,.list-item,dialog,.modal,.admin-table th,input,select,textarea){
@@ -231,3 +239,25 @@ body[data-painel] :is(#processoEtapas, #processoEntrevistas) { margin-bottom: 20
   .job-card__acoes{width:100%;min-width:0}
   .app-steps{font-size:11px}
 }
+
+/* Perguntas de triagem: editor da vaga, campos na candidatura e respostas no processo. */
+.triage-editor{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px 16px;margin:6px 0 16px}
+.triage-editor legend{font-weight:600;padding:0 6px}
+.triage-editor .hint{margin:0 0 10px}
+.triage-row{display:grid;grid-template-columns:minmax(0,1fr) 170px auto auto;gap:10px 12px;align-items:end;padding:10px 0;border-top:1px solid var(--border)}
+.triage-row:first-child{border-top:0}
+.triage-row .field{margin:0}
+.triage-row .checkbox-row{margin:0 0 12px}
+.triage-row .btn-danger-ghost{margin-bottom:6px}
+.triage-questions{border:0;padding:0;margin:0 0 14px}
+.triage-questions > legend{font-weight:600;margin-bottom:8px;padding:0}
+.triage-question{border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;margin:0 0 10px}
+fieldset.triage-question legend{padding:0 4px;font-size:14px}
+fieldset.triage-question label{display:inline-flex;align-items:center;gap:6px;margin-right:18px;min-height:36px}
+.triage-answers{margin:0 0 18px;display:grid;gap:4px}
+.triage-answers dt{font-weight:600;font-size:14px}
+.triage-answers dd{margin:0 0 8px;color:var(--text)}
+.home-relatorio{margin:14px 0 0;font-size:13px;color:var(--text-muted)}
+.home-relatorio .btn-link{min-height:32px;font-size:13px;padding:2px 4px}
+@media (max-width:650px){.triage-row{grid-template-columns:1fr}.triage-row .checkbox-row{margin:0}}
+.triage-row .btn-danger-ghost{justify-self:start}

@@ -1178,10 +1178,29 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       $('#candidaturaVaga').value = idVaga;
       $('#candidaturaCarta').value = '';
+      await carregarPerguntasTriagem(idVaga);
       $('#candidaturaCurriculo').innerHTML = curriculos.map(c => `<option value="${escapeHtml(c.ArquivoUrl)}" ${c.Principal ? 'selected' : ''}>${escapeHtml(c.Titulo)} · versão ${Number(c.Versao || 1)}${c.Principal ? ' (principal)' : ''}</option>`).join('');
       fecharModalVaga();
       $('#modalCandidatura').showModal();
     } catch (error) { mostrarToast(error.message, 'error'); }
+  }
+
+  // Perguntas de triagem definidas pela empresa para a vaga (sim/não ou resposta curta).
+  let perguntasTriagem = [];
+  async function carregarPerguntasTriagem(idVaga) {
+    perguntasTriagem = await api(`/vagas/${encodeURIComponent(idVaga)}/perguntas`).catch(() => []);
+    $('#candidaturaPerguntas').innerHTML = perguntasTriagem.length ? `<fieldset class="triage-questions"><legend>Perguntas da empresa</legend>${perguntasTriagem.map((p, i) => {
+      const obrigatoria = Boolean(p.Obrigatoria);
+      const rotulo = `${escapeHtml(p.Pergunta)}${obrigatoria ? '' : ' <span class="hint">(opcional)</span>'}`;
+      if (p.Tipo === 'sim_nao') return `<fieldset class="triage-question"><legend>${rotulo}</legend><label><input type="radio" name="triagem${i}" value="Sim" ${obrigatoria ? 'required' : ''}> Sim</label><label><input type="radio" name="triagem${i}" value="Não"> Não</label></fieldset>`;
+      return `<div class="field triage-question"><label for="triagem${i}">${rotulo}</label><input id="triagem${i}" maxlength="1000" ${obrigatoria ? 'required' : ''}></div>`;
+    }).join('')}</fieldset>` : '';
+  }
+  function respostasTriagem() {
+    return perguntasTriagem.map((p, i) => {
+      const resposta = p.Tipo === 'sim_nao' ? document.querySelector(`input[name="triagem${i}"]:checked`)?.value : $('#triagem' + i)?.value.trim();
+      return resposta ? {id_pergunta: p.ID_Pergunta, resposta} : null;
+    }).filter(Boolean);
   }
 
   $('#fecharCandidatura').addEventListener('click', () => $('#modalCandidatura').close());
@@ -1189,7 +1208,7 @@ document.addEventListener('DOMContentLoaded', () => {
     event.preventDefault(); const button = event.submitter; button.disabled = true;
     try {
       const idVaga = $('#candidaturaVaga').value;
-      await api('/candidaturas', {method:'POST', body:JSON.stringify({id_vaga:idVaga, curriculo_url:$('#candidaturaCurriculo').value, carta_apresentacao:$('#candidaturaCarta').value.trim() || null})});
+      await api('/candidaturas', {method:'POST', body:JSON.stringify({id_vaga:idVaga, curriculo_url:$('#candidaturaCurriculo').value, carta_apresentacao:$('#candidaturaCarta').value.trim() || null, respostas:respostasTriagem()})});
       idsVagasCandidatadas.add(idVaga); renderizarVagas(vagasEmCache);
       $('#modalCandidatura').close(); mostrarToast('Candidatura enviada com o currículo selecionado.');
     } catch (error) { mostrarToast(error.message, 'error'); } finally { button.disabled = false; }
@@ -1302,7 +1321,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!button.dataset.acompanhar) return;
       const c = await api(`/candidaturas/${button.dataset.acompanhar}`);
       const labels = {1:'Agendada',2:'Realizada',3:'Reagendada',4:'Cancelada',5:'Não compareceu'};
-      $('#acompanhamentoConteudo').innerHTML = `<h3>Etapas do processo</h3>${c.etapas.map(e => `<p>${escapeHtml(e.Ordem)}. ${escapeHtml(e.Nome)} — ${e.ID_Status_Etapa === 3 ? 'Concluída' : 'Em andamento'}</p>`).join('')}<h3>Entrevistas</h3>${c.entrevistas.length ? c.entrevistas.map(e => `<p>${escapeHtml(TalentixFormato.dataHora(e.DataHora))} — ${escapeHtml(labels[e.ID_Status_Entrevista])}</p><p>${escapeHtml(e.LocalOuLink)}</p>`).join('') : '<p>Nenhuma entrevista agendada.</p>'}<button class="btn btn-secondary" data-solicitar-analise="${escapeHtml(c.ID_Vagas)}" data-candidatura="${escapeHtml(c.ID_Candidaturas)}">Analisar compatibilidade</button>`;
+      $('#acompanhamentoConteudo').innerHTML = `<h3>Etapas do processo</h3>${c.etapas.map(e => `<p>${escapeHtml(e.Ordem)}. ${escapeHtml(e.Nome)} — ${e.ID_Status_Etapa === 3 ? 'Concluída' : 'Em andamento'}</p>`).join('')}<h3>Entrevistas</h3>${c.entrevistas.length ? c.entrevistas.map(e => `<p>${escapeHtml(TalentixFormato.dataHora(e.DataHora))} — ${escapeHtml(labels[e.ID_Status_Entrevista])}</p><p>${escapeHtml(e.LocalOuLink)}</p>${[1,3].includes(Number(e.ID_Status_Entrevista)) ? TalentixAgenda.botao(e, c.TituloVaga) : ''}`).join('') : '<p>Nenhuma entrevista agendada.</p>'}${(c.respostas || []).length ? `<h3>Suas respostas à triagem</h3>${c.respostas.map(r => `<p><strong>${escapeHtml(r.Pergunta)}</strong><br>${escapeHtml(r.Resposta)}</p>`).join('')}` : ''}<button class="btn btn-secondary" data-solicitar-analise="${escapeHtml(c.ID_Vagas)}" data-candidatura="${escapeHtml(c.ID_Candidaturas)}">Analisar compatibilidade</button>`;
       $('#modalAcompanhamento').showModal();
     } catch (error) { mostrarToast(error.message, 'error'); }
   });

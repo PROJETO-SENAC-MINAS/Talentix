@@ -76,8 +76,13 @@ CREATE TABLE Vagas (ID_Vagas TEXT PRIMARY KEY, ID_Empresas TEXT, Titulo TEXT, Lo
   AreaProfissional TEXT,PublicadaEm TEXT DEFAULT CURRENT_TIMESTAMP,CriadoEm TEXT DEFAULT CURRENT_TIMESTAMP,
   ID_Status_Vaga INTEGER DEFAULT 2, Ativo INTEGER DEFAULT 1);
 CREATE TABLE Candidaturas (ID_Candidaturas TEXT PRIMARY KEY, ID_Candidatos TEXT, ID_Vagas TEXT,
-  ID_Status_Candidatura INTEGER DEFAULT 1, CurriculoUrl TEXT, CartaApresentacao TEXT,
+  ID_Status_Candidatura INTEGER DEFAULT 1, CurriculoUrl TEXT, CartaApresentacao TEXT, Compatibilidade INTEGER,
   Ativo INTEGER DEFAULT 1, DeletadoEm TEXT, CriadaEm TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE Vaga_Perguntas (ID_Pergunta TEXT PRIMARY KEY, ID_Vagas TEXT NOT NULL, Pergunta TEXT NOT NULL,
+  Tipo TEXT NOT NULL DEFAULT 'sim_nao', Obrigatoria INTEGER NOT NULL DEFAULT 1, Ordem INTEGER NOT NULL,
+  CriadoEm TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(ID_Vagas, Ordem));
+CREATE TABLE Candidatura_Respostas (ID_Resposta TEXT PRIMARY KEY, ID_Candidaturas TEXT NOT NULL, ID_Pergunta TEXT NOT NULL,
+  Resposta TEXT NOT NULL, CriadoEm TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(ID_Candidaturas, ID_Pergunta));
 CREATE TABLE Etapas_Processo (ID_Etapas_Processo TEXT PRIMARY KEY, ID_Candidaturas TEXT,
   ID_Status_Etapa INTEGER, Nome TEXT, Ordem INTEGER, InicioEm TEXT, FimEm TEXT);
 CREATE TABLE Entrevistas (ID_Entrevistas TEXT PRIMARY KEY, ID_Candidaturas TEXT, ID_Recrutadores TEXT,
