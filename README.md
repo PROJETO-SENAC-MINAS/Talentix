@@ -349,3 +349,7 @@ Correções e ideias da análise de UX de 06/12/2026, aplicadas em lotes na bran
 Migrations novas: `008_idiomas_padrao.sql` (catálogo inicial de idiomas) e
 `009_perguntas_triagem.sql` (tabelas `Vaga_Perguntas` e `Candidatura_Respostas`).
 Em um banco existente, rode `python migrate.py` dentro de `python/`.
+
+Ficaram para depois: logos das empresas nos cards de vaga, menu "⋯" para as ações do
+admin, data de cada etapa na linha do tempo da candidatura e botão para o candidato
+cancelar a própria candidatura.
