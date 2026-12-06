@@ -987,3 +987,10 @@ CREATE TABLE IF NOT EXISTS Push_Entregas (
  FOREIGN KEY(ID_Assinatura) REFERENCES Push_Assinaturas(ID_Assinatura) ON DELETE CASCADE,
  FOREIGN KEY(ID_Notificacoes) REFERENCES Notificacoes(ID_Notificacoes) ON DELETE CASCADE
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Catálogo inicial de idiomas: sem ele o candidato não consegue cadastrar idiomas no perfil.
+-- INSERT IGNORE + chave única UQ_Idiomas_Nome tornam a carga idempotente.
+INSERT IGNORE INTO Idiomas (ID_Idiomas, Nome) VALUES
+ (UUID(), 'Português'), (UUID(), 'Inglês'), (UUID(), 'Espanhol'), (UUID(), 'Francês'),
+ (UUID(), 'Alemão'), (UUID(), 'Italiano'), (UUID(), 'Mandarim'), (UUID(), 'Japonês'),
+ (UUID(), 'Coreano'), (UUID(), 'Libras');
