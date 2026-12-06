@@ -1,0 +1,15 @@
+Copyright (c) 2026 Equipe Talentix — Projeto Integrador do curso Técnico em
+Desenvolvimento de Sistemas do SENAC-MG.
+
+Todos os direitos reservados.
+
+Este repositório está publicado apenas para consulta e avaliação acadêmica.
+Nenhuma permissão é concedida para copiar, modificar, distribuir, sublicenciar,
+publicar ou usar este código, no todo ou em parte, para qualquer outra finalidade,
+inclusive comercial, sem autorização prévia e por escrito da equipe.
+
+Componentes de terceiros mantêm as próprias licenças: as fontes em `fonts/`
+(SIL Open Font License, ver fonts/LEIA-ME.md) e as dependências listadas em
+python/requirements*.txt e web-tests/package.json.
+
+O SOFTWARE É FORNECIDO "COMO ESTÁ", SEM GARANTIA DE QUALQUER TIPO.
