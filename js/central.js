@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const {$, esc, safeUrl, api, toast, bindTabs, bindLogout} = Talentix;
   let user, context, processes = [], interviews = [], templates = [], members = [], rules = [], jobs = [], editing, publicationVersion = 1;
   let agendaKey = crypto.randomUUID(), batchKey = crypto.randomUUID();
-  const roleNames = {owner:'Owner',rh_admin:'Administrador de RH',recrutador:'Recrutador',hiring_manager:'Hiring Manager',entrevistador:'Entrevistador'};
+  const roleNames = {owner:'Responsável pela empresa',rh_admin:'Administrador de RH',recrutador:'Recrutador',hiring_manager:'Gestor da vaga',entrevistador:'Entrevistador'};
   const orgId = () => $('#organizacao').value;
   const query = () => orgId() ? '?id_empresa=' + encodeURIComponent(orgId()) : '';
   const staff = () => !!context;
@@ -60,9 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   async function loadProcesses() {
     processes = (staff() || user.tipo_usuario === 'candidato') && (!staff() || allowed('ler')) ? await api('/comunicacao/candidaturas' + query()) : [];
-    $('#processosCentral').innerHTML = processes.map(p => card(p.Titulo, (staff() ? p.Nome + ' · ' : '') + 'Status ' + p.ID_Status_Candidatura,
+    $('#processosCentral').innerHTML = processes.map(p => card(p.Titulo, (staff() ? p.Nome + ' · ' : '') + (p.StatusDescricao || 'Status indisponível'),
       (!staff() || allowed('comunicacao')) ? `<button type="button" class="btn btn-secondary" data-conversar="${esc(p.ID_Candidaturas)}">Abrir comunicação</button>` : '')).join('') || noData('Nenhum processo disponível neste contexto.');
-    $('#resumoCentral').innerHTML = `<article class="card metric"><span>Processos disponíveis</span><strong>${processes.length}</strong></article><article class="card metric"><span>Decisões de contratação</span><strong>Humanas</strong></article>`;
+    $('#resumoCentral').innerHTML = `<article class="card metric"><span>Processos disponíveis</span><strong>${processes.length}</strong></article><article class="card metric"><span>Decisões de contratação</span><strong>Sempre humanas</strong><small>A IA só sugere; quem decide é a equipe.</small></article>`;
     for (const id of ['#agendaProcesso','#comProcesso','#iaProcesso']) $(id).innerHTML = opt(processes,'ID_Candidaturas','Titulo');
     $('#loteProcessos').innerHTML = '<legend>Processos destinatários</legend>' + processes.map((p,i) => `<label class="checkbox-row" for="lote-${i}"><input id="lote-${i}" type="checkbox" value="${esc(p.ID_Candidaturas)}"> ${esc(p.Nome)} · ${esc(p.Titulo)}</label>`).join('');
     $('#formConversa').hidden = !processes.length; $('#formAnexo').hidden = !processes.length;
@@ -73,8 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
       $('#analyticsVaga').innerHTML = opt(jobs,'ID_Vagas','Titulo','Todas');
       $('#publicoVaga').innerHTML = opt(jobs.filter(v => v.ID_Status_Vaga === 2),'ID_Vagas','Titulo');
       const recruiters = await api('/empresas/' + encodeURIComponent(orgId()) + '/recrutadores');
-      $('#agendaRecrutador').innerHTML = opt(recruiters.map(r => ({...r,label:r.Cargo || r.ID_Usuarios})),'ID_Recrutadores','label');
-      $('#analyticsResponsavel').innerHTML = opt(recruiters.map(r => ({...r,label:r.Cargo || r.ID_Usuarios})),'ID_Usuarios','label','Todos');
+      $('#agendaRecrutador').innerHTML = opt(recruiters.map(r => ({...r,label:[r.NomeUsuario, r.Cargo].filter(Boolean).join(' · ') || 'Recrutador'})),'ID_Recrutadores','label');
+      $('#analyticsResponsavel').innerHTML = opt(recruiters.map(r => ({...r,label:[r.NomeUsuario, r.Cargo].filter(Boolean).join(' · ') || 'Recrutador'})),'ID_Usuarios','label','Todos');
     } else {$('#tarefasCentral').innerHTML = noData('Tarefas são exibidas no contexto da organização.'); jobs = [];}
   }
   async function loadAgenda() {

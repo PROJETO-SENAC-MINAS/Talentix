@@ -241,7 +241,10 @@ async def adicionar_recrutador(
 async def listar_recrutadores(id_empresa: str, sessao: dict = Depends(usuario_atual)):
     await _checar_dono_empresa_recrutador(id_empresa, sessao)
     return await fetch_all(
-        "SELECT * FROM Recrutadores WHERE ID_Empresas=%s AND Ativo=1", (id_empresa,)
+        """SELECT r.*, u.Nome AS NomeUsuario, u.Email AS EmailUsuario
+           FROM Recrutadores r JOIN Usuarios u ON u.ID_Usuarios = r.ID_Usuarios
+           WHERE r.ID_Empresas=%s AND r.Ativo=1""",
+        (id_empresa,),
     )
 
 

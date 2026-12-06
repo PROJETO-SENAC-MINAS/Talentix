@@ -91,6 +91,7 @@ services:
       - ./js:/site/js:ro
       - ./docs:/site/docs:ro
       - ./icons:/site/icons:ro
+      - ./fonts:/site/fonts:ro
       - ./manifest.webmanifest:/site/manifest.webmanifest:ro
       - ./service-worker.js:/site/service-worker.js:ro
       - ./serve_frontend.py:/site/serve_frontend.py:ro

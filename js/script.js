@@ -48,7 +48,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 const cookieBanner = document.getElementById('cookieBanner');
 const cookieAccept = document.getElementById('cookieAccept');
-const cookieReject = document.getElementById('cookieReject');
 
 const cookieChoice = localStorage.getItem('talentixCookies');
 
@@ -60,15 +59,7 @@ if (!cookieChoice && cookieBanner) {
 
 cookieAccept?.addEventListener('click', () => {
 
-  localStorage.setItem('talentixCookies', 'accepted');
-
-  cookieBanner?.classList.remove('cookie-banner--visible');
-
-});
-
-cookieReject?.addEventListener('click', () => {
-
-  localStorage.setItem('talentixCookies', 'rejected');
+  localStorage.setItem('talentixCookies', 'ciente');
 
   cookieBanner?.classList.remove('cookie-banner--visible');
 

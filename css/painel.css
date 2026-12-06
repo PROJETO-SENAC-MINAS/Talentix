@@ -129,3 +129,8 @@ body[data-painel] :is(#processoEtapas, #processoEntrevistas) { margin-bottom: 20
   body[data-painel] .dialog-header h2 { font-size: 20px; }
   body[data-painel] .dialog-actions .btn { flex: 1; min-width: 120px; }
 }
+
+/* Campo de arquivo traduzido (js/config.js → TalentixArquivo). */
+.file-picker{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.file-picker__input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0}
+.file-picker__name{font-size:14px;color:var(--text-muted);overflow-wrap:anywhere;min-width:0}

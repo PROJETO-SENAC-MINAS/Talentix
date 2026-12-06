@@ -482,7 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ['LinkedIn', perfil.linkedin_url, 'linkedin_url'],
       ['GitHub', perfil.github_url, 'github_url'],
       ['Portfólio', perfil.portfolio_url, 'portfolio_url'],
-      ['Experiência estimada', Number.isFinite(perfil.experiencia_anos) ? `${perfil.experiencia_anos} ano(s)` : null, 'experiencia_anos'],
+      ['Experiência estimada', Number.isFinite(perfil.experiencia_anos) ? TalentixFormato.plural(perfil.experiencia_anos,'ano','anos') : null, 'experiencia_anos'],
     ].filter(([, valor]) => valor);
 
     $('#curriculoImportacaoResumo').innerHTML = `
@@ -677,7 +677,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const total = Object.values(resultado.importados || {}).reduce((soma, valor) => soma + Number(valor || 0), 0);
       mostrarToast(total
-        ? `Currículo importado: ${total} informação(ões) adicionada(s).`
+        ? `Currículo importado: ${TalentixFormato.plural(total,'informação adicionada','informações adicionadas')}.`
         : 'Importação concluída. Os dados identificados já estavam no seu perfil.');
     } catch (erro) {
       $('#curriculoImportacaoErro').textContent = erro.message;
@@ -945,7 +945,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const ultimaPagina = Math.max(1, Math.ceil(resultado.total / resultado.por_pagina));
       if (pagina > ultimaPagina) return carregarVagas(filtros, ultimaPagina);
       const vagas = resultado.resultados;
-      $('#resumoBusca').textContent = `${resultado.total} vaga(s) encontrada(s). Compatibilidade calculada pelas habilidades e níveis cadastrados.`;
+      $('#resumoBusca').textContent = `${TalentixFormato.plural(resultado.total,'vaga encontrada','vagas encontradas')}. Compatibilidade calculada pelas habilidades e níveis cadastrados.`;
       $('#paginaAtual').textContent = ` Página ${pagina} de ${Math.max(1,Math.ceil(resultado.total/resultado.por_pagina))} `;
       $('#paginaAnterior').disabled = pagina <= 1;
       $('#paginaProxima').disabled = pagina * resultado.por_pagina >= resultado.total;
@@ -1017,7 +1017,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function carregarBuscas() {
     [buscasSalvas,historicoBuscas] = await Promise.all([api('/buscas'),api('/buscas-historico')]);
     $('#buscasSalvas').innerHTML = buscasSalvas.map(b=>`<div class="list-item"><p>${escapeHtml(b.Nome)} · Alertas ${b.Ativa ? 'ativos':'desativados'}</p><button type="button" class="btn btn-secondary" data-usar-busca="${escapeHtml(b.ID_Busca)}">Usar busca</button><button type="button" class="btn btn-secondary" data-alerta-busca="${escapeHtml(b.ID_Busca)}">${b.Ativa ? 'Pausar':'Ativar'} alertas</button><button type="button" class="btn-danger-ghost" data-excluir-busca="${escapeHtml(b.ID_Busca)}">Excluir busca</button></div>`).join('') || '<p>Nenhuma busca salva.</p>';
-    $('#historicoBuscas').innerHTML=historicoBuscas.map((b,i)=>`<button type="button" class="btn btn-secondary" data-historico="${i}">${escapeHtml(b.Filtros.cargo || b.Filtros.palavra_chave || 'Todas as vagas')} · ${escapeHtml(b.CriadoEm)}</button>`).join('') || '<p>Nenhuma pesquisa registrada.</p>';
+    $('#historicoBuscas').innerHTML=historicoBuscas.map((b,i)=>`<button type="button" class="btn btn-secondary" data-historico="${i}">${escapeHtml(b.Filtros.cargo || b.Filtros.palavra_chave || 'Todas as vagas')} · ${escapeHtml(TalentixFormato.dataHora(b.CriadoEm))}</button>`).join('') || '<p>Nenhuma pesquisa registrada.</p>';
   }
   function usarFiltros(f) {for (const [key,id] of Object.entries(camposBusca)) $('#'+id).value = f[key] ?? (key==='ordenar' ? 'relevancia':''); carregarVagas();}
   $('#formSalvarBusca').addEventListener('submit', async e=> {
@@ -1179,7 +1179,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!button.dataset.acompanhar) return;
       const c = await api(`/candidaturas/${button.dataset.acompanhar}`);
       const labels = {1:'Agendada',2:'Realizada',3:'Reagendada',4:'Cancelada',5:'Não compareceu'};
-      $('#acompanhamentoConteudo').innerHTML = `<h3>Etapas do processo</h3>${c.etapas.map(e => `<p>${escapeHtml(e.Ordem)}. ${escapeHtml(e.Nome)} — ${e.ID_Status_Etapa === 3 ? 'Concluída' : 'Em andamento'}</p>`).join('')}<h3>Entrevistas</h3>${c.entrevistas.length ? c.entrevistas.map(e => `<p>${escapeHtml(e.DataHora)} — ${escapeHtml(labels[e.ID_Status_Entrevista])}</p><p>${escapeHtml(e.LocalOuLink)}</p>`).join('') : '<p>Nenhuma entrevista agendada.</p>'}<button class="btn btn-secondary" data-solicitar-analise="${escapeHtml(c.ID_Vagas)}" data-candidatura="${escapeHtml(c.ID_Candidaturas)}">Analisar compatibilidade</button>`;
+      $('#acompanhamentoConteudo').innerHTML = `<h3>Etapas do processo</h3>${c.etapas.map(e => `<p>${escapeHtml(e.Ordem)}. ${escapeHtml(e.Nome)} — ${e.ID_Status_Etapa === 3 ? 'Concluída' : 'Em andamento'}</p>`).join('')}<h3>Entrevistas</h3>${c.entrevistas.length ? c.entrevistas.map(e => `<p>${escapeHtml(TalentixFormato.dataHora(e.DataHora))} — ${escapeHtml(labels[e.ID_Status_Entrevista])}</p><p>${escapeHtml(e.LocalOuLink)}</p>`).join('') : '<p>Nenhuma entrevista agendada.</p>'}<button class="btn btn-secondary" data-solicitar-analise="${escapeHtml(c.ID_Vagas)}" data-candidatura="${escapeHtml(c.ID_Candidaturas)}">Analisar compatibilidade</button>`;
       $('#modalAcompanhamento').showModal();
     } catch (error) { mostrarToast(error.message, 'error'); }
   });

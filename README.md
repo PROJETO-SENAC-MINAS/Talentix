@@ -169,6 +169,9 @@ Exigem `TALENTIX_ISOLATED_TESTS=1`, variáveis de conexão e uma API de teste em
 execução. A preparação reproduzível completa está no workflow; não execute esses
 scripts no banco pessoal ou compartilhado. `run_scenarios.py` exige banco vazio e
 não o apaga. Os resultados ficam em `test-results/`, fora do controle de versão.
+No `flow.cjs`, `TEST_PYTHON` aponta o Python com as dependências da API e
+`TEST_ADMIN_EMAIL`/`TEST_ADMIN_PASSWORD` permitem usar o administrador criado no
+banco descartável (o padrão é a conta de auditoria do CI).
 
 ## Serviços externos
 

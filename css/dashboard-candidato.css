@@ -71,7 +71,7 @@ input,select,textarea{font-family:inherit;}
   font-weight:500;
   transition:background .15s ease, color .15s ease;
 }
-.nav-icon{font-size:13px;width:16px;text-align:center;opacity:.85;}
+.nav-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9;}
 .nav-item:hover{background:rgba(241,237,227,0.06);color:#fff;}
 .nav-item.active{background:var(--accent);color:#fff;}
 

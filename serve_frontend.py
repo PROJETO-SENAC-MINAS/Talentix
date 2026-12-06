@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC_FILES = {"/manifest.webmanifest", "/service-worker.js"}
-PUBLIC_DIRS = {"html", "css", "js", "icons"}
+PUBLIC_DIRS = {"html", "css", "js", "icons", "fonts"}
 
 
 class FrontendHandler(SimpleHTTPRequestHandler):
@@ -16,6 +16,7 @@ class FrontendHandler(SimpleHTTPRequestHandler):
         ".webmanifest": "application/manifest+json",
         ".js": "text/javascript",
         ".svg": "image/svg+xml",
+        ".woff2": "font/woff2",
     }
 
     def __init__(self, *args, **kwargs):

@@ -1,5 +1,5 @@
 {
-  "reviewed_at": "2026-10-14",
+  "reviewed_at": "2026-12-06",
   "scope": "python/app; Bandit 1.9.4; revisão manual de SQL dinâmico, sem supressão de testes",
   "reviewed": [
     {
@@ -48,51 +48,6 @@
       "reason": "Tabela vem da tupla literal de coleções do perfil; candidato é argumento parametrizado."
     },
     {
-      "file": "python/app/routers/admin.py",
-      "file_sha256": "a4aa007701b80d779e4f1ff010f346869e1c242a90fd5122903e444a4889f4ac",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "LOW",
-      "line": 55,
-      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
-    },
-    {
-      "file": "python/app/routers/admin.py",
-      "file_sha256": "a4aa007701b80d779e4f1ff010f346869e1c242a90fd5122903e444a4889f4ac",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "MEDIUM",
-      "line": 95,
-      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
-    },
-    {
-      "file": "python/app/routers/admin.py",
-      "file_sha256": "a4aa007701b80d779e4f1ff010f346869e1c242a90fd5122903e444a4889f4ac",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "MEDIUM",
-      "line": 130,
-      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
-    },
-    {
-      "file": "python/app/routers/admin.py",
-      "file_sha256": "a4aa007701b80d779e4f1ff010f346869e1c242a90fd5122903e444a4889f4ac",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "LOW",
-      "line": 162,
-      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
-    },
-    {
-      "file": "python/app/routers/admin.py",
-      "file_sha256": "a4aa007701b80d779e4f1ff010f346869e1c242a90fd5122903e444a4889f4ac",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "MEDIUM",
-      "line": 199,
-      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
-    },
-    {
       "file": "python/app/routers/analytics.py",
       "file_sha256": "aaefa834699ffe307018c3cb7cd841f18507506e06c73bd3d2f255e2b88fd677",
       "test_id": "B608",
@@ -100,15 +55,6 @@
       "confidence": "LOW",
       "line": 67,
       "reason": "IN contém somente marcadores %s gerados do tamanho da coorte; IDs são argumentos separados e a coorte foi limitada à empresa autorizada."
-    },
-    {
-      "file": "python/app/routers/ats.py",
-      "file_sha256": "20949c23ff44fede28dc70c2b64160be9332542cc3c5203074a2cca20544e297",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "MEDIUM",
-      "line": 164,
-      "reason": "Única interpolação é o fragmento literal EntradaEm=NOW() escolhido por booleano; todos os dados são parametrizados."
     },
     {
       "file": "python/app/routers/busca.py",
@@ -172,24 +118,6 @@
       "confidence": "MEDIUM",
       "line": 104,
       "reason": "Tabelas vêm de tupla literal; coluna é um de dois nomes literais selecionados por finalidade enum; valores e usuário parametrizados."
-    },
-    {
-      "file": "python/app/routers/perfis.py",
-      "file_sha256": "42c014422a05bb5f6ad1dfb774462dc58e8344724f560e5aa8df21b19012c29f",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "MEDIUM",
-      "line": 111,
-      "reason": "Colunas vêm dos mapas fixos indexados pelas chaves dos modelos Pydantic; valores e IDs parametrizados; acesso validado antes da escrita."
-    },
-    {
-      "file": "python/app/routers/perfis.py",
-      "file_sha256": "42c014422a05bb5f6ad1dfb774462dc58e8344724f560e5aa8df21b19012c29f",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "MEDIUM",
-      "line": 182,
-      "reason": "Colunas vêm dos mapas fixos indexados pelas chaves dos modelos Pydantic; valores e IDs parametrizados; acesso validado antes da escrita."
     },
     {
       "file": "python/app/routers/profissional.py",
@@ -271,6 +199,87 @@
       "confidence": "LOW",
       "line": 40,
       "reason": "predicado gera apenas fragmentos literais e placeholders; filtros são validados por BuscaFiltros; valores seguem em args separados."
+    },
+    {
+      "file": "python/app/routers/admin.py",
+      "file_sha256": "3f6b0b235ad4980cccb082c20e9e4b6b211ef1dbe2d6496ac135369a39212b84",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "line": 55,
+      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
+    },
+    {
+      "file": "python/app/routers/admin.py",
+      "file_sha256": "3f6b0b235ad4980cccb082c20e9e4b6b211ef1dbe2d6496ac135369a39212b84",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "line": 95,
+      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
+    },
+    {
+      "file": "python/app/routers/admin.py",
+      "file_sha256": "3f6b0b235ad4980cccb082c20e9e4b6b211ef1dbe2d6496ac135369a39212b84",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "line": 125,
+      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
+    },
+    {
+      "file": "python/app/routers/admin.py",
+      "file_sha256": "3f6b0b235ad4980cccb082c20e9e4b6b211ef1dbe2d6496ac135369a39212b84",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "line": 150,
+      "reason": "Tabela vem da tupla literal fixa (Candidatos, Empresas, Administradores, Recrutadores); o ID é parametrizado; rota exige administrador e confirmação."
+    },
+    {
+      "file": "python/app/routers/admin.py",
+      "file_sha256": "3f6b0b235ad4980cccb082c20e9e4b6b211ef1dbe2d6496ac135369a39212b84",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "line": 164,
+      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
+    },
+    {
+      "file": "python/app/routers/admin.py",
+      "file_sha256": "3f6b0b235ad4980cccb082c20e9e4b6b211ef1dbe2d6496ac135369a39212b84",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "line": 201,
+      "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
+    },
+    {
+      "file": "python/app/routers/ats.py",
+      "file_sha256": "8d32589ea294caa63ee4884416f96fc8dc3611b20c9180dbf9d4387a80783cf6",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "line": 177,
+      "reason": "Única interpolação é o fragmento literal EntradaEm=NOW() escolhido por booleano; todos os dados são parametrizados."
+    },
+    {
+      "file": "python/app/routers/perfis.py",
+      "file_sha256": "e65982c93eff09928bcecdd01400aba0fd4141f0c61a7f079dbcc02510ff5a5c",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "line": 111,
+      "reason": "Colunas vêm dos mapas fixos indexados pelas chaves dos modelos Pydantic; valores e IDs parametrizados; acesso validado antes da escrita."
+    },
+    {
+      "file": "python/app/routers/perfis.py",
+      "file_sha256": "e65982c93eff09928bcecdd01400aba0fd4141f0c61a7f079dbcc02510ff5a5c",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "line": 182,
+      "reason": "Colunas vêm dos mapas fixos indexados pelas chaves dos modelos Pydantic; valores e IDs parametrizados; acesso validado antes da escrita."
     }
   ]
 }

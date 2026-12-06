@@ -15,7 +15,7 @@ process.env.A11Y_REPORT='central';
    await context.route('**/*',route=>['127.0.0.1','localhost'].includes(new URL(route.request().url()).hostname)?route.continue():route.abort());
    const login=await context.request.post(api+'/auth/login',{data:{email:fixture.email_empresa,senha:'Plataforma123!'}});assert.equal(login.status(),200);
    const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(front+'/html/central.html');await page.locator('#papelAtivo').filter({hasText:'Owner'}).waitFor();
+   await page.goto(front+'/html/central.html');await page.locator('#papelAtivo').filter({hasText:'Responsável pela empresa'}).waitFor();
    await page.locator('#processosCentral button').first().waitFor();
    for(const tab of ['processos','agenda','comunicacao','analytics','equipe','automacoes','publicacao','privacidade']){
     await page.locator(`[data-tab="${tab}"]`).click();await page.waitForLoadState('networkidle');

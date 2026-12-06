@@ -68,9 +68,10 @@ async def salvar_preferencias(
 @router.get("/candidaturas")
 async def processos(id_empresa: str | None = None, s=Depends(usuario_atual)):
     params = []
-    query = """SELECT c.ID_Candidaturas,c.ID_Status_Candidatura,c.ID_Candidatos,v.ID_Vagas,v.Titulo,u.Nome,
+    query = """SELECT c.ID_Candidaturas,c.ID_Status_Candidatura,sc.Descricao AS StatusDescricao,c.ID_Candidatos,v.ID_Vagas,v.Titulo,u.Nome,
         ca.ID_Usuarios AS CandidatoUsuario,e.ID_Usuarios AS EmpresaUsuario,e.ID_Empresas
         FROM Candidaturas c JOIN Vagas v ON v.ID_Vagas=c.ID_Vagas
+        JOIN Status_Candidatura sc ON sc.ID_Status_Candidatura=c.ID_Status_Candidatura
         JOIN Empresas e ON e.ID_Empresas=v.ID_Empresas AND e.Ativo=1
         JOIN Candidatos ca ON ca.ID_Candidatos=c.ID_Candidatos
         JOIN Usuarios u ON u.ID_Usuarios=ca.ID_Usuarios AND u.Ativo=1 WHERE c.Ativo=1"""

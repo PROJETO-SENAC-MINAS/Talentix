@@ -100,7 +100,7 @@ const fixture = {
       const boxes = await page.locator('#perfilFaltantes li').evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
       assert.equal(boxes[0].top, boxes[1].top, 'Pendências ficam lado a lado.');
       const photo = await page.locator('#formFoto').evaluate(form => ({
-        gap:form.querySelector('button').getBoundingClientRect().top - form.querySelector('input').getBoundingClientRect().bottom,
+        gap:form.querySelector('button[type="submit"]').getBoundingClientRect().top - (form.querySelector('.file-picker') || form.querySelector('input')).getBoundingClientRect().bottom,
         next:document.querySelector('#formPerfil').getBoundingClientRect().top - form.getBoundingClientRect().bottom,
       }));
       assert.ok(photo.gap >= 16 && photo.next >= 20, 'Foto e próximo formulário têm espaço.');
