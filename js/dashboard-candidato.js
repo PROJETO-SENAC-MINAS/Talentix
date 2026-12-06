@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
       botao.classList.add('active');
       $(`#tab-${botao.dataset.tab}`).classList.add('active');
 
+      if (botao.dataset.tab === 'inicio') carregarInicio().catch(e => mostrarToast(e.message, 'error'));
       if (botao.dataset.tab === 'vagas' && !listaVagasCarregada) carregarVagas(null, paginaBusca);
       if (botao.dataset.tab === 'candidaturas') carregarCandidaturas();
       if (botao.dataset.tab === 'notificacoes') Talentix.notifications().catch(e => mostrarToast(e.message, 'error'));
@@ -154,11 +155,75 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    carregarInicio().catch((erro) => mostrarToast(erro.message, 'error'));
     carregarHabilidades();
     carregarCurriculos();
     carregarExperiencias();
     carregarFormacoes();
   }
+
+  /* ============================================================
+     INÍCIO: processos ativos, próxima entrevista, perfil e vagas sugeridas
+     ============================================================ */
+
+  async function carregarInicio() {
+    if (!idCandidato) return;
+    const [inicio, metricas, profissional, curriculos] = await Promise.all([
+      api('/dashboard/inicio/candidato'),
+      api('/dashboard/candidato'),
+      api(`/candidatos/${idCandidato}/profissional`).catch(() => null),
+      api(`/candidatos/${idCandidato}/curriculos`).catch(() => []),
+    ]);
+    const nome = ($('#userName').textContent || '').trim().split(' ')[0];
+    $('#inicioSaudacao').textContent = nome ? `Olá, ${nome}` : 'Início';
+    const completude = profissional?.completude ?? 0;
+    const ativas = inicio.candidaturas_ativas || [];
+    $('#inicioMetricas').innerHTML = [
+      ['Candidaturas em andamento', ativas.length, TalentixFormato.plural(metricas.total_candidaturas ?? 0, 'candidatura no total', 'candidaturas no total'), 'candidaturas'],
+      ['Entrevistas agendadas', metricas.entrevistas_agendadas ?? 0, inicio.proxima_entrevista ? `Próxima: ${TalentixFormato.dataHora(inicio.proxima_entrevista.DataHora)}` : 'Nenhuma marcada', ''],
+      ['Perfil completo', `${completude}%`, completude >= 80 ? 'Ótimo para as empresas' : 'Complete para aparecer melhor', 'perfil'],
+      ['Vagas favoritas', metricas.vagas_favoritadas ?? 0, 'salvas para depois', 'recomendacoes'],
+    ].map(([titulo, valor, contexto, aba]) => `<div class="card metric"><span>${escapeHtml(titulo)}</span><strong>${escapeHtml(valor)}</strong><small>${escapeHtml(contexto)}</small>${aba ? `<button type="button" class="btn-link" data-ir-aba="${aba}">Ver</button>` : ''}</div>`).join('');
+
+    // Primeiros passos: some sozinho quando tudo estiver feito.
+    const passos = [
+      ['Complete seu perfil (pelo menos 80%)', completude >= 80, 'perfil'],
+      ['Envie seu currículo', (curriculos || []).length > 0, 'perfil'],
+      ['Candidate-se à primeira vaga', (metricas.total_candidaturas ?? 0) > 0, 'vagas'],
+    ];
+    const feitos = passos.filter(([, ok]) => ok).length;
+    const blocos = [];
+    if (feitos < passos.length) {
+      blocos.push(secaoInicio('Primeiros passos', `<p class="home-item__meta">${feitos} de ${passos.length} concluídos</p><div class="home-progress" aria-hidden="true"><span style="width:${Math.round(feitos / passos.length * 100)}%"></span></div><ul class="checklist">${passos.map(([texto, ok, aba]) => `<li class="${ok ? 'feito' : ''}"><span aria-hidden="true">${ok ? '✓' : '○'}</span> ${ok ? `${escapeHtml(texto)}<span class="visually-hidden"> (concluído)</span>` : `<button type="button" class="btn-link" data-ir-aba="${aba}">${escapeHtml(texto)}</button>`}</li>`).join('')}</ul>`));
+    }
+    const e = inicio.proxima_entrevista;
+    blocos.push(secaoInicio('Próxima entrevista', e
+      ? `<article class="home-item home-item--destaque"><div><p class="home-item__title">${escapeHtml(TalentixFormato.dataHora(e.DataHora))}</p><p class="home-item__meta">${escapeHtml(e.TituloVaga)} · ${escapeHtml(e.NomeEmpresa)}</p>${e.LocalOuLink ? `<p class="home-item__meta">${escapeHtml(e.LocalOuLink)}</p>` : ''}</div>${typeof TalentixAgenda !== 'undefined' ? TalentixAgenda.botao(e) : ''}</article>`
+      : '<p class="empty-state">Nenhuma entrevista marcada por enquanto.</p>'));
+    blocos.push(secaoInicio('Seus processos', ativas.length
+      ? ativas.map(c => `<article class="home-item"><div><p class="home-item__title">${escapeHtml(c.TituloVaga)}</p><p class="home-item__meta">${escapeHtml(c.NomeEmpresa)} · enviada em ${escapeHtml(TalentixFormato.data(c.CriadaEm))}</p></div><span class="badge status-${Number(c.ID_Status_Candidatura)}">${escapeHtml(c.StatusDescricao)}</span></article>`).join('')
+      : '<p class="empty-state">Nenhum processo em andamento. Que tal procurar uma vaga?</p>', '<button type="button" class="btn-link" data-ir-aba="candidaturas">Ver todas</button>'));
+    const sugeridas = inicio.vagas_recomendadas || [];
+    blocos.push(secaoInicio('Vagas para você', sugeridas.length
+      ? sugeridas.map(v => `<article class="home-item"><div><p class="home-item__title">${escapeHtml(v.Titulo)}</p><p class="home-item__meta">${escapeHtml(v.NomeEmpresa)} · ${escapeHtml(v.Modalidade || '')} · ${escapeHtml(v.Score)}% compatível</p></div><button type="button" class="btn btn-secondary btn-small" data-inicio-vaga="${escapeHtml(v.ID_Vagas)}">Ver vaga</button></article>`).join('')
+      : '<p class="empty-state">As sugestões aparecem depois que seu perfil e suas habilidades são analisados.</p>', '<button type="button" class="btn-link" data-ir-aba="vagas">Buscar vagas</button>'));
+    $('#inicioCandidato').innerHTML = blocos.join('');
+  }
+  function secaoInicio(titulo, corpo, acao = '') {
+    return `<section class="card home-card"><div class="home-card__head"><h2 class="home-card__title">${escapeHtml(titulo)}</h2>${acao}</div>${corpo}</section>`;
+  }
+  $('#tab-inicio').addEventListener('click', async (event) => {
+    const aba = event.target.closest('[data-ir-aba]');
+    if (aba) { document.querySelector(`.nav-item[data-tab="${aba.dataset.irAba}"]`)?.click(); return; }
+    const vaga = event.target.closest('[data-inicio-vaga]');
+    if (!vaga) return;
+    try {
+      const detalhe = await api(`/vagas/${encodeURIComponent(vaga.dataset.inicioVaga)}`);
+      vagasEmCache.push(detalhe);
+      document.querySelector('[data-tab="vagas"]').click();
+      abrirDetalheVaga(detalhe.ID_Vagas);
+    } catch (erro) { mostrarToast(erro.message, 'error'); }
+  });
 
   async function carregarStatusCandidatura() {
     try {

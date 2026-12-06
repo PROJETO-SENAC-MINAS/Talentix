@@ -1,6 +1,13 @@
 /* Somente a nova área ATS; os estilos aprovados dos painéis são preservados. */
-.ats-board { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; align-items:start; }
-.ats-column { min-width:0; }
+.ats-board { display:flex; gap:14px; align-items:flex-start; overflow-x:auto; padding-bottom:10px; max-width:100%; scroll-snap-type:x proximity; }
+.ats-column { flex:0 0 272px; min-width:0; scroll-snap-align:start; background:var(--bg); padding:14px; }
+.ats-column h3 { display:flex; justify-content:space-between; gap:8px; font-size:15px; margin:0 0 12px; }
+.ats-column h3 span { color:var(--text-muted); font-weight:600; }
+.ats-card { padding:14px !important; }
+.ats-card h4 { margin:0 0 6px; font-size:15px; }
+.ats-card p { margin:0 0 4px; font-size:13px; color:var(--text-muted); }
+.ats-card .btn { margin-top:8px; width:100%; }
+.ats-card__alerta { color:var(--warn) !important; font-weight:600; }
 .ats-column .card { margin-bottom:12px; }
 .ats-column [draggable="true"] { cursor:grab; }
 .ats-column.ats-drop { outline:3px solid currentColor; outline-offset:2px; }
@@ -8,4 +15,4 @@
 #atsCriterios .grid-2 { align-items:start; }
 #atsBoard p, #atsHistorico p, #atsAvaliacoes p { overflow-wrap:anywhere; }
 #tab-talentos label, #tab-scorecards label { margin-right:12px; }
-@media (max-width:600px) { .ats-board { grid-template-columns:1fr; } }
+@media (max-width:600px) { .ats-column { flex-basis:82vw; } }

@@ -14,7 +14,8 @@
       <aside class="sidebar">
         <a href="index.html" class="sidebar__brand">Talentix</a>
         <nav class="sidebar__nav" aria-label="Painel administrativo">
-          <button type="button" class="nav-item active" data-tab="metricas">Visão geral</button>
+          <button type="button" class="nav-item active" data-tab="metricas">Início</button>
+          <button type="button" class="nav-item" data-tab="usuarios">Usuários</button>
           <button type="button" class="nav-item" data-tab="empresas">Empresas</button>
           <button type="button" class="nav-item" data-tab="denuncias">Denúncias</button>
           <button type="button" class="nav-item" data-tab="catalogo">Catálogo</button>
@@ -22,8 +23,8 @@
           <button type="button" class="nav-item" data-tab="notificacoes">Notificações</button>
           <button type="button" class="nav-item" data-tab="mensagens">Mensagens</button>
         </nav>
-<a class="nav-item" href="central.html">Central de processos</a>
-          <a class="nav-item" href="ats.html">ATS / Banco de talentos</a>
+        <a class="nav-item" href="ats.html">Pipeline (ATS)</a>
+        <a class="nav-item" href="central.html">Agenda e comunicação</a>
         <div class="sidebar__footer">
           <div class="user-chip">
             <div class="user-chip__avatar" id="userAvatar">–</div>
@@ -41,18 +42,34 @@
         <section class="tab-panel active" id="tab-metricas">
           <header class="content__header">
             <div>
-              <h1>Visão geral</h1>
-              <p>Acompanhe a plataforma e gerencie usuários cadastrados.</p>
+              <h1>Início</h1>
+              <p class="content__sub">Como a plataforma está evoluindo e o que precisa de moderação.</p>
             </div>
           </header>
           <div class="metric-grid" id="metricasAdmin"></div>
+          <section class="card" id="evolucaoAdmin" aria-labelledby="evolucaoTitulo">
+            <h2 class="home-card__title" id="evolucaoTitulo">Evolução semanal</h2>
+            <p class="home-item__meta">Novos cadastros e candidaturas por semana (últimas 8 semanas).</p>
+            <div id="graficoSemanal"></div>
+          </section>
+        </section>
+        <section class="tab-panel" id="tab-usuarios">
+          <header class="content__header">
+            <div>
+              <h1>Usuários</h1>
+              <p class="content__sub">Gerencie as contas cadastradas. Senhas e hashes nunca são exibidos.</p>
+            </div>
+          </header>
           <section class="card admin-card">
             <div class="section-title-row">
-              <div>
-                <h2>Usuários</h2>
-                <p>Senhas e hashes nunca são exibidos.</p>
+              <div class="table-filters">
+                <label class="visually-hidden" for="buscaUsuarios">Buscar usuários</label>
+                <input class="table-search" id="buscaUsuarios" type="search" placeholder="Buscar nome, e-mail ou perfil">
+                <label class="visually-hidden" for="filtroPerfilUsuarios">Filtrar por perfil</label>
+                <select id="filtroPerfilUsuarios"><option value="">Todos os perfis</option><option>Candidato</option><option>Empresa</option><option>Recrutador</option><option>Administrador</option></select>
+                <label class="visually-hidden" for="filtroStatusUsuarios">Filtrar por status</label>
+                <select id="filtroStatusUsuarios"><option value="">Ativos e inativos</option><option value="1">Somente ativos</option><option value="0">Somente inativos</option></select>
               </div>
-              <input class="table-search" id="buscaUsuarios" type="search" placeholder="Buscar nome, e-mail ou perfil">
             </div>
             <div class="scroll-table" tabindex="0" role="region" aria-label="Tabela de registros">
               <table class="admin-table">
@@ -64,6 +81,7 @@
                 <tbody id="usuariosAdmin"></tbody>
               </table>
             </div>
+            <div class="table-pagination" id="paginacaoUsuarios"></div>
           </section>
         </section>
         <section class="tab-panel" id="tab-empresas">

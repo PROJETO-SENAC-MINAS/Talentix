@@ -80,6 +80,7 @@ const fixture = {
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
       });
       await page.goto(front + '/html/dashboard-candidato.html');
+      await page.locator('.nav-item[data-tab="perfil"]').click();
       await page.locator('#completudeTexto').filter({hasText:'27%'}).waitFor();
       await page.locator('[data-revisar-importacao]').first().waitFor();
       await page.locator('#secaoFormacaoAcademica #listaCursosAcademicos').filter({hasText:'Curso já cadastrado'}).waitFor();

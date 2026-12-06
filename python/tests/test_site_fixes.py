@@ -64,3 +64,37 @@ def test_nova_etapa_encerra_as_anteriores(ambiente, autenticar):
     assert resposta.json()["ID_Status_Etapa"] == 2
     anterior = db.execute("SELECT ID_Status_Etapa, FimEm FROM Etapas_Processo WHERE ID_Etapas_Processo='et1'").fetchone()
     assert anterior["ID_Status_Etapa"] == 3 and anterior["FimEm"]
+
+
+def test_inicio_da_empresa_resume_o_que_importa(ambiente, autenticar):
+    c, db = ambiente
+    autenticar(c, "ue1", "empresa")
+    resposta = c.get("/dashboard/inicio/empresa/e1")
+    assert resposta.status_code == 200, resposta.text
+    dados = resposta.json()
+    assert dados["resumo"]["candidaturas_novas_7d"] == 1
+    assert dados["candidaturas_recentes"][0]["NomeCandidato"] == "uc1"
+    assert dados["candidaturas_recentes"][0]["StatusDescricao"] == "Enviada"
+    assert dados["resumo"]["vagas_publicadas"] == 1
+    assert c.get("/dashboard/inicio/empresa/e2").status_code == 403
+
+
+def test_inicio_do_candidato_mostra_so_os_proprios_processos(ambiente, autenticar):
+    c, _ = ambiente
+    autenticar(c, "uc1", "candidato")
+    dados = c.get("/dashboard/inicio/candidato").json()
+    assert [x["ID_Candidaturas"] for x in dados["candidaturas_ativas"]] == ["ca1"]
+    assert dados["proxima_entrevista"] is None
+    autenticar(c, "ue1", "empresa")
+    assert c.get("/dashboard/inicio/candidato").status_code == 403
+
+
+def test_evolucao_semanal_do_admin(ambiente, autenticar):
+    c, _ = ambiente
+    autenticar(c, "ua", "administrador")
+    semanas = c.get("/dashboard/admin/semanal?semanas=4").json()
+    assert len(semanas) == 4
+    assert semanas[-1]["cadastros"] >= 7 and semanas[-1]["candidaturas"] == 2
+    autenticar(c, "ue1", "empresa")
+    assert c.get("/dashboard/admin/semanal").status_code == 403
+

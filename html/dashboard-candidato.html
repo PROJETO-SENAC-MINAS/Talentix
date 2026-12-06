@@ -20,14 +20,15 @@
           <span class="brand-mark"></span> Talentix
         </div>
         <nav class="sidebar__nav" id="sidebarNav">
-          <button class="nav-item active" data-tab="perfil">Perfil</button>
+          <button class="nav-item active" data-tab="inicio">Início</button>
+          <button class="nav-item" data-tab="perfil">Perfil</button>
           <button class="nav-item" data-tab="vagas">Vagas</button>
           <button class="nav-item" data-tab="candidaturas">Minhas candidaturas</button>
           <button class="nav-item" data-tab="notificacoes">Notificações</button>
           <button class="nav-item" data-tab="mensagens">Mensagens</button>
           <button class="nav-item" data-tab="recomendacoes">Desenvolvimento</button>
         </nav>
-<a class="nav-item" href="central.html">Central de processos</a>
+<a class="nav-item" href="central.html">Agenda e comunicação</a>
         <div class="sidebar__footer">
           <div class="user-chip" id="userChip">
             <div class="user-chip__avatar" id="userAvatar">–</div>
@@ -48,7 +49,18 @@
 
         <!-- ---------- PERFIL ---------- -->
 
-        <section class="tab-panel active" id="tab-perfil">
+        <section class="tab-panel active" id="tab-inicio">
+          <header class="content__header">
+            <div>
+              <h1 id="inicioSaudacao">Início</h1>
+              <p class="content__sub">Acompanhe seus processos e os próximos passos.</p>
+            </div>
+          </header>
+          <div class="metric-grid" id="inicioMetricas"></div>
+          <div class="home-grid" id="inicioCandidato"><p class="empty-state">Carregando…</p></div>
+        </section>
+
+        <section class="tab-panel" id="tab-perfil">
           <header class="content__header">
             <div>
               <h1>Seu perfil</h1>

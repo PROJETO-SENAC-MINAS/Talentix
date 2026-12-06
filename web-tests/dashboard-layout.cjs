@@ -78,6 +78,7 @@ async function checkLayout(page, name) {
             effectiveRole = switches.at(-1).modo_usuario ? alternate : 'administrador';
             data = {tipo_usuario:effectiveRole};
           } else if (url.pathname === '/dashboard/admin') data = {total_usuarios:12,total_candidatos:8,total_empresas:2,total_vagas_ativas:6,total_candidaturas:21,denuncias_abertas:0,assinaturas_ativas:2};
+          else if (url.pathname === '/dashboard/admin/semanal') data = [{semana:'2026-11-09',cadastros:2,candidaturas:3},{semana:'2026-11-16',cadastros:0,candidaturas:1},{semana:'2026-11-23',cadastros:4,candidaturas:5},{semana:'2026-11-30',cadastros:1,candidaturas:2}];
           else if (url.pathname === '/admin/usuarios') data = [{...user,Perfis:'Administrador, Recrutador',Ativo:true,EhUsuarioAtual:true,CriadoEm:'2026-10-01'}];
           else if (url.pathname === '/empresas/me') data = {ID_Empresas:'e-test',NomeFantasia:'Empresa de teste',Descricao:'Equipe de tecnologia e desenvolvimento.',Setor:'Tecnologia',Endereco:'Belo Horizonte, MG'};
           else if (url.pathname === '/dashboard/empresa/e-test') data = {total_vagas:1,vagas_publicadas:1,total_candidaturas_recebidas:3};
@@ -90,7 +91,7 @@ async function checkLayout(page, name) {
         await page.locator('.metric').first().waitFor();
         await checkLayout(page, role + '-initial-' + width);
         await page.screenshot({path:path.join(out,role+'-'+width+'.png'),fullPage:true});
-        assert.equal(await page.locator('a[href="ats.html"]').count(),1);
+        assert.equal(await page.locator('.sidebar a[href="ats.html"]').count(),1);
         const tabs = await page.locator('.nav-item[data-tab]').evaluateAll(items => items.map(el => el.dataset.tab));
         for (const tab of tabs) {
           await page.locator('[data-tab="'+tab+'"]').click();
@@ -115,6 +116,8 @@ async function checkLayout(page, name) {
         if (role === 'administrador') {
           assert.equal(await page.locator('#btnModoUsuario').textContent(), 'Acessar painel do recrutador');
           await page.locator('[data-tab="metricas"]').click();
+          await page.locator('#graficoSemanal table').waitFor({state:'attached'});
+          await page.locator('[data-tab="usuarios"]').click();
           await page.locator('[data-u-edit]').click();
           await page.locator('#modalUsuario[open]').waitFor();
           if (width === 390) await audit(page, 'admin-dialog');

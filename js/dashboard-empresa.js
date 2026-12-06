@@ -15,16 +15,51 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.location.assign('dashboard-admin.html');
   }
   bindTabs(async tab => {
+    if (tab === 'inicio') await loadMetrics();
     if (tab === 'vagas') await loadJobs();
     if (tab === 'candidaturas') await loadApplications();
     if (tab === 'recrutadores') await loadRecruiters();
     if (tab === 'notificacoes') await Talentix.notifications();
     if (tab === 'mensagens') await Talentix.messages();
   });
+  // Início: números com contexto e listas do que pede atenção hoje.
+  const plural = (...args) => TalentixFormato.plural(...args);
+  const section = (title, body, action = '') => `<section class="card home-card"><div class="home-card__head"><h2 class="home-card__title">${esc(title)}</h2>${action}</div>${body}</section>`;
+  const emptyLine = text => `<p class="empty-state">${esc(text)}</p>`;
   async function loadMetrics() {
-    const data = await api(`/dashboard/empresa/${company.ID_Empresas}`);
-    $('#metricasEmpresa').innerHTML = [['Vagas',data.total_vagas],['Publicadas',data.vagas_publicadas],['Candidaturas',data.total_candidaturas_recebidas]].map(([name,value]) => `<div class="card metric">${esc(name)}<strong>${esc(value)}</strong></div>`).join('');
+    const [data, home] = await Promise.all([
+      api(`/dashboard/empresa/${company.ID_Empresas}`),
+      api(`/dashboard/inicio/empresa/${company.ID_Empresas}`).catch(() => null),
+    ]);
+    const summary = home?.resumo || {};
+    const cards = [
+      ['Candidaturas recebidas', data.total_candidaturas_recebidas, home ? `${plural(summary.candidaturas_novas_7d ?? 0, 'nova', 'novas')} nos últimos 7 dias` : '', 'candidaturas'],
+      ['Vagas publicadas', data.vagas_publicadas, plural(data.total_vagas ?? 0, 'vaga cadastrada', 'vagas cadastradas'), 'vagas'],
+      ['Entrevistas', summary.entrevistas_7d ?? 0, 'nos próximos 7 dias', ''],
+      ['Contratações', summary.contratacoes ?? 0, 'candidaturas aprovadas', ''],
+    ];
+    $('#metricasEmpresa').innerHTML = cards.map(([name, value, context, tab]) => `<div class="card metric"><span>${esc(name)}</span><strong>${esc(value ?? 0)}</strong>${context ? `<small>${esc(context)}</small>` : ''}${tab ? `<button type="button" class="btn-link" data-ir-aba="${tab}">Ver lista</button>` : ''}</div>`).join('');
+    if (!home || !Array.isArray(home.candidaturas_recentes)) { $('#inicioEmpresa').innerHTML = ''; return; }
+    const recent = home.candidaturas_recentes.map(c => `<article class="home-item"><div><p class="home-item__title">${esc(c.NomeCandidato)}</p><p class="home-item__meta">${esc(c.TituloVaga)} · ${esc(TalentixFormato.data(c.CriadaEm))}</p></div><span class="badge status-${Number(c.ID_Status_Candidatura)}">${esc(c.StatusDescricao)}</span><button type="button" class="btn btn-secondary btn-small" data-processo="${esc(c.ID_Candidaturas)}">Ver processo</button></article>`).join('');
+    const interviews = home.proximas_entrevistas.map(e => `<article class="home-item"><div><p class="home-item__title">${esc(TalentixFormato.dataHora(e.DataHora))}</p><p class="home-item__meta">${esc(e.NomeCandidato)} · ${esc(e.TituloVaga)}${e.LocalOuLink ? ' · ' + esc(e.LocalOuLink) : ''}</p></div><button type="button" class="btn btn-secondary btn-small" data-processo="${esc(e.ID_Candidaturas)}">Abrir</button></article>`).join('');
+    const stalled = home.candidatos_parados.map(c => `<article class="home-item"><div><p class="home-item__title">${esc(c.NomeCandidato)}</p><p class="home-item__meta">${esc(c.NomeEtapa)} desde ${esc(TalentixFormato.data(c.EntradaEm))} · ${esc(c.TituloVaga)}</p></div><a class="btn btn-secondary btn-small" href="ats.html?vaga=${encodeURIComponent(c.ID_Vagas)}&candidatura=${encodeURIComponent(c.ID_Candidaturas)}">Mover no ATS</a></article>`).join('');
+    const tasks = home.minhas_tarefas.map(t => `<article class="home-item"><div><p class="home-item__title">${esc(t.Titulo)}</p><p class="home-item__meta">Criada em ${esc(TalentixFormato.data(t.CriadoEm))}</p></div></article>`).join('');
+    const jobsBySituation = home.vagas_por_situacao.length ? `<ul class="home-chips">${home.vagas_por_situacao.map(v => `<li><strong>${esc(v.total)}</strong> ${esc(v.Descricao)}</li>`).join('')}</ul>` : emptyLine('Nenhuma vaga cadastrada ainda.');
+    const blocks = [
+      section('Candidaturas recentes', recent || emptyLine('Nenhuma candidatura recebida ainda.'), '<button type="button" class="btn-link" data-ir-aba="candidaturas">Ver todos</button>'),
+      section('Entrevistas da semana', interviews || emptyLine('Nenhuma entrevista nos próximos 7 dias.'), '<a class="btn-link" href="central.html">Agenda</a>'),
+      section('Parados há mais de 7 dias', stalled || emptyLine('Nenhum candidato parado. Bom trabalho!'), '<a class="btn-link" href="ats.html">Abrir pipeline</a>'),
+    ];
+    if (role === 'recrutador') blocks.unshift(section('Minhas tarefas', tasks || emptyLine('Nenhuma tarefa pendente para você.')));
+    blocks.push(section('Vagas por situação', jobsBySituation, '<button type="button" class="btn-link" data-ir-aba="vagas">Gerenciar vagas</button>'));
+    $('#inicioEmpresa').innerHTML = blocks.join('');
   }
+  document.querySelector('main').addEventListener('click', run(async event => {
+    const goTo = event.target.closest('[data-ir-aba]');
+    if (goTo) { document.querySelector(`.nav-item[data-tab="${goTo.dataset.irAba}"]`)?.click(); return; }
+    const process = event.target.closest('#inicioEmpresa [data-processo]');
+    if (process) await openProcess(process.dataset.processo);
+  }));
   async function loadJobs() {
     jobs = await api(`/vagas?id_empresa=${company.ID_Empresas}&apenas_publicadas=false`);
     $('#listaVagasEmpresa').innerHTML = jobs.length ? jobs.map(v => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(v.Titulo)}</h2><p>${esc(v.Modalidade)} · ${esc(v.Localizacao)}</p><span class="badge">${esc(labels[v.ID_Status_Vaga])}</span></div><div class="list-item__actions"><button class="btn btn-secondary" data-editar="${esc(v.ID_Vagas)}">Editar</button>${v.ID_Status_Vaga !== 2 ? `<button class="btn btn-primary" data-acao="publicar" data-vaga="${esc(v.ID_Vagas)}">Publicar</button>` : `<button class="btn btn-secondary" data-acao="pausar" data-vaga="${esc(v.ID_Vagas)}">Pausar</button>`}${v.ID_Status_Vaga !== 4 ? `<button class="btn btn-secondary" data-acao="encerrar" data-vaga="${esc(v.ID_Vagas)}">Encerrar</button>` : ''}<button class="btn-danger-ghost" data-acao="excluir" data-vaga="${esc(v.ID_Vagas)}">Excluir</button></div></article>`).join('') : '<p class="empty-state">Crie a primeira vaga da empresa.</p>';
@@ -80,11 +115,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     try { await api(`/vagas/${button.dataset.vaga}${button.dataset.acao === 'excluir' ? '' : '/'+button.dataset.acao}`, {method:button.dataset.acao === 'excluir' ? 'DELETE' : 'PATCH'}); await Promise.all([loadJobs(),loadMetrics()]); toast('Vaga atualizada.'); } finally { button.disabled = false; }
   }));
   async function loadApplications() {
-    const filter = $('#filtroVagaEmpresa').value;
-    const records = await api('/candidaturas' + (filter ? `?id_vaga=${filter}` : ''));
-    $('#listaCandidaturasEmpresa').innerHTML = records.length ? records.map(c => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(c.NomeCandidato)}</h2><p>${esc(c.TituloVaga)}</p><span class="badge status-${Number(c.ID_Status_Candidatura)}">${esc(status.find(s => s.ID_Status_Candidatura === c.ID_Status_Candidatura)?.Descricao)}</span><p>${c.CurriculoUrl ? `<a href="${esc(safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Abrir currículo anexado</a>` : 'Nenhum currículo anexado.'}</p></div><div class="list-item__actions"><button class="btn btn-primary" data-processo="${esc(c.ID_Candidaturas)}">Ver processo</button><button class="btn btn-secondary" data-conversar="${esc(c.ID_Usuario_Candidato)}" data-contexto="${esc(c.ID_Candidaturas)}">Mensagem</button></div></article>`).join('') : '<p class="empty-state">Ainda não há candidaturas.</p>';
+    const filter = $('#filtroVagaEmpresa').value, statusFilter = Number($('#filtroStatusEmpresa').value);
+    const records = (await api('/candidaturas' + (filter ? `?id_vaga=${encodeURIComponent(filter)}` : ''))).filter(c => !statusFilter || c.ID_Status_Candidatura === statusFilter);
+    $('#listaCandidaturasEmpresa').innerHTML = records.length ? records.map(c => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(c.NomeCandidato)}</h2><p>${esc(c.TituloVaga)} · candidatura em ${esc(TalentixFormato.data(c.CriadaEm))}</p><span class="badge status-${Number(c.ID_Status_Candidatura)}">${esc(status.find(s => s.ID_Status_Candidatura === c.ID_Status_Candidatura)?.Descricao)}</span><p>${c.CurriculoUrl ? `<a href="${esc(safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Abrir currículo anexado</a>` : 'Nenhum currículo anexado.'}</p></div><div class="list-item__actions"><button class="btn btn-primary" data-processo="${esc(c.ID_Candidaturas)}">Ver processo</button><button class="btn btn-secondary" data-conversar="${esc(c.ID_Usuario_Candidato)}" data-contexto="${esc(c.ID_Candidaturas)}">Mensagem</button></div></article>`).join('') : '<p class="empty-state">Ainda não há candidaturas.</p>';
   }
   $('#filtroVagaEmpresa').addEventListener('change', run(loadApplications));
+  $('#filtroStatusEmpresa').addEventListener('change', run(loadApplications));
   $('#listaCandidaturasEmpresa').addEventListener('click', run(async event => {
     const button = event.target.closest('button'); if (!button) return;
     if (button.dataset.processo) await openProcess(button.dataset.processo);
@@ -94,6 +130,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     current = await api(`/candidaturas/${id}`); await loadRecruiters();
     const [profile, experiences, skills] = await Promise.all([api(`/candidatos/${current.ID_Candidatos}`),api(`/candidatos/${current.ID_Candidatos}/experiencias`),api(`/candidatos/${current.ID_Candidatos}/habilidades`)]);
     $('#processoTitulo').textContent = `Processo seletivo · ${current.NomeCandidato || 'Candidato'}`;
+    $('#processoAbrirAts').href = `ats.html?vaga=${encodeURIComponent(current.ID_Vagas)}&candidatura=${encodeURIComponent(current.ID_Candidaturas)}`;
     $('#processoPerfil').innerHTML = `<p class="processo-vaga">${esc(current.TituloVaga || '')}</p><h3>${esc(profile.TituloProfissional || 'Perfil do candidato')}</h3><p>${esc(profile.Resumo)}</p><p>${esc(skills.map(h => h.NomeHabilidade).join(', '))}</p>${experiences.map(e => `<p>${esc(e.Cargo)} — ${esc(e.Empresa)}</p>`).join('')}${current.CurriculoUrl ? `<p><a href="${esc(safeUrl(current.CurriculoUrl))}" target="_blank" rel="noopener">Currículo anexado</a></p>` : ''}${current.CartaApresentacao ? `<p>${esc(current.CartaApresentacao)}</p>` : ''}`;
     $('#processoStatus').innerHTML = status.map(s => `<option value="${s.ID_Status_Candidatura}">${esc(s.Descricao)}</option>`).join(''); $('#processoStatus').value = current.ID_Status_Candidatura;
     $('#processoEtapas').innerHTML = current.etapas.map(e => `<article class="list-item"><div>${esc(e.Ordem)}. ${esc(e.Nome)} <span class="badge">${e.ID_Status_Etapa === 3 ? 'Concluída' : 'Em andamento'}</span></div><button class="btn btn-secondary" data-etapa="${esc(e.ID_Etapas_Processo)}" data-etapa-acao="${e.ID_Status_Etapa === 3 ? 'reabrir' : 'concluir'}">${e.ID_Status_Etapa === 3 ? 'Reabrir' : 'Concluir'}</button></article>`).join('');
@@ -118,6 +155,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     user = await api('/auth/me');
     if (user.tipo_usuario !== role) { window.location.assign(user.tipo_usuario === 'recrutador' ? 'dashboard-recrutador.html' : user.tipo_usuario === 'empresa' ? 'dashboard-empresa.html' : 'login.html'); return; }
     company = await api('/empresas/me'); status = await api('/dominios/status-candidatura');
+    $('#filtroStatusEmpresa').innerHTML = '<option value="">Todos os status</option>' + status.map(s => `<option value="${esc(s.ID_Status_Candidatura)}">${esc(s.Descricao)}</option>`).join('');
+    const nomeEmpresa = company.NomeFantasia || company.RazaoSocial || 'sua empresa';
+    $('#tituloInicio').textContent = `Olá, ${String(user.Nome || '').split(' ')[0] || 'tudo bem'}`;
+    $('#subtituloInicio').textContent = `O que pede atenção hoje em ${nomeEmpresa}.`;
     $('#userName').textContent = user.Nome; $('#userAvatar').textContent = user.Nome.charAt(0); $('#tituloEmpresa').textContent = company.NomeFantasia || company.RazaoSocial;
     const btnModoAdmin = $('#btnModoAdmin');
     const adminEmModoUsuario = user.tipo_principal === 'administrador' && user.modo_usuario;
@@ -127,7 +168,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? () => voltarAdministracao().catch(error => toast(error.message, true))
         : null;
     }
-    for (const [input,key] of [['empresaNome','NomeFantasia'],['empresaDescricao','Descricao'],['empresaSetor','Setor'],['empresaSite','SiteUrl'],['empresaEndereco','Endereco']]) $(`#${input}`).value = company[key] || '';
+    for (const [input,key] of [['empresaNome','NomeFantasia'],['empresaDescricao','Descricao'],['empresaSetor','Setor'],['empresaSite','SiteUrl'],['empresaEndereco','Endereco']]) $(`#${input}`).value = company[key] || (key === 'NomeFantasia' ? company.RazaoSocial || '' : '');
     $('#recrUsuario').value = user.ID_Usuarios;
     if (user.tipo_usuario === 'recrutador') { document.querySelectorAll('[data-responsavel]').forEach(el=>el.hidden=true); $('#formEmpresa').querySelectorAll('input,textarea').forEach(el=>el.readOnly=true); }
     await Promise.all([loadMetrics(),loadJobs()]);

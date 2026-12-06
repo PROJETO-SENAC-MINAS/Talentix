@@ -43,7 +43,7 @@ async function test(name,fn) {
   let failure=null;
   try {
     const company=await page(),candidate=await page(),recruit=await page(),admin=await page(),contact=await page();
-    await test('cadastro de empresa abre painel existente',async()=> { await signup(company,'Empresa',companyName,`empresa-${nonce}@browser.example.com`,'dashboard-empresa.html');await company.locator('#tituloEmpresa').filter({hasText:companyName}).waitFor(); });
+    await test('cadastro de empresa abre painel existente',async()=> { await signup(company,'Empresa',companyName,`empresa-${nonce}@browser.example.com`,'dashboard-empresa.html');await company.locator('#subtituloInicio').filter({hasText:companyName}).waitFor();await tab(company,'perfil');await company.locator('#tituloEmpresa').filter({hasText:companyName}).waitFor(); });
     await test('cadastro de recrutador aguarda vinculo',async()=> { await signup(recruit,'Recrutador','Recrutador navegador',`rh-${nonce}@browser.example.com`,'dashboard.html');assert.ok((await recruit.locator('#idConta').textContent()).length===36);await audit(recruit,'usuario-aguardando-vinculo'); });
     await test('empresa vincula recrutador pela tela',async()=> { await tab(company,'recrutadores');await company.locator('#recrUsuario').fill(await recruit.locator('#idConta').textContent());await company.locator('#recrCargo').fill('RH navegador');await submit(company,'#formRecrutador button[type="submit"]','/recrutadores');await company.locator('#listaRecrutadores').filter({hasText:'RH navegador'}).waitFor();await recruit.locator('#atualizarVinculo').click();await recruit.waitForURL('**/dashboard-recrutador.html');await recruit.waitForLoadState('networkidle'); });
     let jobId;
@@ -59,13 +59,14 @@ async function test(name,fn) {
     });
     await test('cadastro candidato abre painel',async()=> { await signup(candidate,'Candidato','Candidato navegador',`candidato-${nonce}@browser.example.com`,'dashboard-candidato.html');assert.equal(await candidate.locator('#userName').textContent(),'Candidato navegador'); });
     await test('perfil concentra curriculo e formacao sem abas duplicadas',async()=> {
+      await candidate.locator('.nav-item[data-tab="perfil"]').click();
       assert.equal(await candidate.locator('.sidebar__nav [data-tab="curriculo"],.sidebar__nav [data-tab="formacao"]').count(),0);
       assert.ok(await candidate.locator('#tab-perfil #formCurriculo').isVisible());assert.ok(await candidate.locator('#tab-perfil #formFormacao').isVisible());
       assert.ok(await candidate.locator('#tab-perfil #formExperiencia').isVisible());assert.ok(await candidate.locator('#tab-perfil #listaCertificados').isVisible());
     });
     await test('perfil candidato salva e reaparece apos recarregar',async()=> {
       await candidate.locator('#pTituloProfissional').fill('Desenvolvedor Python');await candidate.locator('#pCidade').fill('Belo Horizonte');await candidate.locator('#pEstado').fill('MG');
-      await submit(candidate,'#btnSalvarPerfil','/candidatos/','PUT');await candidate.reload();await candidate.waitForLoadState('networkidle');assert.equal(await candidate.locator('#pTituloProfissional').inputValue(),'Desenvolvedor Python');
+      await submit(candidate,'#btnSalvarPerfil','/candidatos/','PUT');await candidate.reload();await candidate.waitForLoadState('networkidle');assert.equal(await candidate.locator('#pTituloProfissional').inputValue(),'Desenvolvedor Python');await candidate.locator('.nav-item[data-tab="perfil"]').click();
     });
     await test('candidato registra habilidade pela interface',async()=> {
       await candidate.locator('#hNome').fill('Python');await candidate.locator('#hNivel').selectOption('3');

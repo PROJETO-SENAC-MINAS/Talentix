@@ -31,6 +31,7 @@ window.Talentix = (() => {
     document.querySelectorAll('.nav-item[data-tab]').forEach(button => button.addEventListener('click', () => {
       document.querySelectorAll('.nav-item, .tab-panel').forEach(el => el.classList.remove('active'));
       button.classList.add('active'); $(`#tab-${button.dataset.tab}`)?.classList.add('active');
+      mostrarItemAtivo();
       Promise.resolve(onChange(button.dataset.tab)).catch(error => toast(error.message, true));
     }));
   }
@@ -114,6 +115,13 @@ window.Talentix = (() => {
       item.insertAdjacentHTML('afterbegin', `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[chave]}</svg>`);
     });
   }
+  // No celular o menu rola na horizontal: mantém o item atual visível.
+  function mostrarItemAtivo() {
+    const nav = document.querySelector('.sidebar__nav');
+    const ativo = nav?.querySelector('.nav-item.active');
+    if (nav && ativo && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, ativo.offsetLeft - nav.offsetLeft - 16);
+  }
   decorateNav();
+  mostrarItemAtivo();
   return {$, esc, safeUrl, api, toast, bindTabs, bindLogout, notifications, messages, conversation, bindCommunication};
 })();

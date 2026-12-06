@@ -30,8 +30,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function metricas() {
     const data = await api('/dashboard/admin');
     const labels = {total_usuarios:'Usuários',total_candidatos:'Candidatos',total_empresas:'Empresas',total_vagas_ativas:'Vagas publicadas',total_candidaturas:'Candidaturas',denuncias_abertas:'Denúncias abertas',assinaturas_ativas:'Assinaturas ativas'};
-    $('#metricasAdmin').innerHTML = Object.entries(data).map(([k,v]) => '<div class="card metric"><span>' + esc(labels[k] || k) + '</span><strong>' + esc(v) + '</strong></div>').join('');
+    const abas = {total_usuarios:'usuarios',total_empresas:'empresas',denuncias_abertas:'denuncias'};
+    $('#metricasAdmin').innerHTML = Object.entries(data).map(([k,v]) => '<div class="card metric"><span>' + esc(labels[k] || k) + '</span><strong>' + esc(v) + '</strong>' + (abas[k] ? '<button type="button" class="btn-link" data-ir-aba="' + abas[k] + '">Ver</button>' : '') + '</div>').join('');
   }
+
+  // Gráfico de barras simples (CSS), acompanhado de tabela para leitores de tela.
+  async function evolucaoSemanal() {
+    const semanas = await api('/dashboard/admin/semanal?semanas=8');
+    if (!Array.isArray(semanas) || !semanas.length) { $('#graficoSemanal').innerHTML = '<p class="empty-state">Sem dados no período.</p>'; return; }
+    const maximo = Math.max(1, ...semanas.map(s => Math.max(s.cadastros, s.candidaturas)));
+    const rotulo = s => TalentixFormato.data(s.semana).slice(0, 5);
+    $('#graficoSemanal').innerHTML = '<div class="week-chart" aria-hidden="true">' + semanas.map(s =>
+      '<div class="week-chart__col"><div class="week-chart__bars"><span class="week-chart__bar week-chart__bar--a" style="height:' + Math.round(s.cadastros / maximo * 100) + '%" title="' + esc(s.cadastros) + ' cadastros"></span><span class="week-chart__bar week-chart__bar--b" style="height:' + Math.round(s.candidaturas / maximo * 100) + '%" title="' + esc(s.candidaturas) + ' candidaturas"></span></div><small>' + esc(rotulo(s)) + '</small></div>').join('') + '</div>' +
+      '<p class="week-chart__legend" aria-hidden="true"><span class="week-chart__dot week-chart__dot--a"></span> Cadastros <span class="week-chart__dot week-chart__dot--b"></span> Candidaturas</p>' +
+      '<div class="visually-hidden"><table><caption>Evolução semanal</caption><thead><tr><th>Semana de</th><th>Cadastros</th><th>Candidaturas</th></tr></thead><tbody>' + semanas.map(s => '<tr><td>' + esc(TalentixFormato.data(s.semana)) + '</td><td>' + esc(s.cadastros) + '</td><td>' + esc(s.candidaturas) + '</td></tr>').join('') + '</tbody></table></div>';
+  }
+  document.querySelector('main').addEventListener('click', event => {
+    const aba = event.target.closest('[data-ir-aba]');
+    if (aba) document.querySelector('.nav-item[data-tab="' + aba.dataset.irAba + '"]')?.click();
+  });
 
   function renderUsuarios(lista) {
     $('#usuariosAdmin').innerHTML = lista.length ? lista.map(u =>
@@ -46,12 +63,27 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function carregarUsuarios() {
     usuarios = await api('/admin/usuarios?incluir_inativos=true');
-    renderUsuarios(usuarios);
+    filtrarUsuarios(false);
   }
 
-  function filtrarUsuarios() {
+  // Busca, filtros por perfil/status e paginação (20 por página), tudo no navegador.
+  let paginaUsuarios = 1;
+  const POR_PAGINA = 20;
+  function filtrarUsuarios(resetarPagina = true) {
+    if (resetarPagina !== false) paginaUsuarios = 1;
     const t = $('#buscaUsuarios').value.trim().toLowerCase();
-    renderUsuarios(!t ? usuarios : usuarios.filter(u => [u.Nome,u.Email,u.Perfis,u.Telefone].some(v => String(v || '').toLowerCase().includes(t))));
+    const perfil = $('#filtroPerfilUsuarios').value.toLowerCase();
+    const ativo = $('#filtroStatusUsuarios').value;
+    const lista = usuarios.filter(u =>
+      (!t || [u.Nome,u.Email,u.Perfis,u.Telefone].some(v => String(v || '').toLowerCase().includes(t))) &&
+      (!perfil || String(u.Perfis || '').toLowerCase().includes(perfil)) &&
+      (ativo === '' || Boolean(u.Ativo) === (ativo === '1')));
+    const paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA));
+    paginaUsuarios = Math.min(paginaUsuarios, paginas);
+    renderUsuarios(lista.slice((paginaUsuarios - 1) * POR_PAGINA, paginaUsuarios * POR_PAGINA));
+    $('#paginacaoUsuarios').innerHTML = lista.length > POR_PAGINA
+      ? `<button type="button" class="btn btn-secondary btn-small" data-pagina="-1" ${paginaUsuarios <= 1 ? 'disabled' : ''}>Anterior</button><span>Página ${paginaUsuarios} de ${paginas} · ${esc(TalentixFormato.plural(lista.length, 'usuário', 'usuários'))}</span><button type="button" class="btn btn-secondary btn-small" data-pagina="1" ${paginaUsuarios >= paginas ? 'disabled' : ''}>Próxima</button>`
+      : `<span>${esc(TalentixFormato.plural(lista.length, 'usuário', 'usuários'))}</span>`;
   }
 
   function renderEmpresas(lista) {
@@ -126,11 +158,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   bindTabs(async tab => {
-    const f={metricas:async()=>Promise.all([metricas(),carregarUsuarios()]),empresas:carregarEmpresas,denuncias,catalogo,contatos,notificacoes,mensagens};
+    const f={metricas:async()=>Promise.all([metricas(),evolucaoSemanal()]),usuarios:carregarUsuarios,empresas:carregarEmpresas,denuncias,catalogo,contatos,notificacoes,mensagens};
     await f[tab]?.();
   });
 
   $('#buscaUsuarios').addEventListener('input',filtrarUsuarios);
+  $('#filtroPerfilUsuarios').addEventListener('change',filtrarUsuarios);
+  $('#filtroStatusUsuarios').addEventListener('change',filtrarUsuarios);
+  $('#paginacaoUsuarios').addEventListener('click',e=>{const b=e.target.closest('[data-pagina]');if(!b)return;paginaUsuarios+=Number(b.dataset.pagina);filtrarUsuarios(false);});
   $('#buscaEmpresas').addEventListener('input',filtrarEmpresas);
 
   $('#usuariosAdmin').addEventListener('click',run(async e=>{
@@ -168,6 +203,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const modos = {recrutador:'Acessar painel do recrutador', empresa:'Acessar painel da empresa', candidato:'Acessar painel do candidato', usuario:'Acessar minha conta'};
     $('#btnModoUsuario').textContent = modos[user.tipo_alternativo] || 'Acessar outro perfil';
     $('#btnModoUsuario').disabled = false;
-    await Promise.all([metricas(),carregarUsuarios()]);
+    await Promise.all([metricas(),evolucaoSemanal(),carregarUsuarios()]);
   }catch(error){toast(error.message,true);}
 });
