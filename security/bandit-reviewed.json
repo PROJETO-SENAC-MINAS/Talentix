@@ -255,15 +255,6 @@
       "reason": "Filtros são fragmentos literais booleanos; colunas vêm de mapas fixos de modelos Pydantic; valores e IDs são parametrizados; rota exige administrador."
     },
     {
-      "file": "python/app/routers/ats.py",
-      "file_sha256": "8d32589ea294caa63ee4884416f96fc8dc3611b20c9180dbf9d4387a80783cf6",
-      "test_id": "B608",
-      "severity": "MEDIUM",
-      "confidence": "MEDIUM",
-      "line": 177,
-      "reason": "Única interpolação é o fragmento literal EntradaEm=NOW() escolhido por booleano; todos os dados são parametrizados."
-    },
-    {
       "file": "python/app/routers/perfis.py",
       "file_sha256": "e65982c93eff09928bcecdd01400aba0fd4141f0c61a7f079dbcc02510ff5a5c",
       "test_id": "B608",
@@ -280,6 +271,15 @@
       "confidence": "MEDIUM",
       "line": 182,
       "reason": "Colunas vêm dos mapas fixos indexados pelas chaves dos modelos Pydantic; valores e IDs parametrizados; acesso validado antes da escrita."
+    },
+    {
+      "file": "python/app/routers/ats.py",
+      "file_sha256": "22b7466b6e03a2fbad8448a0e7bde23eef291c4647583a2ea9537459f728c749",
+      "test_id": "B608",
+      "severity": "MEDIUM",
+      "confidence": "MEDIUM",
+      "line": 180,
+      "reason": "Única interpolação é o fragmento literal EntradaEm=NOW() escolhido por booleano; todos os dados são parametrizados."
     }
   ]
 }
