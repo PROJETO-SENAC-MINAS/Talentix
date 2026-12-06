@@ -83,6 +83,9 @@ CREATE TABLE Vaga_Perguntas (ID_Pergunta TEXT PRIMARY KEY, ID_Vagas TEXT NOT NUL
   CriadoEm TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(ID_Vagas, Ordem));
 CREATE TABLE Candidatura_Respostas (ID_Resposta TEXT PRIMARY KEY, ID_Candidaturas TEXT NOT NULL, ID_Pergunta TEXT NOT NULL,
   Resposta TEXT NOT NULL, CriadoEm TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(ID_Candidaturas, ID_Pergunta));
+CREATE TABLE Candidatura_Status_Historico (ID_Historico TEXT PRIMARY KEY, ID_Candidaturas TEXT NOT NULL,
+  ID_Status_Candidatura INTEGER NOT NULL, Sequencia INTEGER NOT NULL, CriadoEm TEXT DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(ID_Candidaturas, Sequencia));
 CREATE TABLE Etapas_Processo (ID_Etapas_Processo TEXT PRIMARY KEY, ID_Candidaturas TEXT,
   ID_Status_Etapa INTEGER, Nome TEXT, Ordem INTEGER, InicioEm TEXT, FimEm TEXT);
 CREATE TABLE Entrevistas (ID_Entrevistas TEXT PRIMARY KEY, ID_Candidaturas TEXT, ID_Recrutadores TEXT,

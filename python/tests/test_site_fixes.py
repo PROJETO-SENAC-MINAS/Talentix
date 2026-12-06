@@ -170,3 +170,34 @@ def test_perguntas_de_triagem_da_vaga(ambiente, autenticar):
     # Mesmas perguntas: nada muda; perguntas diferentes depois de respostas: bloqueado.
     assert c.put("/vagas/v2/perguntas", json=perguntas).status_code == 200
     assert c.put("/vagas/v2/perguntas", json=perguntas[:1]).status_code == 409
+
+
+def test_historico_de_status_e_cancelamento_pelo_candidato(ambiente, autenticar, monkeypatch):
+    c, db = ambiente
+    import app.routers.candidaturas as candidaturas
+    avisos = []
+
+    async def guardar_aviso(**dados):
+        avisos.append(dados)
+
+    monkeypatch.setattr(candidaturas, "notificar_usuario", guardar_aviso)
+    autenticar(c, "uc1", "candidato")
+    criada = c.post("/candidaturas", json={"id_vaga": "v2"})
+    assert criada.status_code == 201, criada.text
+    id_candidatura = criada.json()["ID_Candidaturas"]
+
+    autenticar(c, "ue2", "empresa")
+    for status in (2, 2, 4):
+        resposta = c.patch(f"/candidaturas/{id_candidatura}/status?id_status_candidatura={status}")
+        assert resposta.status_code == 200, resposta.text
+
+    autenticar(c, "uc1", "candidato")
+    detalhe = c.get(f"/candidaturas/{id_candidatura}").json()
+    assert [h["ID_Status_Candidatura"] for h in detalhe["historico_status"]] == [1, 2, 4]
+    assert c.delete(f"/candidaturas/{id_candidatura}").status_code == 200
+    historico = db.execute(
+        "SELECT ID_Status_Candidatura FROM Candidatura_Status_Historico WHERE ID_Candidaturas=? ORDER BY rowid",
+        (id_candidatura,),
+    ).fetchall()
+    assert [linha[0] for linha in historico] == [1, 2, 4, 7]
+    assert any(a["titulo"] == "Candidatura cancelada" for a in avisos)

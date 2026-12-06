@@ -347,9 +347,18 @@ Correções e ideias da análise de UX de 06/12/2026, aplicadas em lotes na bran
   menu compacto no celular e modo escuro com cores de status próprias.
 
 Migrations novas: `008_idiomas_padrao.sql` (catálogo inicial de idiomas) e
-`009_perguntas_triagem.sql` (tabelas `Vaga_Perguntas` e `Candidatura_Respostas`).
+`009_perguntas_triagem.sql` (tabelas `Vaga_Perguntas` e `Candidatura_Respostas`) e
+`010_historico_status_candidatura.sql` (tabela `Candidatura_Status_Historico`).
 Em um banco existente, rode `python migrate.py` dentro de `python/`.
 
-Ficaram para depois: logos das empresas nos cards de vaga, menu "⋯" para as ações do
-admin, data de cada etapa na linha do tempo da candidatura e botão para o candidato
-cancelar a própria candidatura.
+Segunda rodada (também de dezembro de 2026):
+
+- **Linha do tempo com datas:** cada passo da candidatura mostra o dia em que aconteceu.
+  As mudanças de status ficam em `Candidatura_Status_Historico` (migration 010); para
+  candidaturas antigas só a data de envio é conhecida.
+- **Cancelar candidatura:** o candidato desiste pela própria lista (enquanto o processo
+  está em andamento), com confirmação; a empresa recebe uma notificação.
+- **Logo da empresa** nos cards e no detalhe da vaga, ou a inicial do nome quando não há logo.
+- **Admin:** "Desativar acesso" fica no menu "⋯" de cada linha e pede confirmação; no
+  celular as tabelas viram cartões.
+- **Envio de arquivos:** além do botão, dá para arrastar o arquivo para a caixa.

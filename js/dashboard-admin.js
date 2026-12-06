@@ -50,13 +50,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (aba) document.querySelector('.nav-item[data-tab="' + aba.dataset.irAba + '"]')?.click();
   });
 
+  // Ações menos usadas (e as que tiram acesso) ficam no menu "⋯", longe de cliques acidentais.
+  function menuMais(nome, itens) {
+    if (!itens) return '';
+    return '<details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Mais ações para ' + esc(nome) + '" title="Mais ações">⋯</summary><div class="row-menu__itens">' + itens + '</div></details>';
+  }
+  function botaoStatus(atributo, id, ativo) {
+    return '<button type="button" class="row-menu__item' + (ativo ? ' row-menu__item--perigo' : '') + '" ' + atributo + '="' + esc(id) + '" data-ativo="' + (ativo ? '0' : '1') + '">' + (ativo ? 'Desativar acesso' : 'Reativar acesso') + '</button>';
+  }
+
   function renderUsuarios(lista) {
     $('#usuariosAdmin').innerHTML = lista.length ? lista.map(u =>
       '<tr><td><strong>' + esc(u.Nome) + '</strong>' + (u.EhUsuarioAtual ? '<span class="mini-label">Você</span>' : '') + '</td>' +
       '<td>' + esc(u.Email) + '<small>' + esc(u.Telefone || 'Sem telefone') + '</small></td>' +
       '<td>' + esc(u.Perfis) + '</td><td>' + badgeAtivo(Boolean(u.Ativo)) + '</td><td>' + esc(dataBR(u.CriadoEm)) + '</td>' +
       '<td><div class="table-actions"><button class="btn btn-secondary btn-small" data-u-edit="' + esc(u.ID_Usuarios) + '">Editar</button>' +
-      (u.EhUsuarioAtual ? '' : '<button class="btn btn-secondary btn-small" data-u-status="' + esc(u.ID_Usuarios) + '" data-ativo="' + (u.Ativo ? '0' : '1') + '">' + (u.Ativo ? 'Desativar' : 'Ativar') + '</button>') +
+      (u.EhUsuarioAtual ? '' : menuMais(u.Nome, botaoStatus('data-u-status', u.ID_Usuarios, Boolean(u.Ativo)))) +
       '</div></td></tr>'
     ).join('') : vazio(6,'Nenhum usuário encontrado.');
   }
@@ -96,7 +105,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       '<td>' + (e.Verificada ? '<span class="badge">Verificada</span>' : '<span class="badge badge-warning">Não verificada</span>') + ' ' + badgeAtivo(Boolean(e.Ativo)) + '</td>' +
       '<td><div class="table-actions"><button class="btn btn-secondary btn-small" data-e-edit="' + esc(e.ID_Empresas) + '">Editar</button>' +
       (e.Verificada ? '' : '<button class="btn btn-primary btn-small" data-e-check="' + esc(e.ID_Empresas) + '">Verificar</button>') +
-      '<button class="btn btn-secondary btn-small" data-e-status="' + esc(e.ID_Empresas) + '" data-ativo="' + (e.Ativo ? '0' : '1') + '">' + (e.Ativo ? 'Desativar' : 'Ativar') + '</button>' +
+      menuMais(e.NomeFantasia || e.RazaoSocial, botaoStatus('data-e-status', e.ID_Empresas, Boolean(e.Ativo))) +
       '</div></td></tr>'
     ).join('') : vazio(8,'Nenhuma empresa encontrada.');
   }
@@ -171,7 +180,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#usuariosAdmin').addEventListener('click',run(async e=>{
     const edit=e.target.dataset.uEdit, stat=e.target.dataset.uStatus;
     if(edit){const u=usuarios.find(x=>x.ID_Usuarios===edit); if(!u)return; $('#usuarioId').value=u.ID_Usuarios;$('#usuarioNome').value=u.Nome||'';$('#usuarioEmail').value=u.Email||'';$('#usuarioTelefone').value=u.Telefone||'';$('#modalUsuario').showModal();}
-    if(stat){const ativo=e.target.dataset.ativo==='1';await api('/admin/usuarios/'+stat+'/status',{method:'PATCH',body:JSON.stringify({ativo})});await Promise.all([carregarUsuarios(),metricas()]);toast(ativo?'Usuário ativado.':'Usuário desativado.');}
+    if(stat){const ativo=e.target.dataset.ativo==='1';if(!ativo&&!confirm('Desativar este usuário? Ele perde o acesso até ser reativado.'))return;await api('/admin/usuarios/'+stat+'/status',{method:'PATCH',body:JSON.stringify({ativo})});await Promise.all([carregarUsuarios(),metricas()]);toast(ativo?'Usuário ativado.':'Usuário desativado.');}
     
   }));
 
@@ -181,7 +190,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const edit=e.target.dataset.eEdit, check=e.target.dataset.eCheck, stat=e.target.dataset.eStatus;
     if(edit){const x=empresas.find(v=>v.ID_Empresas===edit);if(!x)return;$('#empresaId').value=x.ID_Empresas;$('#empresaRazao').value=x.RazaoSocial||'';$('#empresaFantasia').value=x.NomeFantasia||'';$('#empresaCnpj').value=x.Cnpj||'';$('#empresaSetor').value=x.Setor||'';$('#empresaPorte').value=x.Porte||'';$('#empresaSite').value=x.SiteUrl||'';$('#empresaEndereco').value=x.Endereco||'';$('#empresaDescricao').value=x.Descricao||'';$('#empresaVerificada').checked=Boolean(x.Verificada);$('#modalEmpresa').showModal();}
     if(check){await api('/empresas/'+check+'/verificar',{method:'PATCH'});await carregarEmpresas();toast('Empresa verificada.');}
-    if(stat){const ativo=e.target.dataset.ativo==='1';await api('/admin/empresas/'+stat+'/status',{method:'PATCH',body:JSON.stringify({ativo})});await Promise.all([carregarEmpresas(),metricas()]);toast(ativo?'Empresa ativada.':'Empresa desativada.');}
+    if(stat){const ativo=e.target.dataset.ativo==='1';if(!ativo&&!confirm('Desativar esta empresa? As vagas e o acesso dela ficam suspensos até ser reativada.'))return;await api('/admin/empresas/'+stat+'/status',{method:'PATCH',body:JSON.stringify({ativo})});await Promise.all([carregarEmpresas(),metricas()]);toast(ativo?'Empresa ativada.':'Empresa desativada.');}
     
   }));
 
@@ -189,6 +198,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   $('#denunciasAdmin').addEventListener('click',run(async e=>{if(!e.target.dataset.denuncia)return;await api('/denuncias/'+e.target.dataset.denuncia+'/resolver',{method:'PATCH',body:JSON.stringify({id_status_denuncia:Number(e.target.dataset.status)})});await Promise.all([denuncias(),metricas(),notificacoes()]);toast('Denúncia atualizada.');}));
   $('#contatosAdmin').addEventListener('click',run(async e=>{if(!e.target.dataset.contato)return;await api('/contato/'+e.target.dataset.contato+'/marcar-lido',{method:'PATCH'});await contatos();toast('Contato marcado como lido.');}));
+  // Em telas estreitas cada linha das tabelas vira um cartão: cada célula recebe
+  // o nome da sua coluna (data-label), que o CSS mostra antes do valor.
+  document.querySelectorAll('.admin-table').forEach(tabela=>{
+    const rotulos=[...tabela.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+    const rotular=()=>tabela.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(rotulos[i]&&!td.hasAttribute('colspan'))td.dataset.label=rotulos[i];}));
+    const corpo=tabela.querySelector('tbody');
+    if(corpo){new MutationObserver(rotular).observe(corpo,{childList:true});rotular();}
+  });
+  // Fecha o menu "⋯" aberto ao clicar fora dele ou apertar Esc.
+  document.addEventListener('click',e=>document.querySelectorAll('details.row-menu[open]').forEach(m=>{if(!m.contains(e.target))m.open=false;}));
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('details.row-menu[open]').forEach(m=>{m.open=false;m.querySelector('summary')?.focus();});});
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.close)?.close()));
 
   $('#limparCurso').addEventListener('click',()=>{$('#formCursoAdmin').reset();$('#cursoId').value='';});

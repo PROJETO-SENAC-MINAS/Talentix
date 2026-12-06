@@ -1024,3 +1024,18 @@ CREATE TABLE IF NOT EXISTS Candidatura_Respostas (
     CONSTRAINT FK_Candidatura_Respostas_ID_Pergunta FOREIGN KEY (ID_Pergunta)
         REFERENCES Vaga_Perguntas (ID_Pergunta) ON DELETE RESTRICT
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Histórico de status da candidatura (migration 010).
+CREATE TABLE IF NOT EXISTS Candidatura_Status_Historico (
+    ID_Historico          CHAR(36) NOT NULL,
+    ID_Candidaturas       CHAR(36) NOT NULL,
+    ID_Status_Candidatura TINYINT UNSIGNED NOT NULL,
+    Sequencia             SMALLINT UNSIGNED NOT NULL,
+    CriadoEm              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (ID_Historico),
+    UNIQUE KEY UQ_Status_Historico_Sequencia (ID_Candidaturas, Sequencia),
+    CONSTRAINT FK_Status_Historico_Candidatura FOREIGN KEY (ID_Candidaturas)
+        REFERENCES Candidaturas (ID_Candidaturas) ON DELETE CASCADE,
+    CONSTRAINT FK_Status_Historico_Status FOREIGN KEY (ID_Status_Candidatura)
+        REFERENCES Status_Candidatura (ID_Status_Candidatura)
+) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

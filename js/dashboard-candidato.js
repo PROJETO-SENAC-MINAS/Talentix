@@ -1068,6 +1068,17 @@ document.addEventListener('DOMContentLoaded', () => {
       : `<li>${escapeHtml(h.nome)}</li>`).join('')}</ul>`;
   }
 
+  // Logo da empresa (só arquivos servidos pela própria API) ou a inicial do nome.
+  function empresaDaVagaHtml(vaga) {
+    const nome = vaga.NomeEmpresa || '';
+    if (!nome) return '';
+    const logo = /^\/uploads\/logos\/[a-f0-9]{64}\.png$/.test(vaga.LogoEmpresa || '') ? API_BASE_URL + vaga.LogoEmpresa : '';
+    const marca = logo
+      ? `<img class="job-card__logo" src="${escapeHtml(logo)}" alt="" width="32" height="32" loading="lazy">`
+      : `<span class="job-card__logo job-card__logo--inicial" aria-hidden="true">${escapeHtml(nome.trim().charAt(0).toUpperCase())}</span>`;
+    return `<p class="job-card__empresa">${marca}<span>${escapeHtml(nome)}</span></p>`;
+  }
+
   function renderizarVagas(vagas) {
     const container = $('#listaVagas');
     if (vagas.length === 0) {
@@ -1080,7 +1091,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return `
         <article class="list-item job-card">
           <div class="list-item__main">
-            <p class="job-card__empresa">${escapeHtml(v.NomeEmpresa || '')}</p>
+            ${empresaDaVagaHtml(v)}
             <h2 class="list-item__title job-card__titulo">${escapeHtml(v.Titulo)}</h2>
             <p class="list-item__sub">${[v.Modalidade, v.Nivel, v.Localizacao].filter(Boolean).map(escapeHtml).join(' · ')}</p>
             <p class="job-card__fatos"><span>${escapeHtml(faixaSalarialTexto(v))}</span>${publicadaHa(v) ? `<span>${escapeHtml(publicadaHa(v))}</span>` : ''}</p>
@@ -1225,7 +1236,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const etiquetas = [vaga.Modalidade, vaga.Nivel, vaga.TipoContrato, vaga.Localizacao, vaga.AreaProfissional].filter(Boolean);
 
     $('#modalVagaConteudo').innerHTML = `
-      ${vaga.NomeEmpresa ? `<p class="job-card__empresa">${escapeHtml(vaga.NomeEmpresa)}</p>` : ''}
+      ${empresaDaVagaHtml(vaga)}
       <h2 id="modalVagaTitulo">${escapeHtml(vaga.Titulo)}</h2>
       ${etiquetas.length ? `<ul class="job-tags">${etiquetas.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
       <p class="job-card__fatos"><span>${escapeHtml(faixaSalarialTexto(vaga))}</span>${publicadaHa(vaga) ? `<span>${escapeHtml(publicadaHa(vaga))}</span>` : ''}</p>
@@ -1263,14 +1274,21 @@ document.addEventListener('DOMContentLoaded', () => {
      ============================================================ */
 
   // Andamento em passos: Enviada → Em análise → Triagem → Entrevista → resultado (5, 6 ou 7).
-  function linhaDoTempoCandidatura(status) {
+  // Cada passo já alcançado mostra a data em que aconteceu (histórico da migration 010).
+  function linhaDoTempoCandidatura(status, historico = []) {
     const resultado = status >= 5 ? (statusCandidaturaMap[status] || 'Resultado') : 'Resultado';
     const passos = [[1,'Enviada'],[2,'Em análise'],[3,'Triagem'],[4,'Entrevista'],[5,resultado]];
     const atual = Math.min(Number(status) || 1, 5);
     const encerrada = status >= 6;
+    const dataDoPasso = (id) => {
+      const alvo = id === 5 ? Number(status) : id;
+      const registro = [...historico].reverse().find(h => Number(h.ID_Status_Candidatura) === alvo);
+      return registro ? TalentixFormato.diaMes(registro.CriadoEm) : '';
+    };
     return `<ol class="app-steps${encerrada ? ' app-steps--encerrada' : ''}" aria-label="Andamento da candidatura">${passos.map(([id, nome]) => {
       const estado = id < atual ? 'feito' : id === atual ? 'atual' : 'futuro';
-      return `<li class="app-steps__item app-steps__item--${estado}"${estado === 'atual' ? ' aria-current="step"' : ''}><span class="app-steps__ponto" aria-hidden="true"></span><span class="app-steps__nome">${escapeHtml(nome)}</span></li>`;
+      const data = estado === 'futuro' ? '' : dataDoPasso(id);
+      return `<li class="app-steps__item app-steps__item--${estado}"${estado === 'atual' ? ' aria-current="step"' : ''}><span class="app-steps__ponto" aria-hidden="true"></span><span class="app-steps__nome">${escapeHtml(nome)}</span>${data ? `<span class="app-steps__data">${escapeHtml(data)}</span>` : ''}</li>`;
     }).join('')}</ol>`;
   }
 
@@ -1294,13 +1312,14 @@ document.addEventListener('DOMContentLoaded', () => {
               <p class="list-item__title">${escapeHtml(c.TituloVaga)}</p>
               <p class="list-item__sub">${[c.NomeEmpresa, c.ModalidadeVaga, c.LocalizacaoVaga].filter(Boolean).map(escapeHtml).join(' · ')}</p>
               <p class="list-item__meta">Candidatura enviada em ${formatarData(c.CriadaEm)}</p>
-              ${linhaDoTempoCandidatura(Number(c.ID_Status_Candidatura))}
+              ${linhaDoTempoCandidatura(Number(c.ID_Status_Candidatura), c.historico_status)}
               ${c.CurriculoUrl ? `<p class="list-item__meta"><a href="${escapeHtml(Talentix.safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Currículo anexado</a></p>` : '<p class="list-item__meta">Nenhum currículo anexado.</p>'}
             </div>
             <div class="list-item__actions">
               <span class="badge status-${Number(c.ID_Status_Candidatura)}">${escapeHtml(statusTexto)}</span>
               <button class="btn btn-secondary" type="button" data-acompanhar="${escapeHtml(c.ID_Candidaturas)}">Etapas e entrevistas</button>
               <button class="btn btn-secondary" type="button" data-empresa-mensagem="${escapeHtml(c.ID_Usuario_Empresa)}" data-contexto="${escapeHtml(c.ID_Candidaturas)}">Mensagem à empresa</button>
+              ${Number(c.ID_Status_Candidatura) <= 4 ? `<button class="btn-danger-ghost" type="button" data-cancelar-candidatura="${escapeHtml(c.ID_Candidaturas)}" data-titulo="${escapeHtml(c.TituloVaga)}">Cancelar candidatura</button>` : ''}
             </div>
           </div>
         `;
@@ -1313,11 +1332,26 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ============================================================ */
 
 
+  // O candidato desiste do processo; a empresa é avisada e a vaga não aceita nova candidatura dele.
+  async function cancelarCandidatura(botao) {
+    const titulo = botao.dataset.titulo || 'esta vaga';
+    if (!window.confirm(`Cancelar sua candidatura para "${titulo}"? A empresa será avisada e não será possível se candidatar de novo a esta vaga.`)) return;
+    botao.disabled = true;
+    try {
+      await api(`/candidaturas/${botao.dataset.cancelarCandidatura}`, { method: 'DELETE' });
+      mostrarToast('Candidatura cancelada.');
+      await carregarCandidaturas();
+    } finally {
+      botao.disabled = false;
+    }
+  }
+
   $('#fecharAcompanhamento').addEventListener('click', () => $('#modalAcompanhamento').close());
   $('#listaCandidaturas').addEventListener('click', async event => {
     const button = event.target.closest('button'); if (!button) return;
     try {
       if (button.dataset.empresaMensagem) { await Talentix.conversation(button.dataset.empresaMensagem, button.dataset.contexto); return; }
+      if (button.dataset.cancelarCandidatura) { await cancelarCandidatura(button); return; }
       if (!button.dataset.acompanhar) return;
       const c = await api(`/candidaturas/${button.dataset.acompanhar}`);
       const labels = {1:'Agendada',2:'Realizada',3:'Reagendada',4:'Cancelada',5:'Não compareceu'};

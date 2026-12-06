@@ -142,7 +142,10 @@ body[data-painel] :is(#processoEtapas, #processoEntrevistas) { margin-bottom: 20
 }
 
 /* Campo de arquivo traduzido (js/config.js → TalentixArquivo). */
-.file-picker{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.file-picker{position:relative;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 14px;border:1.5px dashed var(--border);border-radius:var(--radius);background:var(--panel);transition:border-color .15s,background-color .15s}
+.file-picker--arrastando{border-color:var(--accent);background:var(--accent-soft)}
+.file-picker__dica{font-size:13px;color:var(--text-muted)}
+.file-picker__name{flex-basis:100%}
 .file-picker__input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0}
 .file-picker__name{font-size:14px;color:var(--text-muted);overflow-wrap:anywhere;min-width:0}
 
@@ -205,7 +208,9 @@ body[data-painel] :is(#processoEtapas, #processoEntrevistas) { margin-bottom: 20
 .job-quick-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .job-quick-filters select{min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);color:var(--text);max-width:100%}
 .job-card{align-items:flex-start}
-.job-card__empresa{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--accent-dark)}
+.job-card__empresa{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--accent-dark)}
+.job-card__logo{flex:none;width:32px;height:32px;border-radius:8px;object-fit:contain;background:var(--panel);border:1px solid var(--border)}
+.job-card__logo--inicial{display:inline-grid;place-items:center;background:var(--accent-soft);border-color:transparent;color:var(--accent-dark);font:700 14px/1 var(--font-display)}
 .job-card__titulo{font-size:16px;margin:0 0 4px}
 .job-card__fatos{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--text)}
 .job-card__fatos span + span{color:var(--text-muted)}
@@ -234,6 +239,7 @@ body[data-painel] :is(#processoEtapas, #processoEntrevistas) { margin-bottom: 20
 .app-steps__item--atual .app-steps__ponto{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .app-steps--encerrada .app-steps__item--atual .app-steps__ponto{border-color:var(--status-recusada);background:var(--status-recusada-bg);box-shadow:none}
 .app-steps__nome{overflow-wrap:anywhere}
+.app-steps__data{font-size:11px;font-weight:400;color:var(--text-muted);font-variant-numeric:tabular-nums}
 @media (max-width:650px){
   .job-card{flex-direction:column}
   .job-card__acoes{width:100%;min-width:0}
@@ -261,3 +267,28 @@ fieldset.triage-question label{display:inline-flex;align-items:center;gap:6px;ma
 .home-relatorio .btn-link{min-height:32px;font-size:13px;padding:2px 4px}
 @media (max-width:650px){.triage-row{grid-template-columns:1fr}.triage-row .checkbox-row{margin:0}}
 .triage-row .btn-danger-ghost{justify-self:start}
+/* Menu "⋯" das linhas do admin: abre dentro da própria célula (a tabela rola na horizontal e cortaria um menu flutuante). */
+.table-actions{align-items:flex-start}
+.row-menu{display:inline-block}
+.row-menu>summary{list-style:none;cursor:pointer;min-width:34px;justify-content:center;font-weight:700;letter-spacing:.08em}
+.row-menu>summary::-webkit-details-marker{display:none}
+.row-menu[open]>summary{background:var(--accent-soft);border-color:var(--accent)}
+.row-menu__itens{display:flex;flex-direction:column;margin-top:6px;padding:4px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow-sm)}
+.row-menu__item{background:none;border:0;border-radius:calc(var(--radius) - 2px);padding:8px 10px;text-align:left;font:600 12px/1.2 var(--font-body);color:var(--text);cursor:pointer;white-space:nowrap}
+.row-menu__item:hover,.row-menu__item:focus-visible{background:var(--accent-soft)}
+.row-menu__item--perigo{color:var(--danger)}
+.row-menu__item--perigo:hover,.row-menu__item--perigo:focus-visible{background:var(--status-recusada-bg)}
+/* Celular: linhas das tabelas do admin viram cartões, sem rolagem horizontal. */
+@media (max-width:700px){
+  .admin-table{min-width:0}
+  .admin-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .admin-table,.admin-table tbody,.admin-table tr,.admin-table td{display:block;width:100%}
+  .admin-table tbody tr{margin:0 0 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+  .admin-table td{padding:10px 14px;border-bottom:1px solid var(--border)}
+  .admin-table td[data-label]::before{content:attr(data-label);display:block;margin-bottom:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
+  .admin-table tbody tr td:last-child{border-bottom:0}
+  .admin-table tbody tr:hover td{background:transparent}
+  .admin-table .table-actions{min-width:0}
+  .table-pagination{justify-content:center;padding:0 4px}
+  .admin-table small,.cell-wrap{max-width:none}
+}

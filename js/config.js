@@ -68,6 +68,11 @@ window.TalentixFormato = (() => {
     const d = paraData(valor);
     return d ? d.toLocaleDateString('pt-BR', { timeZone: FUSO }) : '';
   }
+  // "06/12": para espaços curtos, como a linha do tempo da candidatura.
+  function diaMes(valor) {
+    const d = paraData(valor);
+    return d ? d.toLocaleDateString('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit' }) : '';
+  }
   function dataHora(valor) {
     const d = paraData(valor);
     if (!d) return '';
@@ -79,7 +84,7 @@ window.TalentixFormato = (() => {
     const quantidade = Number(n) || 0;
     return `${quantidade} ${quantidade === 1 ? singular : pluralTexto}`;
   }
-  return { paraData, data, dataHora, plural };
+  return { paraData, data, diaMes, dataHora, plural };
 })();
 
 // Campo de arquivo em português: o botão nativo segue o idioma do navegador
@@ -110,6 +115,37 @@ window.TalentixArquivo = (() => {
       };
       botao.addEventListener('click', () => input.click());
       input.addEventListener('change', atualizar);
+      // Também aceita arrastar o arquivo para a caixa ("Arraste aqui ou clique para escolher").
+      const dica = document.createElement('span');
+      dica.className = 'file-picker__dica';
+      dica.textContent = 'ou arraste o arquivo para cá';
+      caixa.insertBefore(dica, nome);
+      const aceita = (arquivo) => {
+        const tipos = (input.accept || '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
+        if (!tipos.length) return true;
+        const nomeArquivo = arquivo.name.toLowerCase();
+        return tipos.some((t) => t.startsWith('.') ? nomeArquivo.endsWith(t) : t.endsWith('/*') ? arquivo.type.startsWith(t.slice(0, -1)) : arquivo.type === t);
+      };
+      ['dragenter', 'dragover'].forEach((evento) => caixa.addEventListener(evento, (e) => {
+        if (input.disabled || !e.dataTransfer?.types?.includes('Files')) return;
+        e.preventDefault();
+        caixa.classList.add('file-picker--arrastando');
+      }));
+      ['dragleave', 'dragend'].forEach((evento) => caixa.addEventListener(evento, (e) => {
+        if (!caixa.contains(e.relatedTarget)) caixa.classList.remove('file-picker--arrastando');
+      }));
+      caixa.addEventListener('drop', (e) => {
+        e.preventDefault();
+        caixa.classList.remove('file-picker--arrastando');
+        const arquivos = [...(e.dataTransfer?.files || [])];
+        if (!arquivos.length || input.disabled) return;
+        const escolhidos = input.multiple ? arquivos : arquivos.slice(0, 1);
+        if (!escolhidos.every(aceita)) { nome.textContent = 'Tipo de arquivo não aceito aqui.'; return; }
+        const transferencia = new DataTransfer();
+        escolhidos.forEach((arquivo) => transferencia.items.add(arquivo));
+        input.files = transferencia.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
       input.addEventListener('invalid', () => botao.focus());
       input.form?.addEventListener('reset', () => setTimeout(atualizar));
     });

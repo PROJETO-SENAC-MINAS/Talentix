@@ -12,6 +12,7 @@ from app.core.security import novo_uuid
 from app.core.deps import usuario_atual, exigir_tipo
 from app.core.access import checar_empresa, empresa_da_sessao
 from app.core.notificar import notificar_usuario
+from app.core.historico_status import registrar_status, historico_da_candidatura
 from app.core.email_service import (
     email_nova_candidatura,
     email_status_candidatura_atualizado,
@@ -79,6 +80,7 @@ async def criar_candidatura(dados: CandidaturaCreate, sessao: dict = Depends(exi
          dados.curriculo_url, dados.carta_apresentacao),
     )
     await gravar_respostas(id_candidatura, respostas)
+    await registrar_status(id_candidatura, None, _ID_STATUS_ENVIADA)
 
     # cria a primeira etapa do processo automaticamente
     id_etapa = novo_uuid()
@@ -146,7 +148,22 @@ async def listar_candidaturas(
         params.append(id_vaga)
 
     query += " ORDER BY c.CriadaEm DESC"
-    return await fetch_all(query, tuple(params))
+    candidaturas = await fetch_all(query, tuple(params))
+    if sessao["tipo_usuario"] == "candidato" and candidaturas:
+        # datas de cada passo, para a linha do tempo de "Minhas candidaturas"
+        historico = await fetch_all(
+            """SELECT h.ID_Candidaturas, h.ID_Status_Candidatura, h.CriadoEm
+               FROM Candidatura_Status_Historico h
+               JOIN Candidaturas c ON c.ID_Candidaturas = h.ID_Candidaturas
+               WHERE c.ID_Candidatos=%s ORDER BY h.Sequencia""",
+            (meu_id,),
+        )
+        for candidatura in candidaturas:
+            candidatura["historico_status"] = [
+                {"ID_Status_Candidatura": h["ID_Status_Candidatura"], "CriadoEm": h["CriadoEm"]}
+                for h in historico if h["ID_Candidaturas"] == candidatura["ID_Candidaturas"]
+            ]
+    return candidaturas
 
 
 async def _checar_acesso_candidatura(candidatura: dict, sessao: dict) -> None:
@@ -189,7 +206,8 @@ async def obter_candidatura(id_candidatura: str, sessao: dict = Depends(usuario_
     if sessao["tipo_usuario"] == "candidato":
         for entrevista in entrevistas:
             entrevista.pop("Observacoes",None)
-    return {**candidatura, "etapas": etapas, "entrevistas": entrevistas, "respostas": await respostas_da_candidatura(id_candidatura)}
+    return {**candidatura, "etapas": etapas, "entrevistas": entrevistas, "respostas": await respostas_da_candidatura(id_candidatura),
+            "historico_status": await historico_da_candidatura(id_candidatura)}
 
 
 @router.patch("/candidaturas/{id_candidatura}/status", tags=["Candidaturas"])
@@ -204,6 +222,7 @@ async def atualizar_status_candidatura(
         "UPDATE Candidaturas SET ID_Status_Candidatura=%s WHERE ID_Candidaturas=%s",
         (id_status_candidatura, id_candidatura),
     )
+    await registrar_status(id_candidatura, candidatura["ID_Status_Candidatura"], id_status_candidatura)
 
     from app.routers.ats import sync_legacy
     await sync_legacy(id_candidatura,id_status_candidatura,sessao,request)
@@ -240,8 +259,23 @@ async def cancelar_candidatura(id_candidatura: str, request: Request, sessao: di
         "UPDATE Candidaturas SET Ativo=0, DeletadoEm=NOW(), ID_Status_Candidatura=7 WHERE ID_Candidaturas=%s",
         (id_candidatura,),
     )
+    await registrar_status(id_candidatura, candidatura["ID_Status_Candidatura"], 7)
     from app.routers.ats import sync_legacy
     await sync_legacy(id_candidatura,7,sessao,request)
+
+    # quando o próprio candidato desiste, a empresa fica sabendo
+    if sessao["tipo_usuario"] == "candidato" and candidatura["Ativo"]:
+        vaga = await fetch_one("SELECT Titulo, ID_Empresas FROM Vagas WHERE ID_Vagas=%s", (candidatura["ID_Vagas"],))
+        usuario = await fetch_one("SELECT Nome FROM Usuarios WHERE ID_Usuarios=%s", (sessao["id_usuario"],))
+        if vaga:
+            from app.core.organizations import responsaveis_empresa
+            for responsavel in await responsaveis_empresa(vaga["ID_Empresas"]):
+                await notificar_usuario(
+                    id_usuario=responsavel,
+                    titulo="Candidatura cancelada",
+                    mensagem=f"{usuario['Nome'] if usuario else 'Um candidato'} cancelou a candidatura para '{vaga['Titulo']}'.",
+                    tipo="candidatura",
+                )
     return {"mensagem": "Candidatura cancelada."}
 
 

@@ -88,7 +88,7 @@ async def buscar(filtros: Annotated[FiltrosBusca, Query()], sessao=Depends(usuar
         v.Localizacao,v.AreaProfissional,v.PublicadaEm,v.CriadoEm,v.SalarioConfidencial,
         CASE WHEN v.SalarioConfidencial=0 THEN v.SalarioMin ELSE NULL END AS SalarioMin,
         CASE WHEN v.SalarioConfidencial=0 THEN v.SalarioMax ELSE NULL END AS SalarioMax,
-        COALESCE(e.NomeFantasia,e.RazaoSocial) AS NomeEmpresa"""
+        COALESCE(e.NomeFantasia,e.RazaoSocial) AS NomeEmpresa,e.LogoUrl AS LogoEmpresa"""
     order = "v.PublicadaEm DESC,v.CriadoEm DESC,v.ID_Vagas"
     order_args = []
     candidate = None

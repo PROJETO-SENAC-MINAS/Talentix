@@ -9,6 +9,7 @@ from app.core.deps import exigir_tipo
 from app.core.access import checar_empresa, empresa_da_sessao
 from app.core.security import novo_uuid
 from app.core.audit import registrar_auditoria
+from app.core.historico_status import registrar_status
 from app.core.notificar import notificar_usuario
 from app.db.database import fetch_one, fetch_all, execute
 
@@ -188,6 +189,7 @@ async def move(id:str,d:Move,request:Request,s:dict=Depends(rh)):
         else: await execute('UPDATE ATS_Cards SET Ordem=%s,Versao=Versao+1 WHERE ID_Candidaturas=%s',(i,cid))
     status=status_por_etapa(target['Nome']) if d.estado=='ativo' else {'aprovado':5,'reprovado':6,'retirado':7,'desistente':7}[d.estado]
     await execute('UPDATE Candidaturas SET ID_Status_Candidatura=%s WHERE ID_Candidaturas=%s',(status,id))
+    await registrar_status(id,c['ID_Status_Candidatura'],status)
     new=await fetch_one('SELECT * FROM ATS_Cards WHERE ID_Candidaturas=%s',(id,))
     previous=await fetch_one('SELECT Nome FROM ATS_Etapas WHERE ID_Etapa=%s',(old['ID_Etapa'],))
     await event(id,'ats.movimentacao',{**old,'NomeEtapa':previous['Nome']},{**new,'NomeEtapa':target['Nome']},s,request)
