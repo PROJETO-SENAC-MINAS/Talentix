@@ -1,0 +1,41 @@
+# Atualizações automáticas de dependências.
+# O GitHub só lê este arquivo na branch padrão (main). Os pull requests vão para a branch
+# arthur, onde o desenvolvimento acontece, e passam pelo CI antes de qualquer merge.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /python
+    target-branch: arthur
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    labels: ["dependências"]
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: npm
+    directory: /web-tests
+    target-branch: arthur
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    labels: ["dependências"]
+    commit-message:
+      prefix: chore
+    groups:
+      testes-no-navegador:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: arthur
+    schedule:
+      interval: monthly
+      timezone: America/Sao_Paulo
+    labels: ["dependências", "ci"]
+    commit-message:
+      prefix: chore

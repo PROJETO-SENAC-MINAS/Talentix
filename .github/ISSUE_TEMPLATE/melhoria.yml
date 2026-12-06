@@ -1,0 +1,43 @@
+name: Sugerir melhoria
+description: Uma ideia para uma funcionalidade nova ou para melhorar uma que já existe.
+title: "[Melhoria] "
+labels: ["melhoria"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema isso resolve?
+      description: Quem é afetado e em que situação.
+      placeholder: A empresa não consegue ver quantos dias o candidato está parado na etapa...
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Como você imagina a solução?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      multiple: true
+      options:
+        - Site (frontend)
+        - API (backend)
+        - Banco de dados
+        - Acessibilidade
+        - Segurança
+        - Testes ou CI
+        - Documentação
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+  - type: checkboxes
+    id: escopo
+    attributes:
+      label: Escopo do projeto
+      options:
+        - label: Verifiquei no roadmap (docs/ROADMAP.md) e nas issues abertas que esta ideia ainda não existe.
+          required: true

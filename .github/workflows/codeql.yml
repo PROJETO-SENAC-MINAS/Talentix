@@ -1,0 +1,45 @@
+name: CodeQL
+
+# Análise de segurança do código feita pelo GitHub. Os alertas aparecem em
+# Security > Code scanning; esta análise não substitui o CI "Testes e segurança".
+on:
+  push:
+    branches: [arthur, main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '30 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analisar ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar o CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - name: Analisar o código
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
