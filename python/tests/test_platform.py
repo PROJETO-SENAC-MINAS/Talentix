@@ -337,11 +337,16 @@ def test_publication_is_explicit_escaped_and_omits_confidential_salary(
         job.status_code == 200 and "JobPosting" in job.text and "9876" not in job.text
     )
     assert "/p/vaga/python-teste" in c.get("/sitemap.xml").text
+    lista = c.get("/p/vagas")
+    assert lista.status_code == 200 and "/p/vaga/python-teste" in lista.text
+    assert "9876" not in lista.text and "Salário confidencial" in lista.text
+    assert c.get("/p/vagas", params={"pagina": 0}).status_code == 422
     db.execute("UPDATE Vagas SET ID_Status_Vaga=4 WHERE ID_Vagas='v1'")
     db.commit()
     closed = c.get("/p/vaga/python-teste")
     assert closed.status_code == 410 and "JobPosting" not in closed.text
     assert "/p/vaga/python-teste" not in c.get("/sitemap.xml").text
+    assert "/p/vaga/python-teste" not in c.get("/p/vagas").text
 
 
 def test_privacy_export_no_secrets_and_cancel_exclusion(ambiente, autenticar):

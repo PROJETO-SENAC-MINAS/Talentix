@@ -367,3 +367,4 @@ dialog.modal-overlay::backdrop{background:rgba(18,36,46,.6);}
 
 .input-toggle{width:44px!important;height:44px!important;top:50%!important;transform:translateY(-50%);}
 .input-wrap input{padding-right:56px;}
+.intro__stats[hidden]{display:none}

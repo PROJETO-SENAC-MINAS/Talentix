@@ -229,9 +229,21 @@
   .cookie-banner{left:12px;right:12px;bottom:84px;max-width:none;}
 }
 
+/* "Entrar na minha conta" só aparece no menu do celular (no computador já há o botão Entrar). */
+.mobile-nav-login{display:none;}
+
 @media(max-width:720px){
   .header__bar{position:relative;}
   .nav--open .nav__links{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:0 8px 18px rgba(0,0,0,.12);z-index:1000;}
   .nav--open .nav__links a{display:flex;align-items:center;min-height:44px;}
   .mobile-nav-login{display:list-item;}
 }
+
+/* Números reais da plataforma: só aparecem quando a API responde. */
+.hero__stats[hidden]{display:none}
+.match-card__exemplo{position:absolute;top:-12px;right:16px;font-size:11px;font-weight:600;letter-spacing:.02em;padding:4px 10px;border-radius:999px;background:var(--panel);color:var(--text-muted);border:1px solid var(--border)}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.about-card{background:var(--panel);border:1.5px solid var(--border);border-radius:14px;padding:28px}
+.about-card h3{font-size:17px;font-weight:600;margin:0 0 10px}
+.about-card p{font-size:14.5px;line-height:1.6;margin:0;color:var(--text)}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr}}

@@ -116,3 +116,25 @@ def test_busca_explica_compatibilidade_habilidade_por_habilidade(ambiente, auten
     anonima = next(v for v in c.get("/vagas/busca").json()["resultados"] if v["ID_Vagas"] == "v1")
     assert anonima["compatibilidade"] is None and not any(h["Atende"] for h in anonima["habilidades"])
 
+
+def test_numeros_publicos_sao_contagens_reais(ambiente):
+    c, db = ambiente
+    esperado_vagas = db.execute(
+        "SELECT COUNT(*) FROM Vagas v JOIN Empresas e ON e.ID_Empresas=v.ID_Empresas AND e.Ativo=1 WHERE v.Ativo=1 AND v.ID_Status_Vaga=2"
+    ).fetchone()[0]
+    resposta = c.get("/publico/numeros")
+    assert resposta.status_code == 200
+    dados = resposta.json()
+    assert dados["vagas_abertas"] == esperado_vagas
+    assert set(dados) == {"vagas_abertas", "empresas_contratando", "candidatos"}
+    db.execute("UPDATE Vagas SET ID_Status_Vaga=4")
+    db.commit()
+    assert c.get("/publico/numeros").json()["vagas_abertas"] == 0
+
+
+def test_faixa_salarial_publica():
+    from app.routers.public_pages import faixa_salarial
+    assert faixa_salarial({"SalarioConfidencial": 1, "SalarioMin": 5000, "SalarioMax": None}) == "Salário confidencial"
+    assert faixa_salarial({"SalarioConfidencial": 0, "SalarioMin": 3000, "SalarioMax": 4500}) == "R$ 3.000 a R$ 4.500"
+    assert faixa_salarial({"SalarioConfidencial": 0, "SalarioMin": None, "SalarioMax": None}) == "Salário a combinar"
+

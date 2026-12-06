@@ -6,8 +6,8 @@ from datetime import datetime, timezone
 from html import escape
 from typing import Literal
 from urllib.parse import quote
-from fastapi import Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi import Depends, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from app.core.routes import AtomicRouter
 from app.core.deps import usuario_atual, exigir_tipo
@@ -34,6 +34,30 @@ def frontend():
 
 def utc(v):
     return datetime.fromisoformat(v) if isinstance(v, str) else v
+
+
+def reais(valor):
+    return "R$ " + f"{float(valor):,.0f}".replace(",", ".")
+
+
+def faixa_salarial(v):
+    """Texto da faixa salarial; nunca revela salário marcado como confidencial."""
+    if v["SalarioConfidencial"]:
+        return "Salário confidencial"
+    minimo, maximo = v.get("SalarioMin"), v.get("SalarioMax")
+    if minimo and maximo:
+        return reais(minimo) + " a " + reais(maximo)
+    if minimo:
+        return "A partir de " + reais(minimo)
+    if maximo:
+        return "Até " + reais(maximo)
+    return "Salário a combinar"
+
+
+# Vagas com página pública ativa (empresa e vaga publicadas explicitamente e dentro da validade).
+VAGAS_PUBLICAS = """FROM Publico_Vagas p JOIN Vagas v ON v.ID_Vagas=p.ID_Vagas AND v.Ativo=1 AND v.ID_Status_Vaga=2
+        JOIN Empresas e ON e.ID_Empresas=v.ID_Empresas AND e.Ativo=1
+        JOIN Publico_Empresas pe ON pe.ID_Empresas=e.ID_Empresas AND pe.Publicada=1 WHERE p.ExpiraEm>NOW()"""
 
 
 def asset(v):
@@ -187,8 +211,9 @@ def document(title, description, path, body, structured=None, status=200):
 <title>{escape(title)} — Talentix</title><meta name="description" content="{escape(description[:180], quote=True)}">
 <link rel="canonical" href="{escape(canonical, quote=True)}"><meta property="og:title" content="{escape(title, quote=True)}">
 <meta property="og:description" content="{escape(description[:180], quote=True)}"><meta property="og:url" content="{escape(canonical, quote=True)}"><meta property="og:type" content="website">
+<meta property="og:site_name" content="Talentix"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="/publico-estatico/publico.css">{data}</head><body><a class="skip-link" href="#conteudo">Ir ao conteúdo</a>
-<header><a href="{escape(frontend(), quote=True)}/html/index.html">Talentix</a><nav aria-label="Navegação"><a href="{escape(frontend(), quote=True)}/html/login.html">Entrar</a></nav></header>
+<header><a href="{escape(frontend(), quote=True)}/html/index.html">Talentix</a><nav aria-label="Navegação"><a href="/p/vagas">Vagas abertas</a><a href="{escape(frontend(), quote=True)}/html/login.html">Entrar</a></nav></header>
 <main id="conteudo" tabindex="-1"><h1>{escape(title)}</h1>{body}</main><footer><a href="{escape(frontend(), quote=True)}/html/privacidade.html">Privacidade</a></footer></body></html>'''
     return HTMLResponse(
         html,
@@ -355,13 +380,7 @@ async def pagina_vaga(slug: str):
         + escape(v["Descricao"])
         + "</p></section>"
     )
-    if not v["SalarioConfidencial"] and v["SalarioMin"] is not None:
-        body += (
-            "<p>Salário: R$ "
-            + escape(str(v["SalarioMin"]))
-            + ((" a R$ " + escape(str(v["SalarioMax"]))) if v["SalarioMax"] else "")
-            + "</p>"
-        )
+    body += "<p>Salário: " + escape(faixa_salarial(v)) + "</p>"
     apply = frontend() + "/html/login.html?vaga=" + quote(v['ID_Vagas']) + '&cargo=' + quote(v["Titulo"])
     body += (
         '<p><a class="botao" href="'
@@ -378,14 +397,63 @@ async def pagina_vaga(slug: str):
     return document(v["Titulo"], v["Descricao"], "/p/vaga/" + slug, body, schema)
 
 
+@router.get("/p/vagas", response_class=HTMLResponse)
+async def vagas_abertas(pagina: int = Query(1, ge=1, le=500)):
+    por_pagina = 30
+    total = (await fetch_one("SELECT COUNT(*) AS total " + VAGAS_PUBLICAS))["total"]
+    rows = await fetch_all(
+        """SELECT p.Slug,v.Titulo,v.Modalidade,v.Nivel,v.Localizacao,v.SalarioConfidencial,v.SalarioMin,v.SalarioMax,
+        COALESCE(e.NomeFantasia,e.RazaoSocial) AS NomeEmpresa """
+        + VAGAS_PUBLICAS
+        + " ORDER BY v.PublicadaEm DESC, p.Slug LIMIT %s OFFSET %s",
+        (por_pagina, (pagina - 1) * por_pagina),
+    )
+    cadastro = escape(frontend() + "/html/login.html?perfil=candidato&modo=cadastro", quote=True)
+    if not rows:
+        body = "<p>No momento não há vagas com página pública. Crie sua conta para ver todas as vagas publicadas no Talentix.</p>"
+    else:
+        body = "<p class=\"meta\">" + escape(str(total)) + (" vaga com página pública." if total == 1 else " vagas com página pública.") + " Para ver todas as vagas e sua compatibilidade, entre na sua conta.</p>"
+        for v in rows:
+            detalhes = " · ".join(escape(x) for x in (v["NomeEmpresa"], v.get("Modalidade"), v.get("Nivel"), v.get("Localizacao")) if x)
+            body += (
+                '<article><h2><a href="/p/vaga/' + quote(v["Slug"]) + '">' + escape(v["Titulo"]) + "</a></h2>"
+                + '<p class="meta">' + detalhes + "</p><p class=\"meta\">" + escape(faixa_salarial(v)) + "</p></article>"
+            )
+        paginas = []
+        if pagina > 1:
+            paginas.append('<a href="/p/vagas?pagina=' + str(pagina - 1) + '">Página anterior</a>')
+        if pagina * por_pagina < total:
+            paginas.append('<a href="/p/vagas?pagina=' + str(pagina + 1) + '">Próxima página</a>')
+        if paginas:
+            body += '<nav aria-label="Páginas de vagas"><p>' + " · ".join(paginas) + "</p></nav>"
+    body += '<p><a class="botao" href="' + cadastro + '">Criar conta de candidato</a></p>'
+    caminho = "/p/vagas" + (f"?pagina={pagina}" if pagina > 1 else "")
+    return document("Vagas abertas", "Vagas publicadas por empresas no Talentix.", caminho, body)
+
+
+@router.get("/publico/numeros")
+async def numeros_publicos():
+    """Totais reais exibidos na página inicial e no login (sem dados pessoais)."""
+    vagas = await fetch_one(
+        """SELECT COUNT(*) AS vagas, COUNT(DISTINCT v.ID_Empresas) AS empresas FROM Vagas v
+        JOIN Empresas e ON e.ID_Empresas=v.ID_Empresas AND e.Ativo=1 WHERE v.Ativo=1 AND v.ID_Status_Vaga=2"""
+    )
+    candidatos = await fetch_one(
+        """SELECT COUNT(*) AS total FROM Candidatos c JOIN Usuarios u ON u.ID_Usuarios=c.ID_Usuarios AND u.Ativo=1 WHERE c.Ativo=1"""
+    )
+    return JSONResponse(
+        {"vagas_abertas": vagas["vagas"], "empresas_contratando": vagas["empresas"], "candidatos": candidatos["total"]},
+        headers={"Cache-Control": "public, max-age=300"},
+    )
+
+
 @router.get("/sitemap.xml", response_class=Response)
 async def sitemap():
     companies = await fetch_all(
         """SELECT p.Slug FROM Publico_Empresas p JOIN Empresas e ON e.ID_Empresas=p.ID_Empresas AND e.Ativo=1 WHERE p.Publicada=1 LIMIT 5000"""
     )
-    jobs = await fetch_all("""SELECT p.Slug FROM Publico_Vagas p JOIN Vagas v ON v.ID_Vagas=p.ID_Vagas AND v.Ativo=1 AND v.ID_Status_Vaga=2
-        JOIN Empresas e ON e.ID_Empresas=v.ID_Empresas AND e.Ativo=1 JOIN Publico_Empresas pe ON pe.ID_Empresas=e.ID_Empresas AND pe.Publicada=1 WHERE p.ExpiraEm>NOW() LIMIT 5000""")
-    urls = [base() + "/p/empresa/" + r["Slug"] for r in companies] + [
+    jobs = await fetch_all("SELECT p.Slug " + VAGAS_PUBLICAS + " LIMIT 5000")
+    urls = [base() + "/p/vagas"] + [base() + "/p/empresa/" + r["Slug"] for r in companies] + [
         base() + "/p/vaga/" + r["Slug"] for r in jobs
     ]
     return Response(

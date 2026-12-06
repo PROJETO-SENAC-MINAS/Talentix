@@ -1,5 +1,5 @@
 /* Somente arquivos públicos do app. Nenhum dado, currículo, sessão ou resposta de API é armazenado. */
-const CACHE='talentix-shell-20261206-v1';
+const CACHE='talentix-shell-20261206-v2';
 const SHELL=['/html/offline.html','/css/publico.css','/css/tokens.css','/css/fontes.css','/icons/talentix.svg','/icons/talentix-maskable.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('talentix-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

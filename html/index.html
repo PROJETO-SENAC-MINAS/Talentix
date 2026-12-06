@@ -27,7 +27,10 @@
               <a href="#como-funciona">Como funciona</a>
             </li>
             <li>
-              <a href="#depoimentos">Depoimentos</a>
+              <a href="#sobre">Sobre o projeto</a>
+            </li>
+            <li>
+              <a href="login.html" data-link-vagas-publicas>Vagas abertas</a>
             </li>
           </ul>
           <div class="nav__actions">
@@ -54,23 +57,24 @@
           <div class="hero__actions">
             <a href="login.html?perfil=candidato&modo=cadastro" class="btn btn-accent btn-lg">Sou candidato</a> <a href="login.html?perfil=empresa&modo=cadastro" class="btn btn-ghost btn-on-navy btn-lg">Sou empresa</a>
           </div>
-          <div class="hero__stats">
+          <div class="hero__stats" data-numeros-publicos hidden>
             <div>
-              <div class="stat__num">+1k</div>
-              <div class="stat__label">candidatos ativos</div>
+              <div class="stat__num" data-numero="vagas_abertas">0</div>
+              <div class="stat__label" data-singular="vaga aberta agora" data-plural="vagas abertas agora">vagas abertas agora</div>
             </div>
             <div>
-              <div class="stat__num">90%</div>
-              <div class="stat__label">vagas com retorno</div>
+              <div class="stat__num" data-numero="empresas_contratando">0</div>
+              <div class="stat__label" data-singular="empresa contratando" data-plural="empresas contratando">empresas contratando</div>
             </div>
             <div>
-              <div class="stat__num">5min</div>
-              <div class="stat__label">para se candidatar</div>
+              <div class="stat__num" data-numero="candidatos">0</div>
+              <div class="stat__label" data-singular="candidato cadastrado" data-plural="candidatos cadastrados">candidatos cadastrados</div>
             </div>
           </div>
         </div>
         <div class="hero__visual">
           <div class="match-card">
+            <span class="match-card__exemplo">Exemplo ilustrativo</span>
             <div class="match-card__top">
               <div class="match-card__avatar"></div>
               <div>
@@ -171,47 +175,26 @@
       </div>
     </section>
 
-    <!-- ================= DEPOIMENTOS ================= -->
+    <!-- ================= SOBRE O PROJETO ================= -->
 
-    <section class="section" id="depoimentos">
+    <section class="section" id="sobre">
       <div class="container">
         <div class="section__head">
-          <span class="section__eyebrow">Quem já usa</span>
-          <h2>Resultado de quem confiou na Talentix</h2>
+          <span class="section__eyebrow">Sobre o projeto</span>
+          <h2>Um projeto acadêmico pensado para uso real</h2>
         </div>
-        <div class="testimonials">
-          <article class="testimonial">
-            <div class="testimonial__stars">★★★★★</div>
-            <p>"Recebi indicações de vaga muito mais alinhadas com meu perfil do que em qualquer outra plataforma que já usei."</p>
-            <div class="testimonial__author">
-              <div class="testimonial__avatar"></div>
-              <div>
-                <div class="testimonial__name">Marina Torres</div>
-                <div class="testimonial__role">Analista de Dados</div>
-              </div>
-            </div>
+        <div class="about-grid">
+          <article class="about-card">
+            <h3>Projeto Integrador do SENAC-MG</h3>
+            <p>O Talentix é o Projeto Integrador do curso Técnico em Desenvolvimento de Sistemas do SENAC Minas Gerais.</p>
           </article>
-          <article class="testimonial">
-            <div class="testimonial__stars">★★★★★</div>
-            <p>"Reduzimos o tempo de triagem pela metade. A IA já entrega os candidatos mais aderentes primeiro."</p>
-            <div class="testimonial__author">
-              <div class="testimonial__avatar"></div>
-              <div>
-                <div class="testimonial__name">Rafael Mendes</div>
-                <div class="testimonial__role">Recrutador, TechNova</div>
-              </div>
-            </div>
+          <article class="about-card">
+            <h3>O que a plataforma faz</h3>
+            <p>Candidatos montam o perfil a partir do currículo, encontram vagas e veem a compatibilidade com cada uma. Empresas publicam vagas e acompanham os candidatos em um pipeline de seleção.</p>
           </article>
-          <article class="testimonial">
-            <div class="testimonial__stars">★★★★★</div>
-            <p>"Consegui entender exatamente quais habilidades me faltavam e quais cursos fazer para chegar lá."</p>
-            <div class="testimonial__author">
-              <div class="testimonial__avatar"></div>
-              <div>
-                <div class="testimonial__name">Bruno Alves</div>
-                <div class="testimonial__role">Desenvolvedor Jr.</div>
-              </div>
-            </div>
+          <article class="about-card">
+            <h3>Como foi construída</h3>
+            <p>Site em HTML, CSS e JavaScript, API em Python com FastAPI e banco de dados MySQL, com acessibilidade, segurança e testes automatizados desde o início.</p>
           </article>
         </div>
       </div>
@@ -223,7 +206,7 @@
       <div class="container">
         <div class="cta-band">
           <h2>Pronto para começar?</h2>
-          <p>Leva menos de 5 minutos para criar seu perfil e receber suas primeiras recomendações.</p>
+          <p>Crie seu perfil, envie o currículo e veja quais vagas combinam com você.</p>
           <div class="cta-band__actions">
             <a href="login.html?perfil=candidato&modo=cadastro" class="btn btn-accent btn-lg">Criar conta gratuita</a> <a href="login.html" class="btn btn-ghost btn-on-navy btn-lg">Já tenho conta</a>
           </div>
@@ -259,7 +242,10 @@
             <h2>Empresa</h2>
             <ul>
               <li>
-                <a href="#">Sobre nós</a>
+                <a href="#sobre">Sobre o projeto</a>
+              </li>
+              <li>
+                <a href="login.html" data-link-vagas-publicas>Vagas abertas</a>
               </li>
               <li>
                 <a href="contato.html">Contato</a>
@@ -300,6 +286,6 @@
       </p>
       <button type="button" id="cookieAccept" class="cookie-btn cookie-btn--primary">Entendi</button>
     </div>
-    <script src="../js/script.js"></script> <script src="../js/acessibilidade.js"></script>
+    <script src="../js/config.js"></script> <script src="../js/numeros-publicos.js"></script> <script src="../js/script.js"></script> <script src="../js/acessibilidade.js"></script>
   <script src="../js/pwa.js"></script></body>
 </html>
