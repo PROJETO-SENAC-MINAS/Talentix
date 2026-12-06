@@ -113,14 +113,14 @@ const fixture = {
       if (width === 1440 || width === 390) await audit(page, 'perfil-organizado-'+width);
       if (width === 390) {
         const normalBackground = await page.locator('#gerarCurriculoTalentix').evaluate(el => getComputedStyle(el).backgroundColor);
-        await page.locator('[aria-label="Alternar alto contraste"]').click();
+        await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar alto contraste"]').click();
         await audit(page, 'perfil-alto-contraste');
-        await page.locator('[aria-label="Alternar alto contraste"]').click();
+        await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar alto contraste"]').click();
         assert.equal(await page.locator('#gerarCurriculoTalentix').evaluate(el => getComputedStyle(el).backgroundColor), normalBackground, 'O contraste dos botões deve voltar imediatamente após trocar a preferência.');
-        await page.locator('[aria-label="Alternar texto ampliado"]').click();
+        await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar texto ampliado"]').click();
         await audit(page, 'perfil-texto-ampliado');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await page.locator('[aria-label="Alternar texto ampliado"]').click();
+        await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar texto ampliado"]').click();
       }
 
       await page.locator('[data-revisar-importacao]').first().click();

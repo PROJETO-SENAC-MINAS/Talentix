@@ -100,14 +100,14 @@ async function checkLayout(page, name) {
         }
         await page.locator('.page-footer').scrollIntoViewIfNeeded();
         await page.screenshot({path:path.join(out,role+'-bottom-'+width+'.png')});
-        await page.locator('[aria-label="Alternar alto contraste"]').click();
+        await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar alto contraste"]').click();
         await checkLayout(page, role + '-contrast-' + width);
         if (width === 390) await audit(page, role + '-contrast');
-        await page.locator('[aria-label="Alternar alto contraste"]').click();
-        await page.locator('[aria-label="Alternar texto ampliado"]').click();
+        await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar alto contraste"]').click();
+        await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar texto ampliado"]').click();
         await checkLayout(page, role + '-large-' + width);
         if (width === 390) await audit(page, role + '-large');
-        await page.locator('[aria-label="Alternar texto ampliado"]').click();
+        await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar texto ampliado"]').click();
         await page.locator('#settingDarkMode').check();
         if (width === 390) await audit(page, role + '-dark');
         await page.locator('#settingDarkMode').uncheck();

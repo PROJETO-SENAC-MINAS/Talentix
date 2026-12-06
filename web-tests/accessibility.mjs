@@ -66,10 +66,10 @@ try {
         assert.equal(await page.locator(':focus').getAttribute('id'),'abrirRecuperarSenha');
       }
     }
-    await page.locator('[aria-label="Alternar alto contraste"]').click();
+    await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar alto contraste"]').click();
     assert.equal(await page.locator('[aria-label="Alternar alto contraste"]').getAttribute('aria-pressed'),'true');
     try {await audit(page,`alto-contraste-${width}`);} catch(e) {errors.push(e.message);}
-    await page.locator('[aria-label="Alternar texto ampliado"]').click();
+    await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar texto ampliado"]').click();
     try {await audit(page,`texto-ampliado-${width}`);} catch(e) {errors.push(e.message);}
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await context.close();

@@ -1138,7 +1138,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       container.innerHTML = candidaturas.map((c) => {
         const statusTexto = statusCandidaturaMap[c.ID_Status_Candidatura] || `Status ${c.ID_Status_Candidatura}`;
-        const classeBadge = classeBadgeStatus(statusTexto);
 
         return `
           <div class="list-item">
@@ -1148,7 +1147,7 @@ document.addEventListener('DOMContentLoaded', () => {
               ${c.CurriculoUrl ? `<p><a href="${escapeHtml(Talentix.safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Currículo anexado</a></p>` : '<p>Nenhum currículo anexado.</p>'}
             </div>
             <div class="list-item__actions">
-              <span class="badge ${classeBadge}">${escapeHtml(statusTexto)}</span>
+              <span class="badge status-${Number(c.ID_Status_Candidatura)}">${escapeHtml(statusTexto)}</span>
               <button class="btn btn-secondary" type="button" data-acompanhar="${escapeHtml(c.ID_Candidaturas)}">Etapas e entrevistas</button>
               <button class="btn btn-secondary" type="button" data-empresa-mensagem="${escapeHtml(c.ID_Usuario_Empresa)}" data-contexto="${escapeHtml(c.ID_Candidaturas)}">Mensagem à empresa</button>
             </div>
@@ -1158,14 +1157,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (erro) {
       container.innerHTML = `<p class="empty-state">${escapeHtml(erro.message)}</p>`;
     }
-  }
-
-  function classeBadgeStatus(texto) {
-    const t = texto.toLowerCase();
-    if (t.includes('aprovad')) return '';
-    if (t.includes('recusad') || t.includes('cancelad')) return 'badge--danger';
-    if (t.includes('entrevista') || t.includes('triagem') || t.includes('análise')) return 'badge--warn';
-    return 'badge--muted';
   }
 
   /* ============================================================ */

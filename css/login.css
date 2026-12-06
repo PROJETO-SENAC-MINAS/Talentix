@@ -1,20 +1,4 @@
-  :root{
-    --navy:#12242E;
-    --navy-2:#1B3542;
-    --bg:#F7F5F0;
-    --panel:#FFFFFF;
-    --accent:#2E7D6B;
-    --accent-dark:#225B4F;
-    --danger:#A5390D;
-    --success:#2E7D6B;
-    --text:#12242E;
-    --text-muted:#58636E;
-    --border:#E3E0D8;
-    --border-strong:#C9C4B7;
-    --radius:10px;
-    --font-display:'Fraunces', serif;
-    --font-body:'Inter', sans-serif;
-  }
+@import url('tokens.css');
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{

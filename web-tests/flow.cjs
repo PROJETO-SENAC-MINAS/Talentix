@@ -230,12 +230,12 @@ async function test(name,fn) {
         await p.keyboard.press('Home');await p.keyboard.press('Enter');
         assert.equal(await first.getAttribute('aria-selected'),'true');
         await p.setViewportSize({width:390,height:844});await scan(p,role+'-mobile');
-        await p.locator('[aria-label="Alternar alto contraste"]').click();await scan(p,role+'-alto-contraste');
-        await p.locator('[aria-label="Alternar alto contraste"]').click();
-        await p.locator('[aria-label="Alternar texto ampliado"]').click();await scan(p,role+'-texto-ampliado');
+        await p.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await p.locator('[aria-label="Alternar alto contraste"]').click();await scan(p,role+'-alto-contraste');
+        await p.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await p.locator('[aria-label="Alternar alto contraste"]').click();
+        await p.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await p.locator('[aria-label="Alternar texto ampliado"]').click();await scan(p,role+'-texto-ampliado');
         const overflow=await p.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,elements:[...document.querySelectorAll('body *')].map(el=>({tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width)})).filter(el=>el.right>innerWidth+1).slice(0,8)}));
         assert.ok(overflow.width<=overflow.viewport,`${role} com texto ampliado: ${JSON.stringify(overflow)}`);
-        await p.locator('[aria-label="Alternar texto ampliado"]').click();
+        await p.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await p.locator('[aria-label="Alternar texto ampliado"]').click();
       }
       assert.deepEqual(auditErrors,[]);
     });

@@ -72,23 +72,45 @@
 
   function toolbar() {
     if (d.querySelector('.a11y-toolbar')) return;
+    // Um único botão "Acessibilidade" abre as opções; elas ficam abertas até
+    // o usuário fechar (botão, Esc ou clique fora), para testar várias de uma vez.
     const bar = d.createElement('div');
     bar.className = 'a11y-toolbar';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Opções de acessibilidade');
 
+    const toggle = d.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'a11y-toolbar__toggle';
+    toggle.textContent = 'Acessibilidade';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', 'a11y-opcoes');
+
+    const options = d.createElement('div');
+    options.className = 'a11y-toolbar__options';
+    options.id = 'a11y-opcoes';
+    options.hidden = true;
+
     const contrast = d.createElement('button');
     contrast.type = 'button';
-    contrast.textContent = '◐';
+    contrast.textContent = 'Alto contraste';
     contrast.setAttribute('aria-label', 'Alternar alto contraste');
 
     const text = d.createElement('button');
     text.type = 'button';
-    text.textContent = 'A+';
+    text.textContent = 'Texto ampliado';
     text.setAttribute('aria-label', 'Alternar texto ampliado');
 
-    bar.append(contrast, text);
+    options.append(contrast, text);
+    bar.append(toggle, options);
     (d.querySelector('.app > .sidebar .sidebar__footer') || d.body).appendChild(bar);
+
+    const setOpen = open => { options.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); };
+    toggle.onclick = () => setOpen(options.hidden);
+    bar.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !options.hidden) { setOpen(false); toggle.focus(); }
+    });
+    d.addEventListener('click', event => { if (!bar.contains(event.target)) setOpen(false); });
 
     contrast.onclick = () => {
       const on = d.documentElement.dataset.a11yContrast !== 'high';

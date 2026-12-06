@@ -194,7 +194,7 @@ def document(title, description, path, body, structured=None, status=200):
         html,
         status_code=status,
         headers={
-            "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+            "Content-Security-Policy": "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
             "Cache-Control": "public, max-age=0, must-revalidate",
         },
     )
