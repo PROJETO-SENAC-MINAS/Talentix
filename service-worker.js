@@ -1,5 +1,5 @@
 /* Somente arquivos públicos do app. Nenhum dado, currículo, sessão ou resposta de API é armazenado. */
-const CACHE='talentix-shell-20261209';
+const CACHE='talentix-shell-20261210';
 // Base do site (/ ou /Talentix/ no WAMP): os caminhos abaixo são relativos a ela.
 const BASE=new URL('./',self.location).pathname;
 const SHELL=['html/offline.html','css/publico.css','css/tokens.css','css/marca.css','css/fontes.css','icons/talentix.svg','icons/talentix-maskable.svg'].map(p=>BASE+p);
