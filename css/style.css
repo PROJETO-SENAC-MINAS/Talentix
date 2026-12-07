@@ -1,4 +1,4 @@
-@import url('site.css');
+@import url('site.css?v=20261208');
 
 /* ============================================================
    Página inicial: hero 3D, caminhos, fluxo, perfil em camadas, sobre e chamada final.
@@ -9,7 +9,7 @@
 .hero__grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center;}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;line-height:1.2;color:var(--text-muted);margin-bottom:24px;}
 .eyebrow__dot{width:8px;height:8px;border-radius:50%;background:var(--accent);}
-.hero h1{font-family:var(--font-display);font-weight:600;font-size:clamp(44px,6vw,72px);line-height:1.05;margin:0 0 24px;max-width:13ch;}
+.hero h1{font-family:var(--font-display);font-weight:600;font-size:clamp(40px,4.1vw,60px);line-height:1.08;margin:0 0 24px;max-width:15ch;}
 .hero h1 em{font-style:normal;color:var(--accent);}
 .hero__sub{font-size:18px;line-height:1.55;color:var(--text-muted);max-width:520px;margin:0 0 32px;}
 .hero__actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;}

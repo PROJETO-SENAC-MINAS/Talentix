@@ -1,4 +1,4 @@
-@import url('tokens.css');
+@import url('tokens.css?v=20261208');
 
 /* ============================================================
    Casca compartilhada do site público (cabeçalho, rodapé, botões, cookies).
@@ -44,7 +44,9 @@ p{text-wrap:pretty;}
 .header__bar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:12px;padding-bottom:12px;}
 .nav{display:flex;align-items:center;gap:32px;}
 .nav__links{display:flex;gap:4px;}
-.nav__links a{display:flex;align-items:center;min-height:44px;padding:0 14px;font-size:15px;font-weight:500;color:var(--text);border-bottom:2px solid transparent;transition:color .15s ease,border-color .15s ease;}
+/* Os itens do menu nunca quebram no meio da palavra (a regra geral li{overflow-wrap:anywhere} do acessibilidade.css quebrava "Para você" letra a letra). */
+.nav__links li{flex:none;overflow-wrap:normal;word-break:normal;}
+.nav__links a{display:flex;align-items:center;min-height:44px;padding:0 14px;font-size:15px;font-weight:500;white-space:nowrap;color:var(--text);border-bottom:2px solid transparent;transition:color .15s ease,border-color .15s ease;}
 .nav__links a:hover,.nav__links a[aria-current="page"]{color:var(--accent-dark);border-color:var(--accent);}
 .nav__actions{display:flex;align-items:center;gap:12px;}
 .nav__toggle{display:none;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:0 12px;background:none;border:0;}
@@ -72,13 +74,14 @@ html body:has(> .footer):not([data-painel]){padding-bottom:0;}
 /* ---------- Casca: responsivo ---------- */
 @media (max-width:1100px){
   .footer__grid{grid-template-columns:1fr 1fr;}
-}
-@media (max-width:767px){
-  .container{padding:0 24px;}
+  /* Em tablets e janelas estreitas o menu já não cabe numa linha: usa o botão de menu. */
   .nav__links,.nav__actions .btn-ghost{display:none;}
   .nav__toggle{display:flex;}
   .header__bar,.nav{gap:8px;}
   .nav__actions .btn{padding:0 16px;}
+}
+@media (max-width:767px){
+  .container{padding:0 24px;}
   .footer__grid{grid-template-columns:1fr;}
 }
 
@@ -104,7 +107,7 @@ html body:has(> .footer):not([data-painel]){padding-bottom:0;}
 
 /* "Entrar na minha conta" só aparece no menu do celular (no computador já há o botão Entrar). */
 .mobile-nav-login{display:none;}
-@media(max-width:767px){
+@media(max-width:1100px){
   .header__bar{position:relative;}
   .nav--open .nav__links{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:12px 24px;background:var(--bg);border-bottom:1px solid var(--border);box-shadow:var(--sombra-2);z-index:1000;}
   .nav--open .nav__links a{display:flex;align-items:center;min-height:44px;}

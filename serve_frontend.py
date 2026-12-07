@@ -14,6 +14,8 @@ class FrontendHandler(SimpleHTTPRequestHandler):
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
         ".webmanifest": "application/manifest+json",
+        # Fixa o tipo do CSS/JS: em alguns Windows o registro do sistema devolve text/plain e o navegador ignora a folha de estilo.
+        ".css": "text/css",
         ".js": "text/javascript",
         ".svg": "image/svg+xml",
         ".woff2": "font/woff2",

@@ -1,5 +1,5 @@
 /* Somente arquivos públicos do app. Nenhum dado, currículo, sessão ou resposta de API é armazenado. */
-const CACHE='talentix-shell-20261208-v3';
+const CACHE='talentix-shell-20261208';
 // Base do site (/ ou /Talentix/ no WAMP): os caminhos abaixo são relativos a ela.
 const BASE=new URL('./',self.location).pathname;
 const SHELL=['html/offline.html','css/publico.css','css/tokens.css','css/marca.css','css/fontes.css','icons/talentix.svg','icons/talentix-maskable.svg'].map(p=>BASE+p);
@@ -13,7 +13,8 @@ self.addEventListener('fetch',event=>{
     event.respondWith(fetch(request).catch(()=>caches.match(BASE+'html/offline.html')));return;
   }
   if(!url.pathname.startsWith(BASE)||!/^(css|js|icons|fonts)\/[a-zA-Z0-9._/-]+$/.test(url.pathname.slice(BASE.length)))return;
-  event.respondWith(fetch(request).then(response=>{
+  // no-cache: sempre pergunta ao servidor se o arquivo mudou (o cache HTTP do navegador/Live Server não serve CSS/JS velho).
+  event.respondWith(fetch(request,{cache:'no-cache'}).then(response=>{
     if(response.ok&&response.type==='basic'){
       const copy=response.clone();event.waitUntil(caches.open(CACHE).then(async cache=>{await cache.put(request,copy);const keys=await cache.keys();for(const key of keys.slice(0,Math.max(0,keys.length-60)))if(!SHELL.includes(new URL(key.url).pathname))await cache.delete(key);}));
     }return response;

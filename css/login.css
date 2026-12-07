@@ -2,7 +2,7 @@
    TALENTIX — entrar, criar conta e recuperar senha.
    Painel escuro da marca (com o T em 3D) à esquerda; formulário à direita.
    ============================================================ */
-@import url('tokens.css');
+@import url('tokens.css?v=20261208');
 
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
@@ -39,8 +39,19 @@ button{font-family:inherit;}
 .intro__back:hover{color:var(--painel-texto);}
 .intro__back:hover .ico{transform:translateX(-3px);}
 
-.intro__visual{flex:1;min-height:200px;display:flex;align-items:center;justify-content:center;}
-.intro__stage{width:100%;max-width:440px;height:290px;}
+/* O 3D cresce com a tela: --k3d escala o palco inteiro (tamanho base 440x290) sem mexer na animação nem no movimento do mouse.
+   O palco desce 26px por unidade de escala porque a perspectiva e o balanço puxam o desenho para cima (medido: sobra mais espaço embaixo).
+   Sem as estatísticas embaixo sobra altura, por isso o :has() libera uma escala maior. */
+.intro{--k3d:1;}
+.intro__visual{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;}
+.intro__stage{width:100%;max-width:440px;height:290px;flex:none;transform:translateY(calc(var(--k3d)*26px)) scale(var(--k3d));transform-origin:center;transition:transform .45s var(--ease);}
+@media (min-width:1101px) and (max-height:759px){.intro{--k3d:.75;}.intro:has(.intro__stats[hidden]){--k3d:.9;}}
+@media (min-width:1280px) and (min-height:700px){.intro:has(.intro__stats[hidden]){--k3d:1.15;}}
+@media (min-width:1280px) and (min-height:800px){.intro{--k3d:1;}.intro:has(.intro__stats[hidden]){--k3d:1.3;}}
+@media (min-width:1366px) and (min-height:760px){.intro{--k3d:.95;}.intro:has(.intro__stats[hidden]){--k3d:1.35;}}
+@media (min-width:1366px) and (min-height:860px){.intro{--k3d:1.3;}.intro:has(.intro__stats[hidden]){--k3d:1.4;}}
+@media (min-width:1440px) and (min-height:900px){.intro{--k3d:1.4;}.intro:has(.intro__stats[hidden]){--k3d:1.45;}}
+@media (min-width:1700px) and (min-height:980px){.intro{--k3d:1.8;}.intro:has(.intro__stats[hidden]){--k3d:1.9;}}
 .intro__stage .stage__sway{left:50%;right:auto;width:400px;margin-left:-200px;}
 .intro__stage .stage__tilt{width:400px;}
 .intro-card{
@@ -232,8 +243,13 @@ dialog.modal-overlay::backdrop{background:rgba(23,22,20,.62);backdrop-filter:blu
 
 /* ---------- Responsivo ---------- */
 @media (max-width:1100px){
-  .intro{padding:32px 36px 36px;}
+  .intro{padding:32px 36px 36px;--k3d:.85;}
+  .intro:has(.intro__stats[hidden]){--k3d:.95;}
   .layout{grid-template-columns:minmax(320px,40%) 1fr;}
+}
+@media (max-width:1000px){
+  .intro{--k3d:.7;}
+  .intro:has(.intro__stats[hidden]){--k3d:.8;}
 }
 @media (max-width:880px){
   .layout{grid-template-columns:1fr;}

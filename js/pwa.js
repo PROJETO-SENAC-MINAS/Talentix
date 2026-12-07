@@ -19,7 +19,7 @@
   navigator.serviceWorker.getRegistrations().then(async registrations=>{
     const alheios=registrations.filter(r=>{const s=(r.active||r.waiting||r.installing)?.scriptURL;return s&&s!==workerUrl.href&&r.scope!==location.origin+scope;});
     await Promise.all(alheios.map(r=>r.unregister()));
-    await navigator.serviceWorker.register(workerUrl.href,{scope});
+    await navigator.serviceWorker.register(workerUrl.href,{scope,updateViaCache:'none'});
   }).catch(()=>{});
   let prompt;
   const button=document.getElementById('instalarApp');

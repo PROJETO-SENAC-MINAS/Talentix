@@ -3,3 +3,11 @@
 /* Controles de equipe podem ocupar uma linha inteira sem causar rolagem horizontal. */
 .list-item__actions{max-width:100%;min-width:0}.list-item__actions label{flex-basis:100%;overflow-wrap:anywhere}.list-item__actions select{max-width:100%;min-width:0;flex:1 1 180px}.list-item__main h3{overflow-wrap:anywhere}.content select{max-width:100%;min-width:0}.content .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}#abrirAts{display:inline-block;margin-top:16px}@media(max-width:800px){.content .grid-2{grid-template-columns:1fr}}
 @media(max-width:600px){.list-item__actions{width:100%}.list-item__actions .btn{flex:1 1 140px;min-width:140px}}
+/* Linhas de lista (equipe, convites): o texto ganha espaço antes dos botões, sem quebrar o e-mail no meio. */
+@media(min-width:601px){.list-item__main{flex:1 1 260px}}
+.list-item__main p{overflow-wrap:anywhere}
+/* Barras de progresso na cor da marca (o padrão do navegador é verde). */
+meter{accent-color:var(--accent);border-radius:999px}
+meter::-webkit-meter-bar{background:var(--accent-soft);border:0;border-radius:999px;height:100%}
+meter::-webkit-meter-optimum-value,meter::-webkit-meter-suboptimum-value,meter::-webkit-meter-even-less-good-value{background:var(--accent);border-radius:999px}
+meter::-moz-meter-bar{background:var(--accent);border-radius:999px}

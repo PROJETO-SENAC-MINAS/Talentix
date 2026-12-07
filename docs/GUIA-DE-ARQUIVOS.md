@@ -17,6 +17,7 @@ Talentix/
 ├── sql/             banco completo e migrations incrementais
 ├── web-tests/       testes no navegador (Playwright + Axe)
 ├── security/        revisão dos alertas do Bandit
+├── scripts/         utilitários de manutenção (versão dos arquivos do site)
 ├── docs/            documentação do projeto
 └── .github/         CI, Dependabot, modelos de issue e de pull request
 ```
@@ -31,6 +32,7 @@ Talentix/
 | `CONTRIBUTING.md` | Como a equipe trabalha: branches, commits, testes e pull requests. |
 | `serve_frontend.py` | Servidor local do site na porta 5500. Só entrega `html/`, `css/`, `js/`, `img/`, `icons/` e `fonts/`, e nunca `.env`, Python ou SQL. Também aplica os cabeçalhos de segurança (CSP). |
 | `service-worker.js` | Service worker do PWA: guarda as páginas públicas para uso offline e mostra `offline.html` sem internet. Nunca guarda dados privados. |
+| `scripts/versionar-assets.py` | Sobe de uma vez o `?v=` de todo CSS/JS nos HTML e nos `@import`, e o nome do cache do service worker. Rode depois de mudar qualquer `.css` ou `.js`, para ninguém ver o visual antigo guardado no navegador. `--check` só confere. |
 | `manifest.webmanifest` | Nome, cores e ícones do aplicativo instalável. |
 | `docker-compose.yml` | Sobe MySQL, API, workers e site com um comando (opcional, para desenvolvimento). |
 | `.env.example` | Modelo das variáveis do Docker Compose (senhas do MySQL e do demo). O `.env` real nunca vai para o Git. |

@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#pSoftSkills').setCustomValidity(skills.length>30 || skills.some(s=>s.length>100) ? 'Use até 30 habilidades, com até 100 caracteres cada.' : '');
   });
 
+  const NIVEIS_IDIOMA = {basico:'Básico', intermediario:'Intermediário', avancado:'Avançado', fluente:'Fluente', nativo:'Nativo'};
   // Cartão de site/projeto: barra de navegador com o domínio, descrição e ações.
   function dominioDe(url) {
     try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
@@ -55,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       $(destino).innerHTML = grupo.map(i => `<article class="list-item"><div class="list-item__main"><h3>${esc(i.Titulo)}</h3><p>${esc(i.Tipo)} · ${esc(i.Instituicao)}</p><p>${esc(i.Descricao)}</p>${i.Url ? `<a href="${esc(Talentix.safeUrl(i.Url))}" target="_blank" rel="noopener noreferrer">Abrir ${esc(i.Tipo)}</a>` : ''}</div><div class="list-item__actions"><button type="button" class="btn btn-secondary" data-editar-item="${esc(i.ID_Item)}">Editar ${esc(i.Tipo)}</button><button type="button" class="btn-danger-ghost" data-remover-item="${esc(i.ID_Item)}">Remover ${esc(i.Tipo)}</button></div></article>`).join('');
     }
-    $('#listaIdiomasProfissionais').innerHTML = idiomas.map(i => `<div class="list-item"><p>${esc(i.Nome)} · ${esc(i.Nivel)}</p><button type="button" class="btn btn-secondary" data-editar-idioma="${esc(i.ID_Candidato_Idiomas)}">Editar ${esc(i.Nome)}</button><button type="button" class="btn-danger-ghost" data-remover-idioma="${esc(i.ID_Candidato_Idiomas)}">Remover ${esc(i.Nome)}</button></div>`).join('') || '<p>Nenhum idioma cadastrado.</p>';
+    $('#listaIdiomasProfissionais').innerHTML = idiomas.map(i => `<div class="list-item"><div class="list-item__main"><p class="list-item__title">${esc(i.Nome)}</p><p class="list-item__sub">${esc(NIVEIS_IDIOMA[i.Nivel] || i.Nivel || '')}</p></div><div class="list-item__actions"><button type="button" class="btn btn-secondary btn-small" data-editar-idioma="${esc(i.ID_Candidato_Idiomas)}">Editar ${esc(i.Nome)}</button><button type="button" class="btn-danger-ghost btn-small" data-remover-idioma="${esc(i.ID_Candidato_Idiomas)}">Remover ${esc(i.Nome)}</button></div></div>`).join('') || '<p class="empty-state">Nenhum idioma cadastrado.</p>';
   }
   const refresh = () => {clearTimeout(atualizarTimer); atualizarTimer = setTimeout(() => atualizar().catch(e => toast(e.message, true)), 100);};
   document.addEventListener('perfil:alterado', refresh);

@@ -66,6 +66,16 @@ Abra `http://127.0.0.1:5500/html/index.html`. A documentação interativa da API
 `http://127.0.0.1:8000/docs`. Use sempre o mesmo host definido em `FRONTEND_ORIGIN`:
 `localhost` e `127.0.0.1` são origens diferentes para o navegador.
 
+**Visual antigo ou "quebrado" depois de atualizar o código?** O navegador (e extensões como o Live Server) guarda
+CSS e JS. Se o HTML novo abrir com o CSS antigo, o cabeçalho, os botões e o 3D saem do lugar. Resolva uma vez com
+`Ctrl+Shift+R` (ou F12 → Application → Storage → *Clear site data*). Para não depender disso, todo CSS/JS do site
+leva um número de versão (`style.css?v=20261208`). Ao mudar qualquer `.css` ou `.js`, suba a versão de todos de uma vez:
+
+```bash
+python scripts/versionar-assets.py            # usa a data de hoje
+python scripts/versionar-assets.py --check    # confere se tudo está na mesma versão
+```
+
 ### 4. Primeiro administrador
 
 ```bash
