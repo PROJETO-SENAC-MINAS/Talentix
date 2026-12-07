@@ -1,5 +1,6 @@
 """Métricas com definições explícitas, escopo por empresa e exportações privadas."""
 
+import asyncio
 import csv
 import io
 import json
@@ -186,31 +187,9 @@ async def exportar(
         content = ("\ufeff" + output.getvalue()).encode()
         mime = "text/csv; charset=utf-8"
     elif formato == "pdf":
-        from reportlab.lib.styles import getSampleStyleSheet
-        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+        from app.core.report_pdf import gerar_relatorio
 
-        output = io.BytesIO()
-        styles = getSampleStyleSheet()
-        flow = [
-            Paragraph("Talentix — Analytics", styles["Title"]),
-            Paragraph(escape(data["empresa"] or ""), styles["Heading2"]),
-            Spacer(1, 12),
-        ]
-        flow += [
-            Paragraph(
-                escape(
-                    " | ".join(str(c if c is not None else "Sem amostra") for c in r)
-                ),
-                styles["BodyText"],
-            )
-            for r in rows
-        ]
-        flow += [Spacer(1, 12), Paragraph("Definições", styles["Heading2"])] + [
-            Paragraph(escape(v), styles["BodyText"])
-            for v in data["definicoes"].values()
-        ]
-        SimpleDocTemplate(output).build(flow)
-        content = output.getvalue()
+        content = await asyncio.to_thread(gerar_relatorio, data)
         mime = "application/pdf"
     else:
         raise HTTPException(404, "Formato indisponível.")

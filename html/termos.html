@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F8F5F0">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png"><link rel="stylesheet" href="../css/fontes.css?v=20261206">
     <title>Termos de Uso — Talentix</title>
     <meta name="description" content="Termos de uso da plataforma Talentix para candidatos e empresas.">
@@ -13,7 +14,7 @@
   <body>
     <header class="header">
       <div class="container header__bar">
-        <a href="index.html" class="brand"> <span class="brand__mark"></span> <span class="brand__name">TALENTIX</span> </a>
+        <a href="index.html" class="brand"> <span class="brand__mark" aria-hidden="true"></span> <span class="brand__name">Talentix</span> </a>
         <nav class="nav">
           <ul class="nav__links">
             <li class="mobile-nav-login"><a href="login.html">Entrar na minha conta</a></li>
@@ -37,11 +38,19 @@
       </div>
     </header>
     <main>
-    <section class="page-hero">
-      <div class="container page-hero__inner">
+    <section class="page-hero" data-stage-area>
+      <div class="container page-hero__row">
+        <div class="page-hero__inner">
         <span class="eyebrow"><span class="eyebrow__dot"></span> Documento legal</span>
         <h1>Termos de Uso</h1>
         <p>Estas condições regulam o uso da plataforma Talentix por candidatos e empresas. Ao criar uma conta, você concorda com os termos abaixo.</p>
+        </div>
+        <div class="stage page-hero__stage" data-stage aria-hidden="true">
+          <div class="stage__sway"><div class="stage__tilt">
+            <div class="stage__layer page-hero__chip page-hero__chip2"><i></i><i></i></div>
+            <div class="stage__layer page-hero__chip"><i></i><i></i></div>
+            <div class="stage__layer slab slab--page"><i></i><i></i><i></i><i></i><i></i><i></i><img src="../icons/talentix.svg" alt=""></div>
+          </div></div>
       </div>
     </section>
     <section class="legal">
@@ -94,7 +103,7 @@
               <span class="legal__num">1</span>Aceitação dos termos
             </h2>
             <p>
-              Ao acessar ou usar a plataforma Talentix ("Plataforma"), seja como <strong>candidato</strong> ou como <strong>empresa</strong>, você concorda integralmente com estes Termos de Uso e com nossa <a href="privacidade.html" style="color:var(--accent-dark);font-weight:600;">Política de Privacidade</a>. Caso não concorde com qualquer disposição aqui descrita, não utilize a Plataforma.
+              Ao acessar ou usar a plataforma Talentix ("Plataforma"), seja como <strong>candidato</strong> ou como <strong>empresa</strong>, você concorda integralmente com estes Termos de Uso e com nossa <a href="privacidade.html" class="legal__link">Política de Privacidade</a>. Caso não concorde com qualquer disposição aqui descrita, não utilize a Plataforma.
             </p>
             <p>Este é um projeto integrador desenvolvido para fins acadêmicos no âmbito do curso técnico do SENAC Minas, podendo conter funcionalidades simuladas ou em fase de testes.</p>
           </section>
@@ -168,7 +177,7 @@
               <span class="legal__num">10</span>Encerramento de conta
             </h2>
             <p>
-              Você pode solicitar o encerramento da sua conta a qualquer momento pelo painel de configurações ou pelo nosso <a href="contato.html" style="color:var(--accent-dark);font-weight:600;">canal de contato</a>. A Talentix pode suspender ou encerrar contas que violem estes Termos, mediante notificação prévia sempre que possível.
+              Você pode solicitar o encerramento da sua conta a qualquer momento pelo painel de configurações ou pelo nosso <a href="contato.html" class="legal__link">canal de contato</a>. A Talentix pode suspender ou encerrar contas que violem estes Termos, mediante notificação prévia sempre que possível.
             </p>
           </section>
           <section id="alteracoes">
@@ -182,7 +191,7 @@
               <span class="legal__num">12</span>Contato
             </h2>
             <p>
-              Dúvidas sobre estes Termos de Uso podem ser enviadas pela nossa <a href="contato.html" style="color:var(--accent-dark);font-weight:600;">página de contato</a>.
+              Dúvidas sobre estes Termos de Uso podem ser enviadas pela nossa <a href="contato.html" class="legal__link">página de contato</a>.
             </p>
           </section>
         </article>
@@ -193,7 +202,7 @@
       <div class="container">
         <div class="footer__grid">
           <div class="footer__brand">
-            <a href="index.html" class="brand"> <span class="brand__mark"></span> <span class="brand__name">TALENTIX</span> </a>
+            <a href="index.html" class="brand brand--on-dark"> <span class="brand__mark" aria-hidden="true"></span> <span class="brand__name">Talentix</span> </a>
             <p>Plataforma de recrutamento inteligente que conecta candidatos e empresas usando IA.</p>
           </div>
           <div class="footer__col">
@@ -233,11 +242,15 @@
         <div class="footer__bottom">
           <span>© 2026 Talentix. Projeto integrador — SENAC Minas.</span>
           <div class="footer__social">
-            <a href="#" aria-label="LinkedIn">in</a> <a href="#" aria-label="Instagram">ig</a> <a href="#" aria-label="GitHub">gh</a>
+            <a href="https://instagram.com/Talentix" aria-label="Instagram">
+            <img src="../img/instagramIndex.png" alt="">
+            </a> <a href="https://github.com/PROJETO-SENAC-MINAS/Talentix" aria-label="GitHub">
+            <img src="../img/githubIndex.png" alt="">
+            </a>
           </div>
         </div>
       </div>
     </footer>
-    <script src="../js/institucional.js"></script> <script src="../js/acessibilidade.js"></script>
+    <script src="../js/institucional.js"></script> <script src="../js/acessibilidade.js"></script> <script src="../js/marca.js"></script>
   </body>
 </html>

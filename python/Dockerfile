@@ -13,6 +13,7 @@ COPY python/bootstrap.py python/migrate.py python/create_admin.py python/configu
 COPY sql /sql
 COPY css /css
 COPY fonts /fonts
+COPY icons /icons
 
 RUN mkdir -p /app/uploads/fotos /app/uploads/logos /app/uploads/curriculos
 

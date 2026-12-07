@@ -94,7 +94,7 @@ Talentix/
 
 ## `img/`, `icons/` e `fonts/`
 
-- `img/`: ícones ilustrativos da página inicial (`userIndex.png`, `predioIndex.png`) e do rodapé (`instagramIndex.png`, `githubIndex.png`).
+- `img/`: ícones das redes sociais do rodapé (`instagramIndex.png`, `githubIndex.png`).
 - `icons/`: logo do Talentix em SVG e PNG, usados como favicon e ícone do PWA.
 - `fonts/`: Newsreader (títulos) e Inter (texto) em `woff2`. `LEIA-ME.md` explica a origem e a licença (SIL Open Font License).
 

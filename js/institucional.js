@@ -35,8 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
               const id = entrada.target.getAttribute('id');
               linksToc.forEach((link) => {
                 const ativo = link.getAttribute('href') === `#${id}`;
-                link.style.color = ativo ? 'var(--accent-dark)' : '';
-                link.style.fontWeight = ativo ? '600' : '';
+                link.classList.toggle('is-active', ativo);
+                if (ativo) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
               });
             }
           });

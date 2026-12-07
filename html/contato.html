@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F8F5F0">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png"><link rel="stylesheet" href="../css/fontes.css?v=20261206">
     <title>Contato — Talentix</title>
     <meta name="description" content="Fale com a equipe Talentix. Suporte para candidatos, empresas e parcerias.">
@@ -11,9 +12,15 @@
   </head>
 
   <body>
+    <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+      <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3.5 2.8 19.5h18.4L12 3.5Z"/><path d="M12 10v4.5M12 17.4v.1"/></symbol>
+      <symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-envio" viewBox="0 0 24 24"><path d="M3 11.5 21 4l-7.5 17-2.5-7.5L3 11.5Z"/><path d="m11 13.5 4-4"/></symbol>
+      <symbol id="i-email" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+    </svg>
     <header class="header">
       <div class="container header__bar">
-        <a href="index.html" class="brand"> <span class="brand__mark"></span> <span class="brand__name">TALENTIX</span> </a>
+        <a href="index.html" class="brand"> <span class="brand__mark" aria-hidden="true"></span> <span class="brand__name">Talentix</span> </a>
         <nav class="nav">
           <ul class="nav__links">
             <li class="mobile-nav-login"><a href="login.html">Entrar na minha conta</a></li>
@@ -37,11 +44,19 @@
       </div>
     </header>
     <main>
-    <section class="page-hero">
-      <div class="container page-hero__inner">
+    <section class="page-hero" data-stage-area>
+      <div class="container page-hero__row">
+        <div class="page-hero__inner">
         <span class="eyebrow"><span class="eyebrow__dot"></span> Fale com a gente</span>
         <h1>Estamos aqui para ajudar</h1>
         <p>Dúvidas sobre sua conta, uma vaga publicada ou uma parceria? Escolha o assunto e mande sua mensagem — a equipe poderá consultar sua solicitação.</p>
+        </div>
+        <div class="stage page-hero__stage" data-stage aria-hidden="true">
+          <div class="stage__sway"><div class="stage__tilt">
+            <div class="stage__layer page-hero__chip page-hero__chip2"><i></i><i></i></div>
+            <div class="stage__layer page-hero__chip"><i></i><i></i></div>
+            <div class="stage__layer slab slab--page"><i></i><i></i><i></i><i></i><i></i><i></i><img src="../icons/talentix.svg" alt=""></div>
+          </div></div>
       </div>
     </section>
     <section class="legal">
@@ -51,22 +66,22 @@
             <h2>Envie sua mensagem</h2>
             <p class="contact-card__hint">Preencha o formulário abaixo. Campos com * são obrigatórios.</p>
             <div class="contact-success" id="contatoSucesso">
-              <span>✓</span> <span>Mensagem recebida! Sua solicitação foi registrada para a equipe Talentix.</span>
+              <svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg> <span>Mensagem recebida! Sua solicitação foi registrada para a equipe Talentix.</span>
             </div>
-            <p id="contatoFalha" role="alert" hidden></p>
+            <p id="contatoFalha" class="contact-falha" role="alert" hidden></p>
             <form id="formContato" novalidate>
               <div class="contact-field">
                 <label for="contatoNome">Nome *</label>
                 <input type="text" id="contatoNome" name="nome" placeholder="Seu nome completo" required minlength="3">
                 <div class="field-error" id="erroContatoNome">
-                  <span>⚠</span><span>Informe pelo menos 3 caracteres.</span>
+                  <svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><span>Informe pelo menos 3 caracteres.</span>
                 </div>
               </div>
               <div class="contact-field">
                 <label for="contatoEmail">E-mail *</label>
                 <input type="email" id="contatoEmail" name="email" placeholder="seuemail@exemplo.com" required>
                 <div class="field-error" id="erroContatoEmail">
-                  <span>⚠</span><span>Informe um e-mail válido.</span>
+                  <svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><span>Informe um e-mail válido.</span>
                 </div>
               </div>
               <div class="contact-field">
@@ -75,24 +90,30 @@
                   <option value="" selected disabled>Selecione um assunto</option> <option value="candidato">Sou candidato — dúvida sobre minha conta</option> <option value="empresa">Sou empresa — dúvida sobre vagas ou plano</option> <option value="parceria">Proposta de parceria</option> <option value="imprensa">Imprensa</option> <option value="outro">Outro assunto</option>
                 </select>
                 <div class="field-error" id="erroContatoAssunto">
-                  <span>⚠</span><span>Selecione um assunto.</span>
+                  <svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><span>Selecione um assunto.</span>
                 </div>
               </div>
               <div class="contact-field">
                 <label for="contatoMensagem">Mensagem *</label>
                 <textarea id="contatoMensagem" name="mensagem" placeholder="Conte com detalhes o que você precisa..." required minlength="10"></textarea>
                 <div class="field-error" id="erroContatoMensagem">
-                  <span>⚠</span><span>Escreva uma mensagem com pelo menos 10 caracteres.</span>
+                  <svg class="ico" aria-hidden="true"><use href="#i-alerta"/></svg><span>Escreva uma mensagem com pelo menos 10 caracteres.</span>
                 </div>
               </div>
-              <button type="submit" class="btn btn-accent" id="btnContatoSubmit" style="width:100%;">Enviar mensagem</button>
+              <button type="submit" class="btn btn-accent contact-submit" id="btnContatoSubmit">Enviar mensagem</button>
             </form>
           </div>
           <div class="contact-info">
             <div class="info-card">
               <h3>Atendimento Talentix</h3>
-              <p>Use o formulário para falar com a equipe. Sua mensagem fica registrada para consulta pela administração.</p>
-              <p>Informe um e-mail válido para que a equipe possa retornar seu contato.</p>
+              <div class="info-row">
+                <span class="info-row__icon"><svg class="ico" aria-hidden="true"><use href="#i-envio"/></svg></span>
+                <div><strong>Mensagem registrada</strong><span>Use o formulário para falar com a equipe. Sua mensagem fica registrada para consulta pela administração.</span></div>
+              </div>
+              <div class="info-row">
+                <span class="info-row__icon"><svg class="ico" aria-hidden="true"><use href="#i-email"/></svg></span>
+                <div><strong>E-mail para retorno</strong><span>Informe um e-mail válido para que a equipe possa retornar seu contato.</span></div>
+              </div>
             </div>
             <div class="faq-card">
               <details class="faq-item" open>
@@ -117,7 +138,7 @@
       <div class="container">
         <div class="footer__grid">
           <div class="footer__brand">
-            <a href="index.html" class="brand"> <span class="brand__mark"></span> <span class="brand__name">TALENTIX</span> </a>
+            <a href="index.html" class="brand brand--on-dark"> <span class="brand__mark" aria-hidden="true"></span> <span class="brand__name">Talentix</span> </a>
             <p>Plataforma de recrutamento inteligente que conecta candidatos e empresas usando IA.</p>
           </div>
           <div class="footer__col">
@@ -157,11 +178,15 @@
         <div class="footer__bottom">
           <span>© 2026 Talentix. Projeto integrador — SENAC Minas.</span>
           <div class="footer__social">
-            <a href="#" aria-label="LinkedIn">in</a> <a href="#" aria-label="Instagram">ig</a> <a href="#" aria-label="GitHub">gh</a>
+            <a href="https://instagram.com/Talentix" aria-label="Instagram">
+            <img src="../img/instagramIndex.png" alt="">
+            </a> <a href="https://github.com/PROJETO-SENAC-MINAS/Talentix" aria-label="GitHub">
+            <img src="../img/githubIndex.png" alt="">
+            </a>
           </div>
         </div>
       </div>
     </footer>
-    <script src="../js/config.js"></script> <script src="../js/institucional.js"></script> <script src="../js/acessibilidade.js"></script>
+    <script src="../js/config.js"></script> <script src="../js/institucional.js"></script> <script src="../js/acessibilidade.js"></script> <script src="../js/marca.js"></script>
   </body>
 </html>

@@ -4,7 +4,7 @@
 .candidate-dashboard .content { min-height: 0; padding-bottom: 24px; }
 .candidate-dashboard .tab-panel.active { flex: 0 0 auto; }
 .candidate-dashboard .page-footer { margin-top: 12px; }
-.candidate-dashboard .a11y-toolbar { position: static; margin-top: 12px; box-shadow: none; background: var(--navy); color: #F1EDE3; }
+.candidate-dashboard .a11y-toolbar { position: static; margin-top: 12px; box-shadow: none; background: var(--painel-escuro); color: var(--painel-texto); }
 .candidate-dashboard .a11y-toolbar button { background: inherit; color: inherit; }
 .candidate-dashboard .a11y-toolbar { align-items: stretch; }
 .candidate-dashboard .a11y-toolbar__options { background: inherit; color: inherit; box-shadow: none; }

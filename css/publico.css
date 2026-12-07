@@ -6,19 +6,21 @@
 body{margin:0}
 header,footer,main{max-width:1000px;margin:auto;padding:24px}
 header{display:flex;justify-content:space-between;align-items:center;gap:20px}
-header > a:first-child{font-family:var(--font-display);font-size:22px;font-weight:600;color:var(--navy);text-decoration:none}
+header > a:first-child{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-family:var(--font-display);font-size:26px;font-weight:600;line-height:1;color:var(--text);text-decoration:none}
+/* Ícone oficial do Talentix (servido em /icons nas páginas do servidor e em ../icons no site estático). */
+header > a:first-child::before{content:"";width:36px;height:36px;flex:none;border-radius:9px;background:url('../icons/talentix.svg') center/contain no-repeat}
 header nav{display:flex;gap:18px;flex-wrap:wrap}
-header nav a{font-weight:600}
-main{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
+header nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+main{background:var(--panel);border:1px solid var(--border);border-radius:var(--raio-container);box-shadow:var(--sombra-1)}
 footer{color:var(--text-muted);font-size:14px}
-h1{font-family:var(--font-display);font-weight:500;color:var(--navy);font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.2;margin:0 0 12px}
-h2{font-size:1.15rem;font-weight:600;color:var(--navy);margin:0 0 8px}
+h1{font-family:var(--font-display);font-weight:600;color:var(--text);font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.2;margin:0 0 12px}
+h2{font-family:var(--font-display);font-size:1.4rem;font-weight:600;color:var(--text);margin:0 0 8px}
 section{margin-block:28px}
 p,.texto{overflow-wrap:anywhere;white-space:pre-wrap}
 a{color:var(--accent-dark);text-underline-offset:4px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #0b63ce;outline-offset:3px}
-.botao{display:inline-block;background:var(--navy);color:#fff;padding:12px 20px;border-radius:var(--radius);font-weight:700;text-decoration:none}
-.botao:hover{background:var(--navy-2)}
+.botao{display:inline-flex;align-items:center;min-height:44px;background:var(--accent);color:var(--texto-sobre-acento);padding:0 20px;border-radius:var(--radius);font-weight:700;text-decoration:none}
+.botao:hover{background:var(--accent-dark)}
 .botao--secundario{background:var(--accent-soft);color:var(--accent-dark)}
 .skip-link{position:absolute;top:-100px}.skip-link:focus{top:8px;background:#fff;padding:12px}
 img{object-fit:contain;max-width:100%}

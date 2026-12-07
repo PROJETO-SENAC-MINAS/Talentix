@@ -1,8 +1,8 @@
 /* Somente arquivos públicos do app. Nenhum dado, currículo, sessão ou resposta de API é armazenado. */
-const CACHE='talentix-shell-20261207-v1';
+const CACHE='talentix-shell-20261208-v1';
 // Base do site (/ ou /Talentix/ no WAMP): os caminhos abaixo são relativos a ela.
 const BASE=new URL('./',self.location).pathname;
-const SHELL=['html/offline.html','css/publico.css','css/tokens.css','css/fontes.css','icons/talentix.svg','icons/talentix-maskable.svg'].map(p=>BASE+p);
+const SHELL=['html/offline.html','css/publico.css','css/tokens.css','css/marca.css','css/fontes.css','icons/talentix.svg','icons/talentix-maskable.svg'].map(p=>BASE+p);
 // skipWaiting: a versão nova assume logo, inclusive no lugar de um worker antigo de outro projeto.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('talentix-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});

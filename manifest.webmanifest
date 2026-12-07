@@ -6,8 +6,8 @@
   "start_url": "html/index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f5f6",
-  "theme_color": "#172b36",
+  "background_color": "#F8F5F0",
+  "theme_color": "#171614",
   "icons": [
     {
       "src": "icons/talentix.svg",
