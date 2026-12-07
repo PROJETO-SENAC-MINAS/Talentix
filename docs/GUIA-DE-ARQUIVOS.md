@@ -12,7 +12,7 @@ Talentix/
 ├── js/              comportamento das páginas; conversa com a API
 ├── img/             imagens usadas pela página inicial
 ├── icons/           logo e ícones do aplicativo instalável (PWA)
-├── fonts/           fontes Fraunces e Inter servidas localmente
+├── fonts/           fontes Newsreader e Inter servidas localmente
 ├── python/          API FastAPI, workers, scripts de instalação e testes
 ├── sql/             banco completo e migrations incrementais
 ├── web-tests/       testes no navegador (Playwright + Axe)
@@ -96,7 +96,7 @@ Talentix/
 
 - `img/`: ícones ilustrativos da página inicial (`userIndex.png`, `predioIndex.png`) e do rodapé (`instagramIndex.png`, `githubIndex.png`).
 - `icons/`: logo do Talentix em SVG e PNG, usados como favicon e ícone do PWA.
-- `fonts/`: Fraunces (títulos) e Inter (texto) em `woff2`. `LEIA-ME.md` explica a origem e a licença (SIL Open Font License).
+- `fonts/`: Newsreader (títulos) e Inter (texto) em `woff2`. `LEIA-ME.md` explica a origem e a licença (SIL Open Font License).
 
 ## `python/`: API e scripts
 

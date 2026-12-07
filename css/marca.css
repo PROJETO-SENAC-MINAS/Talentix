@@ -1,0 +1,55 @@
+/* ============================================================
+   TALENTIX — marca e movimento compartilhados por todas as páginas:
+   ícone (o T), cena 3D em camadas, revelação ao rolar e inclinação dos cards.
+   Todo movimento é desligado com prefers-reduced-motion e no modo
+   "reduzir movimento" das preferências.
+   ============================================================ */
+
+/* ---------- Ícone e nome ---------- */
+.brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;color:var(--text);text-decoration:none;}
+.brand__mark{width:36px;height:36px;flex:none;display:inline-block;background:url('../icons/talentix.svg') center/contain no-repeat;transition:transform .5s var(--ease);}
+.brand:hover .brand__mark{transform:rotate(-6deg) translateY(-1px);}
+.brand__name{font-family:var(--font-display);font-size:26px;font-weight:600;line-height:1;color:inherit;}
+.brand--on-dark{color:var(--painel-texto);}
+.brand--on-dark .brand__mark{outline:1px solid var(--painel-borda);outline-offset:-1px;border-radius:9px;}
+
+/* ---------- Cena 3D em camadas ---------- */
+.stage{position:relative;perspective:1400px;}
+.stage__sway{position:absolute;inset:0;transform-style:preserve-3d;animation:tx-sway 10s ease-in-out infinite alternate;}
+.stage__tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform .25s var(--ease);}
+.stage__layer{position:absolute;animation:tx-float 6s ease-in-out infinite;}
+.stage__layer:nth-child(2){animation-delay:-2s;}
+.stage__layer:nth-child(3){animation-delay:-4s;}
+@keyframes tx-sway{from{transform:rotateX(10deg) rotateY(-26deg);}to{transform:rotateX(10deg) rotateY(-10deg);}}
+@keyframes tx-float{0%,100%{translate:0 0;}50%{translate:0 -12px;}}
+
+/* O T em relevo: faces empilhadas no eixo Z */
+.slab{position:absolute;width:var(--slab,120px);height:var(--slab,120px);transform-style:preserve-3d;}
+.slab i{position:absolute;inset:0;border-radius:19%;background:#0f1f28;}
+.slab i:nth-child(1){transform:translateZ(-24px);}
+.slab i:nth-child(2){transform:translateZ(-20px);}
+.slab i:nth-child(3){transform:translateZ(-16px);}
+.slab i:nth-child(4){transform:translateZ(-12px);}
+.slab i:nth-child(5){transform:translateZ(-8px);}
+.slab i:nth-child(6){transform:translateZ(-4px);}
+.slab img{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(4px);}
+
+/* ---------- Revelação ao rolar ---------- */
+html.tx-js .tx-reveal{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--delay,0s);}
+html.tx-js .tx-reveal.is-visible{opacity:1;transform:none;}
+
+/* ---------- Cards que se inclinam (ponteiro, via marca.js) ---------- */
+.tilt{transition:transform .35s var(--ease),box-shadow .35s var(--ease);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));will-change:transform;}
+.tilt:hover{--ty:-4px;box-shadow:var(--sombra-3);}
+
+/* ---------- Botões: base visual compartilhada ---------- */
+.btn-accent,.btn-primary{background:var(--accent);color:var(--texto-sobre-acento);}
+.btn-accent:hover,.btn-primary:hover{background:var(--accent-dark);}
+
+@media (prefers-reduced-motion:reduce){
+  .stage__sway,.stage__layer{animation:none;}
+  html.tx-js .tx-reveal{opacity:1;transform:none;transition:none;}
+  .tilt,.stage__tilt,.brand__mark{transition:none;}
+}
+html[data-reduced-motion="true"] .stage__sway,html[data-reduced-motion="true"] .stage__layer{animation:none;}
+html[data-reduced-motion="true"] .tx-reveal{opacity:1!important;transform:none!important;transition:none!important;}

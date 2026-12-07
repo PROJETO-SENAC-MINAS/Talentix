@@ -8,7 +8,7 @@
     <meta name="description" content="A Talentix cruza seu perfil com vagas reais usando IA e mostra exatamente onde você se encaixa.">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/acessibilidade.css">
-  <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#172b36"></head>
+  <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#F8F5F0"></head>
 
   <body>
 
@@ -16,7 +16,7 @@
 
     <header class="header">
       <div class="container header__bar">
-        <a href="index.html" class="brand"> <span class="brand__mark"></span> <span class="brand__name">TALENTIX</span> </a>
+        <a href="index.html" class="brand"> <span class="brand__mark"></span> <span class="brand__name">Talentix</span> </a>
         <nav class="nav">
           <ul class="nav__links">
             <li class="mobile-nav-login"><a href="login.html">Entrar na minha conta</a></li>
@@ -46,17 +46,17 @@
 
     <!-- ================= HERO ================= -->
 
-    <section class="hero">
+    <section class="hero" data-stage-area>
       <div class="container hero__grid">
         <div class="hero__content">
-          <span class="eyebrow"><span class="eyebrow__dot"></span> Recrutamento com inteligência artificial</span>
-          <h1>
-            Encontre a vaga certa, <em>sem enviar currículo no escuro.</em>
-          </h1>
-          <p class="hero__sub">A Talentix cruza seu perfil com vagas reais e mostra exatamente onde você se encaixa — e onde ainda precisa evoluir. Empresas recebem candidatos já ranqueados por compatibilidade.</p>
-          <div class="hero__actions">
-            <a href="login.html?perfil=candidato&modo=cadastro" class="btn btn-accent btn-lg">Sou candidato</a> <a href="login.html?perfil=empresa&modo=cadastro" class="btn btn-ghost btn-on-navy btn-lg">Sou empresa</a>
+          <span class="eyebrow tx-reveal"><span class="eyebrow__dot"></span> Recrutamento com inteligência artificial</span>
+          <h1 class="tx-reveal" style="--delay:.05s">Encontre a vaga certa, sem enviar currículo no escuro.</h1>
+          <p class="hero__sub tx-reveal" style="--delay:.12s">A Talentix cruza seu perfil com vagas reais e mostra exatamente onde você se encaixa — e onde ainda precisa evoluir. Empresas recebem candidatos já ranqueados por compatibilidade.</p>
+          <div class="hero__actions tx-reveal" style="--delay:.2s">
+            <a href="login.html?perfil=candidato&modo=cadastro" class="btn btn-primary btn-lg">Criar perfil de candidato</a>
+            <a href="login.html?perfil=empresa&modo=cadastro" class="btn btn-ghost btn-lg">Cadastrar minha empresa</a>
           </div>
+          <p class="hero__note tx-reveal" style="--delay:.26s">Cadastro gratuito para candidatos e empresas.</p>
           <div class="hero__stats" data-numeros-publicos hidden>
             <div>
               <div class="stat__num" data-numero="vagas_abertas">0</div>
@@ -73,26 +73,38 @@
           </div>
         </div>
         <div class="hero__visual">
-          <div class="match-card">
-            <span class="match-card__exemplo">Exemplo ilustrativo</span>
-            <div class="match-card__top">
-              <div class="match-card__avatar"></div>
-              <div>
-                <div class="match-card__name">Analista de Dados Pleno</div>
-                <div class="match-card__role">TechNova · Belo Horizonte, MG</div>
+          <div class="stage hero__stage" data-stage aria-hidden="true">
+            <div class="stage__sway">
+              <div class="stage__tilt">
+                <div class="stage__layer layer-cert">
+                  <div class="layer-cert__in">
+                    <span class="layer-cert__kicker">Certificado de conclusão</span>
+                    <span class="layer-cert__title">SQL para Análise de Dados</span>
+                    <div class="layer-cert__bar" style="width:60%"></div>
+                    <div class="layer-cert__bar" style="width:42%"></div>
+                    <svg class="layer-cert__seal" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#A64B32"/><circle cx="22" cy="22" r="15" fill="none" stroke="#fff" stroke-width="1.5"/></svg>
+                  </div>
+                </div>
+                <div class="stage__layer layer-match">
+                  <div class="match-card">
+                    <div class="match-card__top">
+                      <svg class="match-ring" viewBox="0 0 64 64"><circle class="match-ring__bg" cx="32" cy="32" r="26"/><circle class="match-ring__fg" cx="32" cy="32" r="26"/><text class="match-ring__num" x="32" y="37" text-anchor="middle">92%</text></svg>
+                      <div>
+                        <div class="match-card__name">Analista de Dados Pleno</div>
+                        <div class="match-card__role">TechNova · Belo Horizonte, MG</div>
+                      </div>
+                    </div>
+                    <div class="match-tags">
+                      <span class="match-tag">SQL avançado</span> <span class="match-tag">Python</span> <span class="match-tag">Power BI</span>
+                    </div>
+                    <div class="match-card__foot">
+                      <span class="match-card__ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Análise da IA concluída</span>
+                      <span class="match-card__exemplo">Exemplo ilustrativo</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="stage__layer slab slab--hero"><i></i><i></i><i></i><i></i><i></i><i></i><img src="../icons/talentix.svg" alt=""></div>
               </div>
-            </div>
-            <div class="match-score">
-              <span class="match-score__num">92%</span> <span class="match-score__label">de compatibilidade</span>
-            </div>
-            <div class="match-bar">
-              <div class="match-bar__fill"></div>
-            </div>
-            <div class="match-tags">
-              <span class="match-tag">SQL avançado</span> <span class="match-tag">Python</span> <span class="match-tag">Power BI</span>
-            </div>
-            <div class="match-card__float">
-              <span class="pulse"></span> Análise da IA concluída
             </div>
           </div>
         </div>
@@ -103,39 +115,42 @@
 
     <section class="section" id="personas">
       <div class="container">
-        <div class="section__head">
+        <div class="section__head tx-reveal">
           <span class="section__eyebrow">Feito para os dois lados do processo</span>
           <h2>Uma plataforma, dois caminhos</h2>
           <p>Candidatos encontram vagas compatíveis. Empresas encontram talentos qualificados. A IA cuida do match.</p>
         </div>
         <div class="personas">
-          <article class="persona-card persona-card--candidato">
-            <div class="persona-card__icon">
-              <img src="../img/userIndex.png" alt="">
-            </div>
-            <h3>Para candidatos</h3>
-            <p>Monte seu perfil uma vez e deixe a IA indicar vagas com alta compatibilidade real.</p>
+          <article class="persona-card persona-card--candidato tx-reveal">
+            <span class="persona-card__tag">Para candidatos</span>
+            <h3>Monte seu perfil uma vez e deixe a IA indicar vagas com alta compatibilidade real.</h3>
             <ul class="persona-card__list">
               <li>Currículo, experiências e habilidades em um só lugar</li>
               <li>Recomendações de vaga por compatibilidade calculada</li>
               <li>Acompanhamento das etapas de cada candidatura</li>
               <li>Sugestões de cursos para fechar lacunas de habilidade</li>
             </ul>
-            <a href="login.html?perfil=candidato&modo=cadastro" class="btn btn-accent btn-block">Criar perfil de candidato</a>
-          </article>
-          <article class="persona-card persona-card--empresa">
-            <div class="persona-card__icon">
-              <img src="../img/predioIndex.png" alt="">
+            <div class="mini-progress tilt" aria-hidden="true">
+              <div class="mini-progress__row"><span>Completude do perfil</span><span>Exemplo ilustrativo</span></div>
+              <div class="mini-progress__bar"><i></i></div>
             </div>
-            <h3>Para empresas</h3>
-            <p>Publique vagas, receba candidaturas já ranqueadas por compatibilidade e conduza entrevistas na plataforma.</p>
+            <a href="login.html?perfil=candidato&modo=cadastro" class="btn btn-primary btn-lg">Criar perfil de candidato</a>
+          </article>
+          <article class="persona-card persona-card--empresa tx-reveal" style="--delay:.1s">
+            <span class="persona-card__tag">Para empresas</span>
+            <h3>Publique vagas, receba candidaturas já ranqueadas e conduza entrevistas na plataforma.</h3>
             <ul class="persona-card__list">
               <li>Painel de vagas com status em tempo real</li>
               <li>Candidatos ordenados por score de IA</li>
               <li>Etapas de processo seletivo organizadas</li>
               <li>Agenda de entrevistas integrada</li>
             </ul>
-            <a href="login.html?perfil=empresa&modo=cadastro" class="btn btn-ghost btn-block">Cadastrar minha empresa</a>
+            <div class="mini-board tilt" aria-hidden="true">
+              <div class="mini-board__col"><span>Triagem</span><i></i><i></i></div>
+              <div class="mini-board__col"><span>Entrevista</span><i class="is-on"></i></div>
+              <div class="mini-board__col"><span>Aprovada</span><i></i></div>
+            </div>
+            <a href="login.html?perfil=empresa&modo=cadastro" class="btn btn-on-dark btn-lg">Cadastrar minha empresa</a>
           </article>
         </div>
       </div>
@@ -145,28 +160,28 @@
 
     <section class="section section--panel" id="como-funciona">
       <div class="container">
-        <div class="section__head">
+        <div class="section__head tx-reveal">
           <span class="section__eyebrow">Do cadastro à contratação</span>
           <h2>Como funciona</h2>
           <p>Um fluxo simples, do primeiro cadastro até a entrevista final.</p>
         </div>
         <div class="flow">
-          <div class="flow-step">
+          <div class="flow-step tx-reveal" style="--delay:0">
             <div class="flow-step__num">01</div>
             <h3>Crie seu perfil</h3>
             <p>Candidato monta currículo e habilidades; empresa cadastra dados e publica vagas.</p>
           </div>
-          <div class="flow-step">
+          <div class="flow-step tx-reveal" style="--delay:.08s">
             <div class="flow-step__num">02</div>
             <h3>A IA analisa</h3>
             <p>Comparamos habilidades, experiência e requisitos para gerar um score de compatibilidade.</p>
           </div>
-          <div class="flow-step">
+          <div class="flow-step tx-reveal" style="--delay:.16s">
             <div class="flow-step__num">03</div>
             <h3>Candidatura e etapas</h3>
             <p>O processo avança por etapas — triagem, entrevistas — com status visível para os dois lados.</p>
           </div>
-          <div class="flow-step">
+          <div class="flow-step tx-reveal" style="--delay:.24s">
             <div class="flow-step__num">04</div>
             <h3>Entrevista e decisão</h3>
             <p>Agendamento de entrevistas e retorno direto pela plataforma, sem perder o histórico.</p>
@@ -175,15 +190,33 @@
       </div>
     </section>
 
+    <!-- ================= PERFIL EM CAMADAS ================= -->
+
+    <section class="section" id="perfil-em-camadas">
+      <div class="container layers">
+        <div class="layers__copy tx-reveal">
+          <span class="section__eyebrow">Perfil em camadas</span>
+          <h2>Certificados que se abrem, sites que se visitam.</h2>
+          <p>Cada certificado mostra a imagem do documento. Cada projeto vira um cartão com link. Quem recruta vê o que você fez, não só o que você disse.</p>
+          <a class="layers__link" href="login.html?perfil=candidato&modo=cadastro">Montar meu perfil</a>
+        </div>
+        <div class="fan tx-reveal" style="--delay:.1s" aria-hidden="true">
+          <div class="fan__card fan__card--1"><div><span>Certificado</span><strong>Excel para Negócios</strong><i style="width:55%"></i></div></div>
+          <div class="fan__card fan__card--2"><div><span>Certificado</span><strong>SQL para Análise de Dados</strong><i style="width:62%"></i></div></div>
+          <div class="fan__card fan__card--3"><div><span>Certificado</span><strong>Inglês Intermediário</strong><i style="width:48%"></i></div></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= SOBRE O PROJETO ================= -->
 
-    <section class="section" id="sobre">
-      <div class="container">
-        <div class="section__head">
+    <section class="section section--panel" id="sobre">
+      <div class="container about">
+        <div class="tx-reveal">
           <span class="section__eyebrow">Sobre o projeto</span>
           <h2>Um projeto acadêmico pensado para uso real</h2>
         </div>
-        <div class="about-grid">
+        <div class="about-grid tx-reveal" style="--delay:.1s">
           <article class="about-card">
             <h3>Projeto Integrador do SENAC-MG</h3>
             <p>O Talentix é o Projeto Integrador do curso Técnico em Desenvolvimento de Sistemas do SENAC Minas Gerais.</p>
@@ -202,13 +235,18 @@
 
     <!-- ================= CTA FINAL ================= -->
 
-    <section class="section" style="padding-top:0;">
+    <section class="section" data-stage-area>
       <div class="container">
-        <div class="cta-band">
-          <h2>Pronto para começar?</h2>
-          <p>Crie seu perfil, envie o currículo e veja quais vagas combinam com você.</p>
-          <div class="cta-band__actions">
-            <a href="login.html?perfil=candidato&modo=cadastro" class="btn btn-accent btn-lg">Criar conta gratuita</a> <a href="login.html" class="btn btn-ghost btn-on-navy btn-lg">Já tenho conta</a>
+        <div class="cta-band tx-reveal">
+          <div class="cta-band__copy">
+            <h2>Pronto para começar?</h2>
+            <p>Crie seu perfil, envie o currículo e veja quais vagas combinam com você.</p>
+            <div class="cta-band__actions">
+              <a href="login.html?perfil=candidato&modo=cadastro" class="btn btn-on-dark btn-lg">Criar conta gratuita</a> <a href="login.html" class="btn btn-on-dark btn-ghost btn-lg">Já tenho conta</a>
+            </div>
+          </div>
+          <div class="stage cta-band__stage" data-stage aria-hidden="true">
+            <div class="stage__sway"><div class="stage__tilt"><div class="stage__layer slab slab--cta"><i></i><i></i><i></i><i></i><i></i><i></i><img src="../icons/talentix.svg" alt=""></div></div></div>
           </div>
         </div>
       </div>
@@ -221,7 +259,7 @@
       <div class="container">
         <div class="footer__grid">
           <div class="footer__brand">
-            <a href="index.html" class="brand"> <span class="brand__mark"></span> <span class="brand__name">TALENTIX</span> </a>
+            <a href="index.html" class="brand brand--on-dark"> <span class="brand__mark"></span> <span class="brand__name">Talentix</span> </a>
             <p>Plataforma de recrutamento inteligente que conecta candidatos e empresas usando IA.</p>
           </div>
           <div class="footer__col">
@@ -286,6 +324,6 @@
       </p>
       <button type="button" id="cookieAccept" class="cookie-btn cookie-btn--primary">Entendi</button>
     </div>
-    <script src="../js/config.js"></script> <script src="../js/numeros-publicos.js"></script> <script src="../js/script.js"></script> <script src="../js/acessibilidade.js"></script>
+    <script src="../js/config.js"></script> <script src="../js/numeros-publicos.js"></script> <script src="../js/script.js"></script> <script src="../js/acessibilidade.js"></script> <script src="../js/marca.js"></script>
   <script src="../js/pwa.js"></script></body>
 </html>

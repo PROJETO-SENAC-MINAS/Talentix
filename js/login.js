@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const visivel = input.type === 'text';
       input.type = visivel ? 'password' : 'text';
-      botao.textContent = visivel ? '👁' : '🙈';
+      botao.classList.toggle('is-on', !visivel);
       botao.setAttribute('aria-label', visivel ? 'Mostrar senha' : 'Ocultar senha');
     });
   });
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const pwBars = $all('#pwStrength .pw-strength__bar');
   const pwHint = $('#pwHint');
 
-  const coresForca = ['#E4581B', '#E6A417', '#3D9E5F', '#2E7D6B'];
+  const coresForca = ['var(--erro)', 'var(--atencao)', 'var(--informacao)', 'var(--sucesso)'];
   const textosForca = ['Muito fraca', 'Fraca', 'Boa', 'Forte'];
 
   function calcularForcaSenha(senha) {
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const forca = senha.length === 0 ? 0 : Math.max(1, calcularForcaSenha(senha));
 
     pwBars.forEach((barra, indice) => {
-      barra.style.background = indice < forca ? coresForca[forca - 1] : '#E3E0D8';
+      barra.style.background = indice < forca ? coresForca[forca - 1] : 'var(--border)';
     });
 
     pwHint.textContent = senha.length === 0
@@ -640,7 +640,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const senha = novaSenhaInput.value;
     const forca = senha.length === 0 ? 0 : Math.max(1, calcularForcaSenha(senha));
     pwBarsNova.forEach((barra, indice) => {
-      barra.style.background = indice < forca ? coresForca[forca - 1] : '#E3E0D8';
+      barra.style.background = indice < forca ? coresForca[forca - 1] : 'var(--border)';
     });
     pwHintNova.textContent = senha.length === 0
       ? 'Mínimo de 6 caracteres.'

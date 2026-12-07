@@ -1,39 +1,89 @@
 /* ============================================================
-   TALENTIX — tokens de design compartilhados por todas as páginas.
-   Cores, fontes, raios, sombras, níveis de botão e cores de status.
-   Os demais arquivos CSS só consomem estas variáveis.
+   TALENTIX — tokens de design (sistema "Padrão 3d").
+   Cores, tipografia, espaços, raios, sombras e movimento usados por todas
+   as páginas. Os demais arquivos CSS só consomem estas variáveis.
+   O ícone da marca (T creme sobre marinho) mantém as cores originais.
    ============================================================ */
+@import url('marca.css');
+
 :root{
-  /* Marca */
-  --navy:#12242E;
-  --navy-2:#1B3542;
-  --accent:#2E7D6B;
-  --accent-dark:#225B4F;
-  --accent-soft:rgba(46,125,107,0.1);
+  /* Cores — tema claro */
+  --fundo-principal:#F8F5F0;
+  --superficie:#FFFDF9;
+  --superficie-elevada:#FFFFFF;
+  --texto-principal:#24211E;
+  --texto-secundario:#665F58;
+  --borda:#D8D0C7;
+  --borda-controle:#8F857B;
+  --marca-acento:#A64B32;
+  --marca-acento-escuro:#7E3825;
+  --texto-sobre-acento:#FFFFFF;
+  --sucesso:#28705A;
+  --atencao:#96651D;
+  --erro:#B33A3A;
+  --informacao:#376B86;
 
-  /* Superfícies e texto */
-  --bg:#F7F5F0;
-  --panel:#FFFFFF;
-  --text:#12242E;
-  --text-muted:#58636E;
-  --border:#E3E0D8;
-  --border-strong:#C9C4B7;
+  /* Marca: o ícone usa estes dois tons; fora dele, só em painéis de contraste */
+  --logo-marinho:#172B36;
+  --logo-creme:#F1EDE3;
 
-  /* Feedback */
-  --danger:#A5390D;
-  --danger-soft:#FBE9E1;
-  --warn:#845500;
-  --success:#2E7D6B;
+  /* Painéis de contraste (sempre escuros, em qualquer tema) */
+  --painel-escuro:#171614;
+  --painel-escuro-2:#211F1C;
+  --painel-escuro-3:#2B2824;
+  --painel-texto:#F5F0E8;
+  --painel-texto-2:#C7BFB5;
+  --painel-borda:#4A443E;
+  --painel-acento:#D97858;
 
-  /* Tipografia: Fraunces só em títulos, Inter no resto */
-  --font-display:'Fraunces', Georgia, serif;
+  /* Tipografia */
+  --font-display:'Newsreader', Georgia, serif;
   --font-body:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Forma */
-  --radius:10px;
-  --radius-lg:16px;
-  --shadow-sm:0 1px 2px rgba(18,36,46,.06);
-  --shadow-md:0 8px 28px rgba(18,36,46,.10);
+  /* Espaços (base de 4 e 8) */
+  --space-4:4px; --space-8:8px; --space-12:12px; --space-16:16px; --space-24:24px;
+  --space-32:32px; --space-48:48px; --space-64:64px; --space-96:96px; --space-128:128px;
+
+  /* Raios */
+  --raio-pequeno:4px;
+  --raio-controle:6px;
+  --raio-card:10px;
+  --raio-container:16px;
+  --raio-suave:24px;
+
+  /* Sombras: elevação próxima, nunca uma aura */
+  --sombra-1:0 1px 2px rgba(36,33,30,.06), 0 2px 8px rgba(36,33,30,.04);
+  --sombra-2:0 4px 12px rgba(36,33,30,.08), 0 12px 28px rgba(36,33,30,.06);
+  --sombra-3:0 8px 24px rgba(36,33,30,.12), 0 24px 48px rgba(36,33,30,.08);
+
+  /* Profundidade 3D e movimento */
+  --z-base:0;
+  --z-conteudo:60px;
+  --z-destaque:140px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --tempo-rapido:.2s;
+  --tempo:.4s;
+
+  /* ---- Nomes usados pelas páginas e painéis (apontam para os tokens acima) ---- */
+  --navy:#24211E;
+  --navy-2:#3B3631;
+  --accent:var(--marca-acento);
+  --accent-dark:var(--marca-acento-escuro);
+  --accent-soft:rgba(166,75,50,.10);
+  --bg:var(--fundo-principal);
+  --panel:var(--superficie);
+  --text:var(--texto-principal);
+  --text-muted:var(--texto-secundario);
+  --border:var(--borda);
+  --border-strong:var(--borda-controle);
+  --danger:var(--erro);
+  --danger-soft:#FBE9E9;
+  --warn:var(--atencao);
+  --success:var(--sucesso);
+  --radius:var(--raio-controle);
+  --radius-lg:var(--raio-card);
+  --shadow-sm:var(--sombra-1);
+  --shadow-md:var(--sombra-2);
 
   /* Cores fixas por status da candidatura (texto / fundo) */
   --status-enviada:#4A5560;      --status-enviada-bg:#ECEEF0;
@@ -43,4 +93,36 @@
   --status-aprovada:#1F6B4A;     --status-aprovada-bg:#E1F2E9;
   --status-recusada:#A3341F;     --status-recusada-bg:#FBE6E1;
   --status-cancelada:#58636E;    --status-cancelada-bg:#EFEDE8;
+}
+
+/* Tema escuro (preferência do usuário, em Configurações) */
+html[data-theme="dark"]{
+  --fundo-principal:#171614;
+  --superficie:#211F1C;
+  --superficie-elevada:#2B2824;
+  --texto-principal:#F5F0E8;
+  --texto-secundario:#C7BFB5;
+  --borda:#4A443E;
+  --borda-controle:#7D746B;
+  --marca-acento:#D97858;
+  --marca-acento-escuro:#E8947A;
+  --texto-sobre-acento:#171614;
+  --sucesso:#70C09D;
+  --atencao:#E7B866;
+  --erro:#F08383;
+  --informacao:#83B9D5;
+  --navy:#171614;
+  --navy-2:#2B2824;
+  --accent-soft:rgba(217,120,88,.18);
+  --danger-soft:rgba(240,131,131,.14);
+  --sombra-1:none;
+  --sombra-2:0 0 0 1px #4A443E;
+  --sombra-3:0 0 0 1px #4A443E;
+  --status-enviada:#D3DADF;    --status-enviada-bg:rgba(211,218,223,.12);
+  --status-analise:#D3DADF;    --status-analise-bg:rgba(211,218,223,.12);
+  --status-triagem:#A9D1F5;    --status-triagem-bg:rgba(102,163,224,.18);
+  --status-entrevista:#F2CD7A; --status-entrevista-bg:rgba(226,174,64,.18);
+  --status-aprovada:#93DDB9;   --status-aprovada-bg:rgba(80,180,130,.18);
+  --status-recusada:#F5AE9F;   --status-recusada-bg:rgba(220,100,80,.18);
+  --status-cancelada:#C3CCD1;  --status-cancelada-bg:rgba(195,204,209,.12);
 }
