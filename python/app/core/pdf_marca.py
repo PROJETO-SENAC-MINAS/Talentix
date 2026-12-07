@@ -26,7 +26,7 @@ SUAVE = HexColor("#665F58")
 BORDA = HexColor("#D8D0C7")
 FUNDO = HexColor("#F8F5F0")
 SUPERFICIE = HexColor("#FFFDF9")
-ACENTO = HexColor("#A64B32")
+ACENTO = HexColor("#2E7D6B")
 MARINHO = HexColor("#172B36")
 CREME = HexColor("#F1EDE3")
 ESCURO = HexColor("#171614")
@@ -96,7 +96,7 @@ def link_seguro(url, rotulo=None):
     url = str(url).strip()
     visivel = texto(rotulo or url)
     if url.lower().startswith(("http://", "https://")):
-        return f'<a href="{escape(url, quote=True)}" color="#A64B32">{visivel}</a>'
+        return f'<a href="{escape(url, quote=True)}" color="#2E7D6B">{visivel}</a>'
     return visivel
 
 

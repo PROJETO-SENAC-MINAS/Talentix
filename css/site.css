@@ -1,4 +1,4 @@
-@import url('tokens.css?v=20261208');
+@import url('tokens.css?v=20261209');
 
 /* ============================================================
    Casca compartilhada do site público (cabeçalho, rodapé, botões, cookies).
@@ -35,7 +35,7 @@ p{text-wrap:pretty;}
 .btn-lg{min-height:52px;padding:0 28px;font-size:16px;}
 .btn-block{width:100%;}
 .btn-on-dark{background:var(--painel-acento);color:var(--painel-escuro);}
-.btn-on-dark:hover{background:#E8947A;}
+.btn-on-dark:hover{background:#8FD9C3;}
 .btn-on-dark.btn-ghost{background:transparent;border-color:#7D746B;color:var(--painel-texto);}
 .btn-on-dark.btn-ghost:hover{border-color:var(--painel-texto);color:var(--painel-texto);}
 

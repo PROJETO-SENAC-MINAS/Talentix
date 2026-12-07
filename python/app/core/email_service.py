@@ -27,7 +27,7 @@ def _layout_email(corpo_html: str) -> str:
     return f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><title>Talentix</title>
-<style>a{{color:#7E3825}}p{{margin:0 0 14px}}</style></head>
+<style>a{{color:#225B4F}}p{{margin:0 0 14px}}</style></head>
 <body style="margin:0;padding:0;background:#F8F5F0;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8F5F0;padding:24px 12px;"><tr><td align="center">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;">
@@ -226,7 +226,7 @@ def email_recuperar_senha(destinatario: str, nome: str, link_reset: str) -> bool
     <p>Olá, {escape_html(nome)}!</p>
     <p>Recebemos um pedido para redefinir a senha da sua conta no Talentix.</p>
     <p>
-      <a href="{escape_html(link_reset)}" style="display:inline-block;padding:10px 18px;background:#A64B32;color:#FFFFFF;text-decoration:none;border-radius:6px;font-weight:bold;">
+      <a href="{escape_html(link_reset)}" style="display:inline-block;padding:10px 18px;background:#2E7D6B;color:#FFFFFF;text-decoration:none;border-radius:6px;font-weight:bold;">
         Redefinir minha senha
       </a>
     </p>

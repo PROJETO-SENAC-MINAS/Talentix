@@ -4,7 +4,7 @@
    as páginas. Os demais arquivos CSS só consomem estas variáveis.
    O ícone da marca (T creme sobre marinho) mantém as cores originais.
    ============================================================ */
-@import url('marca.css?v=20261208');
+@import url('marca.css?v=20261209');
 
 :root{
   /* Cores — tema claro */
@@ -15,8 +15,8 @@
   --texto-secundario:#665F58;
   --borda:#D8D0C7;
   --borda-controle:#8F857B;
-  --marca-acento:#A64B32;
-  --marca-acento-escuro:#7E3825;
+  --marca-acento:#2E7D6B;
+  --marca-acento-escuro:#225B4F;
   --texto-sobre-acento:#FFFFFF;
   --sucesso:#28705A;
   --atencao:#96651D;
@@ -34,7 +34,7 @@
   --painel-texto:#F5F0E8;
   --painel-texto-2:#C7BFB5;
   --painel-borda:#4A443E;
-  --painel-acento:#D97858;
+  --painel-acento:#5FC4A8;
 
   /* Tipografia */
   --font-display:'Newsreader', Georgia, serif;
@@ -69,7 +69,7 @@
   --navy-2:#3B3631;
   --accent:var(--marca-acento);
   --accent-dark:var(--marca-acento-escuro);
-  --accent-soft:rgba(166,75,50,.10);
+  --accent-soft:rgba(46,125,107,.10);
   --bg:var(--fundo-principal);
   --panel:var(--superficie);
   --text:var(--texto-principal);
@@ -104,8 +104,8 @@ html[data-theme="dark"]{
   --texto-secundario:#C7BFB5;
   --borda:#4A443E;
   --borda-controle:#7D746B;
-  --marca-acento:#D97858;
-  --marca-acento-escuro:#E8947A;
+  --marca-acento:#4FB89C;
+  --marca-acento-escuro:#79D2BA;
   --texto-sobre-acento:#171614;
   --sucesso:#70C09D;
   --atencao:#E7B866;
@@ -113,7 +113,7 @@ html[data-theme="dark"]{
   --informacao:#83B9D5;
   --navy:#171614;
   --navy-2:#2B2824;
-  --accent-soft:rgba(217,120,88,.18);
+  --accent-soft:rgba(79,184,156,.18);
   --danger-soft:rgba(240,131,131,.14);
   --sombra-1:none;
   --sombra-2:0 0 0 1px #4A443E;

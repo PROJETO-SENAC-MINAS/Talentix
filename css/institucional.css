@@ -1,4 +1,4 @@
-@import url('site.css?v=20261208');
+@import url('site.css?v=20261209');
 /* ============================================================
    TALENTIX — páginas institucionais (Contato, Termos, Privacidade).
    Cabeçalho, rodapé, botões e cookies vêm de site.css; aqui ficam o
@@ -10,7 +10,7 @@
 .page-hero::before{
   content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
   background:
-    radial-gradient(ellipse 50% 70% at 82% 40%,rgba(217,120,88,.18),transparent 70%),
+    radial-gradient(ellipse 50% 70% at 82% 40%,rgba(95,196,168,.18),transparent 70%),
     linear-gradient(var(--painel-borda) 1px,transparent 1px) 0 0/48px 48px,
     linear-gradient(90deg,var(--painel-borda) 1px,transparent 1px) 0 0/48px 48px;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70%);mask-image:linear-gradient(90deg,transparent 0,#000 70%);
@@ -103,7 +103,7 @@
 
 .contact-info{display:flex;flex-direction:column;gap:24px;}
 .info-card{background:var(--painel-escuro);color:var(--painel-texto);border-radius:var(--raio-container);padding:32px;position:relative;overflow:hidden;}
-.info-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;background:radial-gradient(ellipse 60% 60% at 100% 0,rgba(217,120,88,.22),transparent 70%);}
+.info-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;background:radial-gradient(ellipse 60% 60% at 100% 0,rgba(95,196,168,.22),transparent 70%);}
 .info-card > *{position:relative;}
 .info-card h3{font-family:var(--font-display);font-weight:600;font-size:24px;line-height:1.2;margin:0 0 20px;}
 .info-row{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;}
