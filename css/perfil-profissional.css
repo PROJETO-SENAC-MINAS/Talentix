@@ -120,3 +120,86 @@
   .curriculum-import-dialog .dialog-actions { padding: 14px 16px; }
   .curriculum-import-dialog .dialog-actions .btn { flex: 1; min-width: 120px; }
 }
+
+/* ---------- Certificados: cartões com miniatura e visualizador da foto ---------- */
+.cert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; margin-top: 20px; }
+.cert-grid > .empty-state, #listaItensProfissionais > .empty-state { grid-column: 1 / -1; margin: 0; }
+.cert-card, .site-card {
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--raio-card, 16px);
+  box-shadow: var(--sombra-1);
+  transition: transform .28s var(--ease, ease), box-shadow .28s var(--ease, ease), border-color .28s var(--ease, ease);
+}
+.cert-card:hover, .cert-card:focus-within, .site-card:hover, .site-card:focus-within {
+  transform: translateY(-3px); box-shadow: var(--sombra-2); border-color: var(--border-strong, var(--border));
+}
+.cert-card__thumb {
+  position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; margin: 0; padding: 0; overflow: hidden;
+  border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: var(--bg); color: inherit; cursor: zoom-in;
+}
+.cert-card__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform .5s var(--ease, ease); }
+.cert-card__thumb:hover img, .cert-card__thumb:focus-visible img { transform: scale(1.04); }
+.cert-card__zoom {
+  position: absolute; left: 12px; bottom: 12px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--painel-escuro, #171614); color: var(--painel-texto, #f5f0e8); opacity: 0; transform: translateY(6px);
+  transition: opacity .24s var(--ease, ease), transform .24s var(--ease, ease);
+}
+.cert-card__thumb:hover .cert-card__zoom, .cert-card__thumb:focus-visible .cert-card__zoom { opacity: 1; transform: none; }
+.cert-card__thumb:focus-visible, .site-card a:focus-visible, .cert-card button:focus-visible, .site-card button:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: -3px;
+}
+.cert-card__thumb--vazio {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: default;
+  color: var(--text-muted); font-size: 13px;
+  background: repeating-linear-gradient(135deg, var(--bg) 0 14px, var(--accent-soft) 14px 15px);
+}
+.cert-card__selo { width: 44px; height: 44px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cert-card__body, .site-card__body { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 16px 18px 6px; min-width: 0; }
+.cert-card__title, .site-card__title { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.cert-card__issuer, .site-card__meta { margin: 0; font-size: 14px; font-weight: 600; color: var(--accent-dark); overflow-wrap: anywhere; }
+.cert-card__meta { margin: 0; font-size: 13px; color: var(--text-muted); }
+.cert-card__actions, .site-card__actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 18px; }
+.cert-card__actions .btn, .site-card__actions .btn, .cert-card__actions button, .site-card__actions button { flex: 0 1 auto; }
+.candidate-dashboard .cert-card .btn, .candidate-dashboard .site-card .btn { font-weight: 600; }
+@media (hover: none) { .cert-card__zoom { opacity: 1; transform: none; } }
+
+/* ---------- Sites e projetos: cartão com barra de navegador ---------- */
+#listaItensProfissionais { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.site-card__chrome {
+  display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg);
+}
+.site-card__chrome span { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong, var(--border)); flex: none; }
+.site-card__chrome b {
+  flex: 1; min-width: 0; margin-left: 8px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text-muted); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.site-card__desc { margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- Visualizador do certificado ---------- */
+dialog.cert-viewer { width: min(980px, calc(100vw - 24px)); padding: 20px 24px 24px; }
+.cert-viewer .dialog-header { align-items: flex-start; margin-bottom: 14px; }
+.cert-viewer .dialog-header p { margin: 4px 0 0; font-size: 14px; }
+.cert-viewer__figura { margin: 0; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.cert-viewer__figura img { display: block; max-width: 100%; max-height: 68vh; width: auto; height: auto; object-fit: contain; border-radius: 6px; }
+dialog.cert-viewer[open] { animation: cert-viewer-in .28s var(--ease, ease); }
+@keyframes cert-viewer-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 650px) {
+  .cert-grid, #listaItensProfissionais { grid-template-columns: 1fr; }
+  dialog.cert-viewer { padding: 16px 14px 18px; }
+  .cert-viewer__figura { padding: 8px; }
+  .cert-viewer__figura img { max-height: 60vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cert-card, .site-card, .cert-card__thumb img, .cert-card__zoom { transition: none; }
+  .cert-card:hover, .cert-card:focus-within, .site-card:hover, .site-card:focus-within { transform: none; }
+  .cert-card__thumb:hover img, .cert-card__thumb:focus-visible img { transform: none; }
+  dialog.cert-viewer[open] { animation: none; }
+}
+html[data-reduced-motion="true"] .cert-card, html[data-reduced-motion="true"] .site-card,
+html[data-reduced-motion="true"] .cert-card__thumb img, html[data-reduced-motion="true"] .cert-card__zoom { transition: none; }
+html[data-reduced-motion="true"] .cert-card:hover, html[data-reduced-motion="true"] .site-card:hover,
+html[data-reduced-motion="true"] .cert-card:focus-within, html[data-reduced-motion="true"] .site-card:focus-within,
+html[data-reduced-motion="true"] .cert-card__thumb:hover img { transform: none; }
+html[data-reduced-motion="true"] dialog.cert-viewer[open] { animation: none; }
+html[data-a11y-contrast="high"] .cert-card, html[data-a11y-contrast="high"] .site-card { border-width: 2px; }

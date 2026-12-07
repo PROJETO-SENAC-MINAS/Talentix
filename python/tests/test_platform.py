@@ -416,6 +416,33 @@ def test_privacy_worker_anonymizes_and_revokes_account(ambiente, autenticar):
     )
 
 
+def test_privacy_worker_removes_certificate_images(ambiente, autenticar):
+    from pathlib import Path
+    from app.core.config import settings
+
+    c, db = ambiente
+    pasta = Path(settings.UPLOAD_DIR) / "certificados"
+    pasta.mkdir(parents=True, exist_ok=True)
+    nome = "c" * 64 + ".png"
+    arquivo = pasta / nome
+    arquivo.write_bytes(b"\x89PNG fake")
+    db.execute(
+        "INSERT INTO Formacoes (ID_Formacoes,ID_Candidatos,Instituicao,Curso,Nivel,CertificadoUrl) VALUES ('fcert','c1','Plataforma','Curso','Certificado',?)",
+        (f"/uploads/certificados/{nome}",),
+    )
+    db.commit()
+    autenticar(c, "uc1", "candidato")
+    assert c.post(
+        "/privacidade/exclusao",
+        json={"senha": "senha-de-teste", "confirmacao": "EXCLUIR MINHA CONTA"},
+    ).status_code == 201
+    db.execute("UPDATE Privacidade_Solicitacoes SET ExecutarApos=CURRENT_TIMESTAMP")
+    db.commit()
+    asyncio.run(privacy.processar_solicitacoes())
+    assert db.execute("SELECT COUNT(*) FROM Formacoes WHERE ID_Candidatos='c1'").fetchone()[0] == 0
+    assert not arquivo.exists()
+
+
 def test_role_changes_do_not_replay_automation_and_publication_requires_control(
     ambiente, autenticar
 ):

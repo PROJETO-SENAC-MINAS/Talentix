@@ -854,6 +854,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#grupoNivelFormacao').style.display = ehCertificado || ehCurso ? 'none' : '';
     $('#grupoStatusFormacao').style.display = ehCertificado || ehCurso ? 'none' : '';
     $('#grupoDetalhesCurso').hidden = !ehCurso;
+    $('#grupoCertificadoImagem').hidden = !ehCertificado;
     $('#fDescricao').disabled = $('#fUrl').disabled = !ehCurso;
     $('#fInstituicao').required = !ehCurso;
     $('#fInstituicao').placeholder = ehCertificado ? 'Ex: Alura, AWS, Google...' : 'Ex: UFMG, Alura, Coursera...';
@@ -886,11 +887,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
       containerCertificados.innerHTML = certificados.length === 0
         ? '<p class="empty-state">Nenhum certificado cadastrado ainda.</p>'
-        : certificados.map((f) => itemFormacaoHtml(f, true)).join('');
+        : certificados.map(certificadoCardHtml).join('');
     } catch (erro) {
       containerFormacoes.innerHTML = `<p class="empty-state">${escapeHtml(erro.message)}</p>`;
       containerCertificados.innerHTML = '';
     }
+  }
+
+  // A imagem do certificado é privada e só é aceita neste formato (gerado pela API).
+  function urlImagemCertificado(caminho) {
+    return /^\/uploads\/certificados\/[a-f0-9]{64}\.png$/.test(String(caminho || '')) ? `${API_BASE_URL}${caminho}` : '';
+  }
+
+  function certificadoCardHtml(f) {
+    const imagem = urlImagemCertificado(f.CertificadoUrl);
+    const id = escapeHtml(f.ID_Formacoes);
+    const titulo = escapeHtml(f.Curso);
+    const concluido = f.DataConclusao ? `Concluído em ${escapeHtml(formatarData(f.DataConclusao))}` : 'Sem data de conclusão';
+    const miniatura = imagem
+      ? `<button type="button" class="cert-card__thumb" data-ver-certificado="${id}" aria-label="Ver certificado: ${titulo}">
+           <img src="${escapeHtml(imagem)}" alt="" loading="lazy" decoding="async">
+           <span class="cert-card__zoom">Ver certificado</span>
+         </button>`
+      : `<div class="cert-card__thumb cert-card__thumb--vazio">
+           <svg class="cert-card__selo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="20" r="11"/><path d="m18 29-3 13 9-5 9 5-3-13"/><path d="m20 20 3 3 6-6"/></svg>
+           <span>Sem foto do certificado</span>
+         </div>`;
+    return `
+      <article class="cert-card">
+        ${miniatura}
+        <div class="cert-card__body">
+          <h3 class="cert-card__title">${titulo}</h3>
+          <p class="cert-card__issuer">${escapeHtml(f.Instituicao)}</p>
+          <p class="cert-card__meta">${concluido}</p>
+        </div>
+        <div class="cert-card__actions">
+          ${imagem
+            ? `<button type="button" class="btn btn-secondary btn-small" data-ver-certificado="${id}">Ver certificado</button>`
+            : `<button type="button" class="btn btn-secondary btn-small" data-imagem-certificado="${id}">Adicionar foto</button>`}
+          <button type="button" class="btn btn-secondary btn-small" data-editar-formacao="${id}">Editar certificado</button>
+          ${imagem ? `<button type="button" class="btn-danger-ghost btn-small" data-remover-imagem-certificado="${id}">Remover foto</button>` : ''}
+          <button type="button" class="btn-danger-ghost btn-small" data-remover-formacao="${id}">Remover</button>
+        </div>
+      </article>`;
   }
 
   function itemFormacaoHtml(f, ehCertificado) {
@@ -944,8 +983,14 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       if(payload.data_inicio && payload.data_conclusao && payload.data_inicio>payload.data_conclusao) throw new Error('A conclusão não pode anteceder o início.');
       const editando = $('#formFormacao').dataset.editando;
-      await api(editando ? `/formacoes/${editando}` : `/candidatos/${idCandidato}/formacoes`, { method: editando ? 'PUT':'POST', body: JSON.stringify(payload) });
-      mostrarToast(ehCertificado ? 'Certificado adicionado.' : 'Formação adicionada.');
+      const salva = await api(editando ? `/formacoes/${editando}` : `/candidatos/${idCandidato}/formacoes`, { method: editando ? 'PUT':'POST', body: JSON.stringify(payload) });
+      const foto = ehCertificado ? $('#fCertificadoImagem').files[0] : null;
+      if (foto) {
+        try { await enviarImagemCertificado(salva.ID_Formacoes, foto); }
+        catch (erro) { mostrarToast(`Certificado salvo, mas a foto não foi enviada: ${erro.message}`, 'error'); }
+      } else {
+        mostrarToast(ehCertificado ? 'Certificado salvo.' : 'Formação salva.');
+      }
       $('#formFormacao').reset();
       delete $('#formFormacao').dataset.editando;
       $('#fItemId').value = '';
@@ -953,6 +998,64 @@ document.addEventListener('DOMContentLoaded', () => {
       carregarFormacoes();
     } catch (erro) {
       mostrarToast(erro.message, 'error');
+    }
+  });
+
+  async function enviarImagemCertificado(idFormacao, arquivo) {
+    if (!arquivo || arquivo.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type)) {
+      throw new Error('Use JPG, PNG ou WebP de até 5 MB.');
+    }
+    const dados = new FormData();
+    dados.append('arquivo', arquivo);
+    await api(`/uploads/certificado/${idFormacao}`, { method: 'POST', body: dados });
+    mostrarToast('Foto do certificado salva.');
+  }
+
+  // Seletor único de imagem, aberto pelo botão "Adicionar foto" do cartão.
+  const seletorImagemCertificado = document.createElement('input');
+  seletorImagemCertificado.type = 'file';
+  seletorImagemCertificado.accept = 'image/jpeg,image/png,image/webp';
+  seletorImagemCertificado.hidden = true;
+  seletorImagemCertificado.dataset.arquivoPt = '1';
+  seletorImagemCertificado.setAttribute('aria-label', 'Escolher a foto do certificado');
+  document.body.append(seletorImagemCertificado);
+  let certificadoEmEnvio = null;
+  seletorImagemCertificado.addEventListener('change', async () => {
+    const arquivo = seletorImagemCertificado.files[0];
+    const id = certificadoEmEnvio;
+    seletorImagemCertificado.value = '';
+    if (!arquivo || !id) return;
+    try { await enviarImagemCertificado(id, arquivo); } catch (erro) { mostrarToast(erro.message, 'error'); }
+    carregarFormacoes();
+  });
+
+  // Visualizador do certificado (janela modal: Esc fecha e o foco volta ao botão).
+  const modalCertificado = $('#modalCertificado');
+  function abrirCertificado(id) {
+    const f = formacoesEmCache.find((v) => v.ID_Formacoes === id);
+    const imagem = f && urlImagemCertificado(f.CertificadoUrl);
+    if (!imagem) return;
+    $('#modalCertificadoTitulo').textContent = f.Curso;
+    $('#modalCertificadoSub').textContent = [f.Instituicao, f.DataConclusao ? `concluído em ${formatarData(f.DataConclusao)}` : ''].filter(Boolean).join(' · ');
+    const img = $('#modalCertificadoImagem');
+    img.alt = `Foto do certificado ${f.Curso}, emitido por ${f.Instituicao}`;
+    img.src = imagem;
+    modalCertificado.showModal();
+  }
+  function fecharCertificado() { modalCertificado.close(); }
+  $('#fecharCertificado').addEventListener('click', fecharCertificado);
+  modalCertificado.addEventListener('click', (e) => { if (e.target === modalCertificado) fecharCertificado(); });
+  modalCertificado.addEventListener('close', () => { $('#modalCertificadoImagem').removeAttribute('src'); });
+
+  $('#listaCertificados').addEventListener('click', async (e) => {
+    const ver = e.target.closest('[data-ver-certificado]');
+    if (ver) { abrirCertificado(ver.dataset.verCertificado); return; }
+    const adicionar = e.target.closest('[data-imagem-certificado]');
+    if (adicionar) { certificadoEmEnvio = adicionar.dataset.imagemCertificado; seletorImagemCertificado.click(); return; }
+    const remover = e.target.closest('[data-remover-imagem-certificado]');
+    if (remover) {
+      try { await api(`/uploads/certificado/${remover.dataset.removerImagemCertificado}`, { method: 'DELETE' }); mostrarToast('Foto do certificado removida.'); carregarFormacoes(); }
+      catch (erro) { mostrarToast(erro.message, 'error'); }
     }
   });
 

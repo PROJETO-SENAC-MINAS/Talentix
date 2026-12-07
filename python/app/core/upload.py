@@ -40,6 +40,8 @@ EXTENSOES_PERMITIDAS = {
     "fotos": {".jpg", ".jpeg", ".png", ".webp"},
     # SVG não é aceito: pode conter scripts quando servido no mesmo domínio.
     "logos": {".jpg", ".jpeg", ".png", ".webp"},
+    # Foto ou digitalização do certificado: só imagem, regravada sem metadados.
+    "certificados": {".jpg", ".jpeg", ".png", ".webp"},
     "curriculos": {".pdf", ".doc", ".docx"},
     "comunicacao": {".pdf"},
 }
@@ -107,7 +109,7 @@ async def salvar_arquivo(arquivo: UploadFile, categoria: str) -> dict:
             f"Permitidas: {', '.join(sorted(EXTENSOES_PERMITIDAS[categoria]))}",
         )
 
-    max_bytes = min(settings.MAX_UPLOAD_SIZE_MB, 5) * 1024 * 1024 if categoria in {"fotos", "logos"} else settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    max_bytes = min(settings.MAX_UPLOAD_SIZE_MB, 5) * 1024 * 1024 if categoria in {"fotos", "logos", "certificados"} else settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
     conteudo = await arquivo.read(max_bytes + 1)
     tamanho_bytes = len(conteudo)
 
@@ -120,7 +122,7 @@ async def salvar_arquivo(arquivo: UploadFile, categoria: str) -> dict:
         )
 
     _validar_assinatura(conteudo, extensao, categoria)
-    if categoria in {"fotos", "logos"}:
+    if categoria in {"fotos", "logos", "certificados"}:
         conteudo = await asyncio.to_thread(_sanitizar_imagem, conteudo, extensao)
         extensao = ".png"
         tamanho_bytes = len(conteudo)

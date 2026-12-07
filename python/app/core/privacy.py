@@ -5,6 +5,7 @@ from datetime import datetime, timezone, timedelta
 from app.core.config import settings
 from app.core.security import hash_senha
 from app.core.upload import remover_arquivo
+from app.core.certificados import liberar_imagem_certificado
 from app.db.database import fetch_one, fetch_all, execute, transaction, after_commit
 
 
@@ -99,6 +100,8 @@ async def processar_solicitacoes():
                     LinkedinUrl=NULL,GithubUrl=NULL,PortfolioUrl=NULL,Preferencias=NULL,HabilidadesComportamentais=NULL WHERE ID_Candidatos=%s""",
                     (cid,),
                 )
+                imagens_certificados = await fetch_all(
+                    "SELECT DISTINCT CertificadoUrl FROM Formacoes WHERE ID_Candidatos=%s AND CertificadoUrl IS NOT NULL", (cid,))
                 for table in (
                     "Experiencias",
                     "Formacoes",
@@ -107,6 +110,8 @@ async def processar_solicitacoes():
                     "Candidato_Idiomas",
                 ):
                     await execute(f"DELETE FROM {table} WHERE ID_Candidatos=%s", (cid,))
+                for imagem in imagens_certificados:
+                    await liberar_imagem_certificado(imagem["CertificadoUrl"])
                 await execute(
                     "UPDATE ATS_Consentimentos SET Autorizado=0 WHERE ID_Candidatos=%s",
                     (cid,),

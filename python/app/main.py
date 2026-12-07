@@ -137,7 +137,7 @@ app.add_middleware(
 )
 app.add_middleware(RequestContextMiddleware)
 
-for categoria in ("fotos", "logos", "curriculos"):
+for categoria in ("fotos", "logos", "curriculos", "certificados"):
     (Path(settings.UPLOAD_DIR) / categoria).mkdir(parents=True, exist_ok=True)
 for categoria in ("logos",):
     app.mount(

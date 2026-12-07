@@ -11,8 +11,9 @@ import re
 from app.db.database import fetch_one, fetch_all, execute
 from app.core.deps import usuario_atual
 from app.core.access import empresa_da_sessao
-from app.core.access import checar_leitura_candidato
+from app.core.access import checar_leitura_candidato, checar_dono_candidato
 from app.core.upload import salvar_arquivo
+from app.core.certificados import liberar_imagem_certificado
 from app.core.config import settings
 
 router = APIRouter(prefix="/uploads", tags=["Uploads"])
@@ -45,6 +46,61 @@ async def foto_privada(nome_arquivo: str, sessao: dict = Depends(usuario_atual))
     if not caminho.is_file():
         raise HTTPException(404, "Foto não encontrada.")
     return FileResponse(caminho, headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@router.get("/certificados/{nome_arquivo}")
+async def imagem_certificado(nome_arquivo: str, sessao: dict = Depends(usuario_atual)):
+    """Imagem do certificado: só o dono, a administração e a empresa que recebeu a candidatura."""
+    if not re.fullmatch(r"[a-f0-9]{64}\.png", nome_arquivo):
+        raise HTTPException(404, "Certificado não encontrado.")
+    url = f"/uploads/certificados/{nome_arquivo}"
+    donos = await fetch_all(
+        """SELECT DISTINCT f.ID_Candidatos FROM Formacoes f JOIN Candidatos c ON c.ID_Candidatos=f.ID_Candidatos AND c.Ativo=1
+           WHERE f.CertificadoUrl=%s""", (url,))
+    liberado = False
+    for dono in donos:
+        # Arquivos deduplicados podem pertencer a vários candidatos: basta ter acesso a um deles.
+        try:
+            if sessao["tipo_usuario"] == "administrador":
+                liberado = True
+            else:
+                await checar_leitura_candidato(dono["ID_Candidatos"], sessao)
+                liberado = True
+        except HTTPException:
+            continue
+        break
+    caminho = Path(settings.UPLOAD_DIR) / "certificados" / nome_arquivo
+    # Mesmo 404 para inexistência e falta de acesso: não revelar arquivos de terceiros.
+    if not liberado or not caminho.is_file():
+        raise HTTPException(404, "Certificado não encontrado.")
+    return FileResponse(caminho, media_type="image/png", headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox"})
+
+
+@router.post("/certificado/{id_formacao}")
+async def enviar_imagem_certificado(id_formacao: str, arquivo: UploadFile = File(...), sessao: dict = Depends(usuario_atual)):
+    formacao = await fetch_one("SELECT ID_Formacoes,ID_Candidatos,Nivel,CertificadoUrl FROM Formacoes WHERE ID_Formacoes=%s", (id_formacao,))
+    if not formacao:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Certificado não encontrado.")
+    await checar_dono_candidato(formacao["ID_Candidatos"], sessao)
+    if formacao["Nivel"] != "Certificado":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "A imagem só pode ser anexada a um certificado.")
+    info = await salvar_arquivo(arquivo, "certificados")
+    await execute("UPDATE Formacoes SET CertificadoUrl=%s WHERE ID_Formacoes=%s", (info["url"], id_formacao))
+    if formacao.get("CertificadoUrl") and formacao["CertificadoUrl"] != info["url"]:
+        await liberar_imagem_certificado(formacao["CertificadoUrl"])
+    return info
+
+
+@router.delete("/certificado/{id_formacao}")
+async def remover_imagem_certificado(id_formacao: str, sessao: dict = Depends(usuario_atual)):
+    formacao = await fetch_one("SELECT ID_Formacoes,ID_Candidatos,CertificadoUrl FROM Formacoes WHERE ID_Formacoes=%s", (id_formacao,))
+    if not formacao:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Certificado não encontrado.")
+    await checar_dono_candidato(formacao["ID_Candidatos"], sessao)
+    await execute("UPDATE Formacoes SET CertificadoUrl=NULL WHERE ID_Formacoes=%s", (id_formacao,))
+    await liberar_imagem_certificado(formacao.get("CertificadoUrl"))
+    return {"mensagem": "Imagem do certificado removida."}
 
 
 @router.get("/curriculos/{nome_arquivo}")

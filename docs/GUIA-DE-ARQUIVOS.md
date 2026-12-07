@@ -56,14 +56,16 @@ Talentix/
 
 | Arquivo | Conteúdo |
 |---|---|
-| `tokens.css` | Variáveis de design usadas por todas as páginas: cores, cores de status, fontes, raios e sombras. Inclui o modo escuro. |
+| `tokens.css` | Variáveis de design usadas por todas as páginas (sistema "Padrão 3d"): cores, cores de status, fontes, raios e sombras. Inclui o modo escuro. |
+| `marca.css` | Identidade visual própria: logotipo (`.brand`), palco 3D (`.stage`, `.slab` com a letra T em camadas), cartões com inclinação e animações de entrada. Respeita "reduzir movimento". |
+| `site.css` | Base compartilhada pelas páginas públicas: botões, cabeçalho, menu móvel, rodapé e aviso de cookies. |
 | `fontes.css` | Declara as fontes locais de `fonts/`. |
-| `style.css` | Página inicial. |
-| `login.css` | Tela de login e cadastro. |
-| `institucional.css` | Contato, termos e privacidade. |
+| `style.css` | Página inicial (importa `site.css`). |
+| `login.css` | Tela de login, cadastro e recuperação de senha, com painel 3D de apresentação. |
+| `institucional.css` | Contato, termos e privacidade: cabeçalho de página, sumário lateral e cartões de contato. |
 | `painel.css` | Base de todos os painéis: menu lateral, cartões, tabelas, diálogos, abas e telas de início. |
 | `dashboard-candidato.css` | Ajustes próprios do painel do candidato. |
-| `perfil-profissional.css` | Formulários e revisão do currículo no perfil do candidato. |
+| `perfil-profissional.css` | Formulários e revisão do currículo no perfil do candidato, cartões de certificado (com visualizador da foto) e cartões de sites/projetos. |
 | `ats.css` | Kanban, cartões e comparação de candidatos do ATS. |
 | `central.css` | Central de processos. |
 | `publico.css` | Páginas públicas geradas pela API (vagas e empresas) e tela offline. |
@@ -89,13 +91,14 @@ Talentix/
 | `ats.js` | ATS: pipeline, mover candidatos (arrastando ou pelo teclado), scorecards, pools e comparação. |
 | `central.js` | Central de processos: agenda, mensagens, equipe e automações. |
 | `seguranca-conta.js` | Aba "Segurança" dos painéis: sessões ativas, troca de senha e verificação em duas etapas. |
-| `institucional.js` | Menu e formulário das páginas institucionais. |
+| `institucional.js` | Menu, sumário com item ativo e formulário das páginas institucionais. |
+| `marca.js` | Animações da identidade visual: entrada dos blocos ao rolar, inclinação 3D dos cartões e do palco. Não anima quando o usuário reduz o movimento. |
 | `pwa.js` | Registra o service worker e oferece a instalação do aplicativo. Remove service workers de outros projetos abertos antes no mesmo endereço (ex.: `localhost`). |
 
 ## `img/`, `icons/` e `fonts/`
 
 - `img/`: ícones das redes sociais do rodapé (`instagramIndex.png`, `githubIndex.png`).
-- `icons/`: logo do Talentix em SVG e PNG, usados como favicon e ícone do PWA.
+- `icons/`: logo do Talentix (quadrado marinho com o T creme) em SVG e PNG, usado como favicon, ícone do PWA e nos PDFs. A API também serve a pasta em `/icons` para as páginas públicas.
 - `fonts/`: Newsreader (títulos) e Inter (texto) em `woff2`. `LEIA-ME.md` explica a origem e a licença (SIL Open Font License).
 
 ## `python/`: API e scripts
@@ -116,7 +119,8 @@ Talentix/
 | `requirements-dev.txt` | Tudo acima + pytest, Bandit e pip-audit, para testes. |
 | `Dockerfile` | Imagem da API usada pelo Docker Compose. |
 | `.env.example` | Modelo do `python/.env`, com os campos secretos vazios. |
-| `uploads/` | Pastas vazias (`.gitkeep`) onde a API grava fotos, logos e currículos. O conteúdo nunca vai para o Git. |
+| `uploads/` | Pastas vazias (`.gitkeep`) onde a API grava fotos, logos, currículos e fotos de certificados. O conteúdo nunca vai para o Git. |
+| `app/assets/fontes/` | Newsreader e Inter em TTF estático, usados só nos PDFs (o ReportLab não lê `woff2`). `LEIA-ME.md` traz origem e licença. |
 
 ### `python/app/`: a API
 
@@ -145,12 +149,15 @@ Talentix/
 | `logging_config.py` | Logs em JSON, sem senhas, cookies nem tokens. |
 | `audit.py` | Registro de ações sensíveis para auditoria. |
 | `validation.py` | Tipos de entrada com limites (tamanho, formato). |
-| `upload.py` | Upload seguro: confere tipo real, tamanho e reprocessa imagens. |
+| `upload.py` | Upload seguro: confere tipo real, tamanho e reprocessa imagens (fotos, logos e fotos de certificados). |
+| `certificados.py` | Apaga o arquivo da foto de um certificado quando nenhuma formação o usa mais (os arquivos são compartilhados por hash). |
 | `ssrf.py` | Impede que o servidor acesse endereços internos ao fazer chamadas externas. |
 | `matching.py` | Cálculo de compatibilidade explicável (habilidades + TF-IDF). |
 | `resume_parser.py`, `resume_extract.py` | Leitura de currículos PDF/DOCX em um subprocesso isolado. |
 | `nomes_habilidades.py` | Compara nomes de habilidades: "Linguagem: HTML", "html" e "HTML" contam como a mesma, para não repetir no perfil. |
+| `pdf_marca.py` | Identidade visual dos PDFs: cores, fontes, ícone desenhado em vetor, cabeçalho e rodapé. Usa Times/Helvetica se as fontes faltarem. |
 | `resume_pdf.py` | Gera o currículo Talentix em PDF a partir dos dados do perfil. |
+| `report_pdf.py` | Gera o relatório de analytics em PDF (indicadores, funil por etapa e definições). |
 | `historico_status.py` | Guarda a data de cada mudança de status da candidatura (linha do tempo). |
 | `notificar.py` | Cria a notificação no site e agenda o e-mail para depois do commit. |
 | `email_service.py` | Monta e envia e-mails por SMTP. |
@@ -191,7 +198,7 @@ fica em `http://127.0.0.1:8000/docs` com a API rodando.
 | `governance.py` | Exportação dos próprios dados, consentimentos e pedidos de exclusão. |
 | `public_pages.py` | Páginas públicas de vagas e empresas, vitrine `/p/vagas`, sitemap e números públicos. |
 | `push.py` | Inscrição em notificações push. |
-| `uploads.py` | Envio de foto de perfil e logo da empresa. |
+| `uploads.py` | Envio de foto de perfil, logo da empresa e foto de certificado (visível só ao dono, à administração e a empresas com candidatura dele). |
 | `admin.py` | Gestão de usuários e empresas pela administração. |
 | `contato.py` | Formulário de contato e caixa de entrada do administrador. |
 | `financeiro.py` | Assinaturas e pagamentos internos (sem cobrança real). |
@@ -204,7 +211,8 @@ fica em `http://127.0.0.1:8000/docs` com a API rodando.
 | `conftest.py` | Prepara um banco SQLite isolado e sessões reais para os testes rápidos. |
 | `test_security.py` | Autenticação, CSRF, IDOR e isolamento entre usuários e empresas. |
 | `test_security_accounts.py` | Sessões, duas etapas e troca de senha. |
-| `test_perfil_curriculo.py` | Perfil, completude, currículos e importação. |
+| `test_perfil_curriculo.py` | Perfil, completude, currículos, importação e fotos de certificados (privacidade, limpeza de arquivos). |
+| `test_pdf_marca.py` | PDFs do currículo e do relatório: fontes e identidade, texto escapado e links só http(s). |
 | `test_ats.py` | ATS: isolamento por empresa, avaliação cega e consentimento. |
 | `test_platform.py` | Fluxo integrado, permissões e páginas públicas. |
 | `test_site_fixes.py` | Correções de dezembro: ATS × status, perguntas de triagem, histórico e cancelamento. |
@@ -221,7 +229,7 @@ fica em `http://127.0.0.1:8000/docs` com a API rodando.
 | Arquivo | Para que serve |
 |---|---|
 | `talentix_db.sql` | Cria o banco completo do zero (só para instalação nova). |
-| `migrations/001` a `010` | Alterações incrementais, aplicadas em ordem pelo `migrate.py`. Uma migration aplicada nunca é editada; cada mudança vira um arquivo novo. |
+| `migrations/001` a `011` | Alterações incrementais, aplicadas em ordem pelo `migrate.py`. Uma migration aplicada nunca é editada; cada mudança vira um arquivo novo. |
 | `operations/runtime_privileges.sql` | Dá à conta da API somente SELECT, INSERT, UPDATE e DELETE (privilégio mínimo). |
 
 | Migration | Conteúdo |
@@ -236,6 +244,7 @@ fica em `http://127.0.0.1:8000/docs` com a API rodando.
 | `008_idiomas_padrao` | Catálogo inicial de idiomas. |
 | `009_perguntas_triagem` | Perguntas de triagem da vaga e respostas. |
 | `010_historico_status_candidatura` | Data de cada mudança de status da candidatura. |
+| `011_certificado_imagem` | Coluna `CertificadoUrl` em `Formacoes`, para a foto do certificado. |
 
 ## `web-tests/`: testes no navegador
 

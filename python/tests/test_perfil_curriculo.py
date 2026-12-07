@@ -388,3 +388,62 @@ def test_alertas_ativos_sem_repeticao(ambiente,autenticar):
     conn.execute("DELETE FROM Alertas_Busca");conn.commit()
     asyncio.run(processar_alertas());conn.commit()
     assert conn.execute('SELECT COUNT(*) FROM Alertas_Busca').fetchone()[0]==0
+
+
+def test_imagem_do_certificado_privada_sanitizada_e_so_do_dono(ambiente, autenticar):
+    c, _ = ambiente
+    autenticar(c, 'uc1', 'candidato')
+    cert = c.post('/candidatos/c1/formacoes', json={'instituicao': 'Plataforma', 'curso': 'Análise de dados', 'nivel': 'Certificado'}).json()
+    formacao = c.post('/candidatos/c1/formacoes', json={'instituicao': 'SENAC', 'curso': 'Sistemas', 'nivel': 'Técnico'}).json()
+    # Só certificados recebem imagem.
+    assert c.post(f"/uploads/certificado/{formacao['ID_Formacoes']}", files={'arquivo': ('c.png', png(), 'image/png')}).status_code == 400
+    r = c.post(f"/uploads/certificado/{cert['ID_Formacoes']}", files={'arquivo': ('c.png', png() + b'<script>x</script>', 'image/png')})
+    assert r.status_code == 200
+    url = r.json()['url']
+    assert url.startswith('/uploads/certificados/')
+    assert {f['ID_Formacoes']: f['CertificadoUrl'] for f in c.get('/candidatos/c1/formacoes').json()}[cert['ID_Formacoes']] == url
+    visto = c.get(url)
+    assert visto.status_code == 200 and b'<script>' not in visto.content and 'no-store' in visto.headers['cache-control']
+    # Outro candidato e empresa sem candidatura recebem 404; empresa com candidatura enxerga.
+    autenticar(c, 'uc2', 'candidato'); assert c.get(url).status_code == 404
+    autenticar(c, 'ue2', 'empresa'); assert c.get(url).status_code == 404
+    autenticar(c, 'ue1', 'empresa'); assert c.get(url).status_code == 200
+    autenticar(c, 'ua', 'administrador'); assert c.get(url).status_code == 200
+    c.cookies.clear(); assert c.get(url).status_code == 401
+    # Outro candidato não altera nem remove a imagem.
+    autenticar(c, 'uc2', 'candidato')
+    assert c.post(f"/uploads/certificado/{cert['ID_Formacoes']}", files={'arquivo': ('c.png', png(), 'image/png')}).status_code == 403
+    assert c.delete(f"/uploads/certificado/{cert['ID_Formacoes']}").status_code == 403
+    # Formatos inválidos e remoção pelo dono.
+    autenticar(c, 'uc1', 'candidato')
+    assert c.post(f"/uploads/certificado/{cert['ID_Formacoes']}", files={'arquivo': ('c.svg', b'<svg/>', 'image/svg+xml')}).status_code == 400
+    assert c.post(f"/uploads/certificado/{cert['ID_Formacoes']}", files={'arquivo': ('c.png', b'\x89PNG\r\n\x1a\nfalso', 'image/png')}).status_code == 400
+    assert c.delete(f"/uploads/certificado/{cert['ID_Formacoes']}").status_code == 200
+    assert c.get(url).status_code == 404
+
+
+def test_arquivo_do_certificado_so_sai_do_disco_quando_ninguem_usa(ambiente, autenticar):
+    from pathlib import Path
+    from app.core.config import settings
+    c, _ = ambiente
+    autenticar(c, 'uc1', 'candidato')
+    a = c.post('/candidatos/c1/formacoes', json={'instituicao': 'Plataforma', 'curso': 'Dados', 'nivel': 'Certificado'}).json()
+    b = c.post('/candidatos/c1/formacoes', json={'instituicao': 'Plataforma', 'curso': 'Dados II', 'nivel': 'Certificado'}).json()
+    envio = lambda f: c.post(f"/uploads/certificado/{f['ID_Formacoes']}", files={'arquivo': ('c.png', png(), 'image/png')}).json()['url']
+    url = envio(a)
+    assert envio(b) == url  # mesmo conteúdo, mesmo arquivo (deduplicado)
+    arquivo = Path(settings.UPLOAD_DIR) / 'certificados' / url.rsplit('/', 1)[1]
+    assert arquivo.is_file()
+    # Remover de um não apaga o arquivo que o outro ainda usa.
+    assert c.delete(f"/uploads/certificado/{a['ID_Formacoes']}").status_code == 200
+    assert arquivo.is_file()
+    # Deixar de ser certificado descarta a foto e libera o arquivo.
+    r = c.put(f"/formacoes/{b['ID_Formacoes']}", json={'instituicao': 'Plataforma', 'curso': 'Dados II', 'nivel': 'Técnico'})
+    assert r.status_code == 200 and r.json()['CertificadoUrl'] is None
+    assert not arquivo.exists()
+    # Excluir a formação também libera o arquivo.
+    url = envio(a)
+    arquivo = Path(settings.UPLOAD_DIR) / 'certificados' / url.rsplit('/', 1)[1]
+    assert arquivo.is_file()
+    assert c.delete(f"/formacoes/{a['ID_Formacoes']}").status_code == 200
+    assert not arquivo.exists()

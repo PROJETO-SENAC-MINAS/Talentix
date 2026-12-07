@@ -307,6 +307,11 @@
                   <option value="">Selecione</option> <option value="Concluído">Concluído</option> <option value="Cursando">Cursando</option> <option value="Trancado">Trancado</option>
                 </select>
               </div>
+              <div class="field" id="grupoCertificadoImagem" hidden>
+                <label for="fCertificadoImagem">Foto do certificado <span class="muted">(opcional)</span></label>
+                <input type="file" id="fCertificadoImagem" accept="image/jpeg,image/png,image/webp" aria-describedby="fCertificadoImagemAjuda">
+                <small class="hint" id="fCertificadoImagemAjuda">JPG, PNG ou WebP; até 5 MB. Só você, a administração e empresas que receberam uma candidatura sua conseguem ver a imagem.</small>
+              </div>
               <div id="grupoDetalhesCurso" hidden>
                 <div class="field"><label for="fDescricao">Descrição do curso</label><textarea id="fDescricao" maxlength="5000" rows="3"></textarea></div>
                 <div class="field"><label for="fUrl">Link do curso</label><input id="fUrl" type="url" maxlength="300" pattern="https?://.*"></div>
@@ -323,7 +328,7 @@
           </div>
           <div class="card" id="secaoCertificados">
             <h2 class="section-subtitle">Certificados</h2>
-            <div class="list" id="listaCertificados">
+            <div class="cert-grid" id="listaCertificados">
               <p class="empty-state">Nenhum certificado cadastrado ainda.</p>
             </div>
           </div>
@@ -433,6 +438,18 @@
         <button type="button" class="modal__close" id="fecharModalVaga" aria-label="Fechar">✕</button>
         <div id="modalVagaConteudo"><h2 id="modalVagaTitulo">Detalhes da vaga</h2></div>
       </div>
+    </dialog>
+    <dialog aria-labelledby="modalCertificadoTitulo" id="modalCertificado" class="cert-viewer">
+      <div class="dialog-header">
+        <div>
+          <h2 id="modalCertificadoTitulo">Certificado</h2>
+          <p class="muted" id="modalCertificadoSub"></p>
+        </div>
+        <button type="button" id="fecharCertificado" aria-label="Fechar visualização do certificado">×</button>
+      </div>
+      <figure class="cert-viewer__figura">
+        <img id="modalCertificadoImagem" alt="">
+      </figure>
     </dialog>
     <dialog aria-labelledby="modalMensagemTitulo" id="modalMensagem">
       <div class="dialog-header">

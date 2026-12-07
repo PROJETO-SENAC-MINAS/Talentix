@@ -12,6 +12,29 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#pSoftSkills').setCustomValidity(skills.length>30 || skills.some(s=>s.length>100) ? 'Use até 30 habilidades, com até 100 caracteres cada.' : '');
   });
 
+  // Cartão de site/projeto: barra de navegador com o domínio, descrição e ações.
+  function dominioDe(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
+  }
+  function cartaoSiteHtml(i) {
+    const url = i.Url ? Talentix.safeUrl(i.Url) : '';
+    const dominio = url ? dominioDe(url) : '';
+    const id = esc(i.ID_Item);
+    return `<article class="site-card">
+      <div class="site-card__chrome" aria-hidden="true"><span></span><span></span><span></span><b>${esc(dominio || 'sem endereço publicado')}</b></div>
+      <div class="site-card__body">
+        <h3 class="site-card__title">${esc(i.Titulo)}</h3>
+        ${i.Instituicao ? `<p class="site-card__meta">${esc(i.Instituicao)}</p>` : ''}
+        ${i.Descricao ? `<p class="site-card__desc">${esc(i.Descricao)}</p>` : ''}
+      </div>
+      <div class="site-card__actions">
+        ${url && dominio ? `<a class="btn btn-secondary btn-small" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Visitar site<span class="visually-hidden"> ${esc(dominio)} (abre em nova aba)</span></a>` : ''}
+        <button type="button" class="btn btn-secondary btn-small" data-editar-item="${id}">Editar projeto</button>
+        <button type="button" class="btn-danger-ghost btn-small" data-remover-item="${id}">Remover projeto</button>
+      </div>
+    </article>`;
+  }
+
   async function atualizar() {
     if (!candidato) return;
     const d = await api(`/candidatos/${candidato}/profissional`);
@@ -24,7 +47,11 @@ document.addEventListener('DOMContentLoaded', () => {
     itens = d.itens; idiomas = d.idiomas;
     for (const [tipo, destino] of [['projeto','#listaItensProfissionais'],['curso','#listaCursosAcademicos']]) {
       const grupo = itens.filter(i => i.Tipo === tipo);
-      $(destino).innerHTML = grupo.map(i => `<article class="list-item"><div class="list-item__main"><h3>${esc(i.Titulo)}</h3><p>${esc(i.Tipo)} · ${esc(i.Instituicao)}</p><p>${esc(i.Descricao)}</p>${i.Url ? `<a href="${esc(Talentix.safeUrl(i.Url))}" target="_blank" rel="noopener noreferrer">Abrir ${esc(i.Tipo)}</a>` : ''}</div><div class="list-item__actions"><button type="button" class="btn btn-secondary" data-editar-item="${esc(i.ID_Item)}">Editar ${esc(i.Tipo)}</button><button type="button" class="btn-danger-ghost" data-remover-item="${esc(i.ID_Item)}">Remover ${esc(i.Tipo)}</button></div></article>`).join('') || (tipo === 'projeto' ? '<p>Nenhum projeto cadastrado.</p>' : '');
+      if (tipo === 'projeto') {
+        $(destino).innerHTML = grupo.map(cartaoSiteHtml).join('') || '<p class="empty-state">Nenhum projeto cadastrado.</p>';
+        continue;
+      }
+      $(destino).innerHTML = grupo.map(i => `<article class="list-item"><div class="list-item__main"><h3>${esc(i.Titulo)}</h3><p>${esc(i.Tipo)} · ${esc(i.Instituicao)}</p><p>${esc(i.Descricao)}</p>${i.Url ? `<a href="${esc(Talentix.safeUrl(i.Url))}" target="_blank" rel="noopener noreferrer">Abrir ${esc(i.Tipo)}</a>` : ''}</div><div class="list-item__actions"><button type="button" class="btn btn-secondary" data-editar-item="${esc(i.ID_Item)}">Editar ${esc(i.Tipo)}</button><button type="button" class="btn-danger-ghost" data-remover-item="${esc(i.ID_Item)}">Remover ${esc(i.Tipo)}</button></div></article>`).join('');
     }
     $('#listaIdiomasProfissionais').innerHTML = idiomas.map(i => `<div class="list-item"><p>${esc(i.Nome)} · ${esc(i.Nivel)}</p><button type="button" class="btn btn-secondary" data-editar-idioma="${esc(i.ID_Candidato_Idiomas)}">Editar ${esc(i.Nome)}</button><button type="button" class="btn-danger-ghost" data-remover-idioma="${esc(i.ID_Candidato_Idiomas)}">Remover ${esc(i.Nome)}</button></div>`).join('') || '<p>Nenhum idioma cadastrado.</p>';
   }

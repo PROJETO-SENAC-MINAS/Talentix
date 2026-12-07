@@ -22,6 +22,7 @@ from app.core.security import novo_uuid
 from app.core.deps import usuario_atual
 from app.core.access import checar_leitura_candidato, checar_dono_candidato
 from app.core.upload import salvar_arquivo
+from app.core.certificados import liberar_imagem_certificado
 from app.core.config import settings
 from app.core.resume_parser import extrair_texto_curriculo, analisar_curriculo, PARSER_VERSION
 from app.core.nomes_habilidades import limpar_nome_habilidade, chave_habilidade
@@ -717,6 +718,10 @@ async def atualizar_formacao(id_formacao: str, dados: FormacaoCreate, sessao: di
         (dados.instituicao, dados.curso, dados.nivel, dados.data_inicio,
          dados.data_conclusao, dados.status_formacao, id_formacao),
     )
+    if dados.nivel != "Certificado" and formacao.get("CertificadoUrl"):
+        # Deixou de ser certificado: a foto não tem mais onde aparecer.
+        await execute("UPDATE Formacoes SET CertificadoUrl=NULL WHERE ID_Formacoes=%s", (id_formacao,))
+        await liberar_imagem_certificado(formacao["CertificadoUrl"])
     return await fetch_one("SELECT * FROM Formacoes WHERE ID_Formacoes=%s", (id_formacao,))
 
 
@@ -727,4 +732,5 @@ async def excluir_formacao(id_formacao: str, sessao: dict = Depends(usuario_atua
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Formação não encontrada.")
     await _checar_dono_candidato(formacao["ID_Candidatos"], sessao)
     await execute("DELETE FROM Formacoes WHERE ID_Formacoes=%s", (id_formacao,))
+    await liberar_imagem_certificado(formacao.get("CertificadoUrl"))
     return {"mensagem": "Formação excluída."}

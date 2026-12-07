@@ -97,7 +97,7 @@ CREATE TABLE Curriculos (ID_Curriculos TEXT PRIMARY KEY, ID_Candidatos TEXT, Tit
   Principal INTEGER DEFAULT 0, Versao INTEGER DEFAULT 1,Origem TEXT DEFAULT 'upload', DeletadoEm TEXT,
   Ativo INTEGER DEFAULT 1, AtualizadoEm TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE Experiencias (ID_Experiencias TEXT PRIMARY KEY, ID_Candidatos TEXT, Empresa TEXT, Cargo TEXT, DataInicio TEXT,DataFim TEXT,Descricao TEXT,Atual INTEGER);
-CREATE TABLE Formacoes (ID_Formacoes TEXT PRIMARY KEY, ID_Candidatos TEXT, Instituicao TEXT, Curso TEXT, DataInicio TEXT,DataConclusao TEXT,Nivel TEXT,Status TEXT);
+CREATE TABLE Formacoes (ID_Formacoes TEXT PRIMARY KEY, ID_Candidatos TEXT, Instituicao TEXT, Curso TEXT, DataInicio TEXT,DataConclusao TEXT,Nivel TEXT,Status TEXT,CertificadoUrl TEXT);
 CREATE TABLE Habilidades (ID_Habilidades TEXT PRIMARY KEY, Nome TEXT, Categoria TEXT, Ativo INTEGER DEFAULT 1);
 CREATE TABLE Candidato_Habilidades (ID_Candidato_Habilidades TEXT PRIMARY KEY, ID_Candidatos TEXT, ID_Habilidades TEXT,Nivel INTEGER,AnosExperiencia INTEGER);
 CREATE TABLE Idiomas (ID_Idiomas TEXT PRIMARY KEY, Nome TEXT);
