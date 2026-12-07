@@ -6,7 +6,21 @@
     if(state)state.textContent='Notificações push precisam de HTTPS ou localhost e de um navegador compatível.';
     return;
   }
-  navigator.serviceWorker.register('../service-worker.js',{scope:'/'}).catch(()=>{});
+  // Caminhos relativos ao próprio arquivo: funciona em http://localhost:5500/ e em http://localhost/Talentix/.
+  const workerUrl=new URL('../service-worker.js',document.currentScript?.src||location.href);
+  const scope=new URL('./',workerUrl).pathname;
+  // Outro projeto aberto antes neste endereço (ex.: localhost) pode ter deixado um service worker
+  // que entrega arquivos antigos dele, como o botão "Instalar" de outro app. Removemos esses workers.
+  const controladorAlheio=navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL!==workerUrl.href;
+  if(controladorAlheio){
+    // Quando o worker do Talentix assumir, recarrega uma vez para trazer os arquivos certos.
+    navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+  }
+  navigator.serviceWorker.getRegistrations().then(async registrations=>{
+    const alheios=registrations.filter(r=>{const s=(r.active||r.waiting||r.installing)?.scriptURL;return s&&s!==workerUrl.href&&r.scope!==location.origin+scope;});
+    await Promise.all(alheios.map(r=>r.unregister()));
+    await navigator.serviceWorker.register(workerUrl.href,{scope});
+  }).catch(()=>{});
   let prompt;
   const button=document.getElementById('instalarApp');
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();prompt=event;if(button)button.hidden=false;});

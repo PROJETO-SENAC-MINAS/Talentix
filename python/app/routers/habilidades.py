@@ -11,6 +11,7 @@ from app.db.database import fetch_one, fetch_all, execute
 from app.core.security import novo_uuid
 from app.core.deps import usuario_atual, exigir_tipo
 from app.core.access import checar_leitura_candidato, checar_dono_candidato, checar_habilidade_ativa
+from app.core.nomes_habilidades import limpar_nome_habilidade, chave_habilidade
 
 router = APIRouter(tags=["Habilidades e Idiomas"])
 
@@ -26,7 +27,9 @@ class HabilidadeCreate(BaseModel):
 async def criar_habilidade(
     dados: HabilidadeCreate, sessao: dict = Depends(exigir_tipo("candidato", "empresa", "recrutador", "administrador"))
 ):
-    existente = await fetch_one("SELECT * FROM Habilidades WHERE Nome=%s", (dados.nome,))
+    # "Linguagem: HTML" vira "HTML"; a collation do banco já ignora maiúsculas e acentos.
+    nome = limpar_nome_habilidade(dados.nome)
+    existente = await fetch_one("SELECT * FROM Habilidades WHERE Nome=%s", (nome,))
     if existente:
         if not existente["Ativo"]:
             raise HTTPException(status.HTTP_409_CONFLICT, "Esta habilidade foi desativada pelo administrador.")
@@ -34,7 +37,7 @@ async def criar_habilidade(
     id_hab = novo_uuid()
     await execute(
         "INSERT INTO Habilidades (ID_Habilidades, Nome, Categoria) VALUES (%s, %s, %s)",
-        (id_hab, dados.nome, dados.categoria),
+        (id_hab, nome, dados.categoria),
     )
     return await fetch_one("SELECT * FROM Habilidades WHERE ID_Habilidades=%s", (id_hab,))
 
@@ -71,12 +74,31 @@ async def _checar_dono_candidato(id_candidato: str, sessao: dict) -> None:
     await checar_dono_candidato(id_candidato, sessao)
 
 
+async def checar_habilidade_repetida(id_candidato: str, id_habilidade: str) -> None:
+    """Recusa uma habilidade que o candidato já tem com outro nome ("Linguagem: HTML" e "HTML")."""
+    nova = await fetch_one("SELECT Nome FROM Habilidades WHERE ID_Habilidades=%s", (id_habilidade,))
+    atuais = await fetch_all(
+        """SELECT h.Nome FROM Candidato_Habilidades ch
+           JOIN Habilidades h ON h.ID_Habilidades = ch.ID_Habilidades
+           WHERE ch.ID_Candidatos=%s""",
+        (id_candidato,),
+    )
+    chave = chave_habilidade(nova["Nome"]) if nova else ""
+    repetida = next((h["Nome"] for h in atuais if chave_habilidade(h["Nome"]) == chave), None)
+    if repetida:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"Você já tem “{limpar_nome_habilidade(repetida)}” nas habilidades técnicas.",
+        )
+
+
 @router.post("/candidatos/{id_candidato}/habilidades", status_code=201, tags=["Habilidades"])
 async def adicionar_habilidade_candidato(
     id_candidato: str, dados: CandidatoHabilidadeCreate, sessao: dict = Depends(usuario_atual)
 ):
     await _checar_dono_candidato(id_candidato, sessao)
     await checar_habilidade_ativa(dados.id_habilidade)
+    await checar_habilidade_repetida(id_candidato, dados.id_habilidade)
     id_ch = novo_uuid()
     await execute(
         """INSERT INTO Candidato_Habilidades (ID_Candidato_Habilidades, ID_Candidatos, ID_Habilidades, Nivel, AnosExperiencia)

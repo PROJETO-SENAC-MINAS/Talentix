@@ -30,7 +30,7 @@ botão na tela nunca é a única proteção.
 | Aba | O que dá para fazer |
 |---|---|
 | Início | Candidaturas em andamento, próxima entrevista, vagas recomendadas e o que falta no perfil. |
-| Perfil | Página única com índice de seções: dados pessoais, foto, habilidades, idiomas, projetos, experiências, formação e certificados. Mostra o quanto o perfil está completo. |
+| Perfil | Página única com índice de seções: dados pessoais, foto, habilidades, idiomas, projetos, experiências, formação e certificados. Mostra o quanto o perfil está completo. Habilidades técnicas repetidas são recusadas, mesmo escritas de outro jeito ("Linguagem: HTML" quando já existe "HTML"), no cadastro manual e na importação do currículo. |
 | Perfil → Currículos | Enviar currículo em PDF, DOC ou DOCX (botão ou arrastar o arquivo), importar os dados para o perfil revisando campo a campo e guardar versões nomeadas do currículo. |
 | Vagas | Busca com filtros (cargo, palavra-chave, local, modalidade, nível, contrato, área, salário e habilidades), buscas salvas com alerta, detalhe completo da vaga com logo da empresa e compatibilidade explicada habilidade por habilidade. |
 | Minhas candidaturas | Linha do tempo com a data de cada etapa (Enviada, Em análise, Triagem, Entrevista e resultado), botão "Adicionar à agenda" (arquivo `.ics`) e cancelamento da candidatura enquanto o processo está aberto. |

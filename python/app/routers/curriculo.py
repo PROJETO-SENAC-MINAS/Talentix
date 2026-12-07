@@ -24,6 +24,7 @@ from app.core.access import checar_leitura_candidato, checar_dono_candidato
 from app.core.upload import salvar_arquivo
 from app.core.config import settings
 from app.core.resume_parser import extrair_texto_curriculo, analisar_curriculo, PARSER_VERSION
+from app.core.nomes_habilidades import limpar_nome_habilidade, chave_habilidade
 from app.routers.perfis import CandidatoUpdate
 from app.routers.profissional import ItemProfissional
 
@@ -488,10 +489,19 @@ async def aplicar_importacao_curriculo(
             contadores["projetos"] += 1
 
     if opcoes.importar_habilidades:
+        # Compara pelo nome sem rótulo: "Linguagem: HTML" não entra se o perfil já tem "HTML".
+        atuais = await fetch_all(
+            """SELECT h.Nome FROM Candidato_Habilidades ch
+               JOIN Habilidades h ON h.ID_Habilidades = ch.ID_Habilidades
+               WHERE ch.ID_Candidatos=%s""",
+            (id_candidato,),
+        )
+        chaves = {chave_habilidade(h["Nome"]) for h in atuais}
         for item in dados.get("habilidades") or []:
-            nome = (item.get("nome") or "").strip()
-            if not nome:
+            nome = limpar_nome_habilidade(item.get("nome"))
+            if not nome or chave_habilidade(nome) in chaves:
                 continue
+            chaves.add(chave_habilidade(nome))
             habilidade = await fetch_one(
                 "SELECT * FROM Habilidades WHERE LOWER(Nome)=LOWER(%s) AND Ativo=1 LIMIT 1", (nome,)
             )

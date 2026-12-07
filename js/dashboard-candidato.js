@@ -290,10 +290,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- Habilidades ---------- */
 
+  // Mesma regra da API: "Linguagem: HTML" e "html" são a habilidade "HTML".
+  const limparNomeHabilidade = (nome) => {
+    const texto = String(nome || '').replace(/\s+/g, ' ').trim();
+    return texto.replace(/^[^:,;|/]{1,40}:(?!\/\/)\s*(?=\S)/, '').trim() || texto;
+  };
+  const chaveHabilidade = (nome) => limparNomeHabilidade(nome).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let habilidadesEmCache = [];
+
   async function carregarHabilidades() {
     const container = $('#listaHabilidades');
     try {
       const habilidades = await api(`/candidatos/${idCandidato}/habilidades`);
+      habilidadesEmCache = habilidades;
       if (habilidades.length === 0) {
         container.innerHTML = '<li class="empty-state" style="list-style:none;">Nenhuma habilidade adicionada ainda.</li>';
         return;
@@ -311,8 +320,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#formHabilidade')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const nome = $('#hNome').value.trim();
+    const nome = limparNomeHabilidade($('#hNome').value);
     if (!nome) return;
+    const repetida = habilidadesEmCache.find((h) => chaveHabilidade(h.NomeHabilidade) === chaveHabilidade(nome));
+    if (repetida) {
+      mostrarToast(`Você já tem “${limparNomeHabilidade(repetida.NomeHabilidade)}” nas habilidades técnicas.`, 'error');
+      return;
+    }
 
     try {
       // Garante que a habilidade existe no catálogo (idempotente:
@@ -326,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch {
         // Provavelmente exige admin para criar no catálogo; tenta localizar existente.
         const encontradas = await api(`/habilidades?busca=${encodeURIComponent(nome)}`);
-        habilidadeCatalogo = encontradas.find((h) => h.Nome.toLowerCase() === nome.toLowerCase());
+        habilidadeCatalogo = encontradas.find((h) => chaveHabilidade(h.Nome) === chaveHabilidade(nome));
         if (!habilidadeCatalogo) throw new Error('Não foi possível adicionar esta habilidade agora.');
       }
 

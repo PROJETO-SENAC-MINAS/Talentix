@@ -132,3 +132,20 @@ def test_cabecalhos_compostos_das_imagens_nao_contaminam_formacao():
     assert dados['certificados'][1]['instituicao'] == 'Cisco'
     assert [p['titulo'] for p in dados['projetos']] == ['Talentix', 'LUMORA', 'AcademiaFit', 'ChurrasPlan']
     assert all(f['nivel'] != 'Certificado' for f in dados['formacoes'])
+
+
+def test_habilidades_agrupadas_por_rotulo_nao_viram_repetidas():
+    from app.core.nomes_habilidades import chave_habilidade, limpar_nome_habilidade
+    assert limpar_nome_habilidade("Linguagem: HTML") == "HTML"
+    assert limpar_nome_habilidade("https://exemplo.com") == "https://exemplo.com"
+    assert chave_habilidade("Linguagem: HTML") == chave_habilidade("html")
+    texto = """Pessoa Teste
+Desenvolvedor Web
+HABILIDADES TÉCNICAS
+Linguagens: HTML, CSS, Python
+Banco de dados: MySQL
+HABILIDADES COMPORTAMENTAIS
+Comunicação, trabalho em equipe
+"""
+    nomes = [h["nome"] for h in analisar_curriculo(texto, ["HTML"])["habilidades"]]
+    assert nomes == ["HTML", "CSS", "Python", "MySQL"]

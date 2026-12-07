@@ -11,17 +11,23 @@ import unicodedata
 from pathlib import Path
 from typing import Iterable
 
+from app.core.nomes_habilidades import limpar_nome_habilidade
+
 MAX_TEXT_CHARS = 100_000
 MAX_PDF_PAGES = 30
 PARSER_VERSION = 3
 
 _SECOES = {
-    "resumo": {"resumo", "perfil", "perfil profissional", "objetivo", "objetivo profissional", "sobre mim"},
+    "resumo": {"resumo", "resumo profissional", "perfil", "perfil profissional", "objetivo", "objetivo profissional", "sobre mim"},
     "experiencias": {"experiencia", "experiencias", "experiencia profissional", "experiencias profissionais", "historico profissional"},
     "formacoes": {"formacao", "formacoes", "formacao academica", "formacoes academicas", "formacao academica e cursos", "educacao", "escolaridade"},
     "certificados": {"certificados", "certificacoes", "cursos", "cursos e certificacoes", "cursos e certificados", "cursos complementares", "qualificacoes"},
     "projetos": {"projeto", "projetos", "projetos pessoais", "projetos academicos", "projetos profissionais", "principais projetos", "projetos relevantes", "portfolio", "portfolio de projetos"},
-    "habilidades": {"habilidades", "competencias", "competencias tecnicas", "skills", "tecnologias"},
+    "habilidades": {"habilidades", "habilidades tecnicas", "competencias", "competencias tecnicas", "skills", "hard skills",
+                    "tecnologias", "conhecimentos", "conhecimentos tecnicos", "habilidades e competencias",
+                    "competencias e habilidades", "tecnologias e ferramentas", "ferramentas e tecnologias"},
+    # Lida só para não misturar comunicação, liderança etc. com as habilidades técnicas.
+    "comportamentais": {"habilidades comportamentais", "competencias comportamentais", "soft skills"},
     "idiomas": {"idiomas", "linguas", "languages"},
 }
 
@@ -334,7 +340,8 @@ def _parse_habilidades(texto: str, linhas_secao: list[str], catalogo: Iterable[s
 
     for linha in linhas_secao:
         for parte in re.split(r"\s*[|,;•·]\s*", linha):
-            nome = _limpar_linha(parte)
+            # "Linguagens: HTML, CSS" — o rótulo agrupa itens e não é habilidade.
+            nome = limpar_nome_habilidade(_limpar_linha(parte))
             normal = _normalizar(nome)
             if (
                 1 < len(nome) <= 80

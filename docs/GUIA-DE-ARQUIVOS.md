@@ -90,7 +90,7 @@ Talentix/
 | `central.js` | Central de processos: agenda, mensagens, equipe e automações. |
 | `seguranca-conta.js` | Aba "Segurança" dos painéis: sessões ativas, troca de senha e verificação em duas etapas. |
 | `institucional.js` | Menu e formulário das páginas institucionais. |
-| `pwa.js` | Registra o service worker e oferece a instalação do aplicativo. |
+| `pwa.js` | Registra o service worker e oferece a instalação do aplicativo. Remove service workers de outros projetos abertos antes no mesmo endereço (ex.: `localhost`). |
 
 ## `img/`, `icons/` e `fonts/`
 
@@ -149,6 +149,7 @@ Talentix/
 | `ssrf.py` | Impede que o servidor acesse endereços internos ao fazer chamadas externas. |
 | `matching.py` | Cálculo de compatibilidade explicável (habilidades + TF-IDF). |
 | `resume_parser.py`, `resume_extract.py` | Leitura de currículos PDF/DOCX em um subprocesso isolado. |
+| `nomes_habilidades.py` | Compara nomes de habilidades: "Linguagem: HTML", "html" e "HTML" contam como a mesma, para não repetir no perfil. |
 | `resume_pdf.py` | Gera o currículo Talentix em PDF a partir dos dados do perfil. |
 | `historico_status.py` | Guarda a data de cada mudança de status da candidatura (linha do tempo). |
 | `notificar.py` | Cria a notificação no site e agenda o e-mail para depois do commit. |
