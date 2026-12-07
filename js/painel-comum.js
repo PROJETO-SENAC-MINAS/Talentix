@@ -103,7 +103,7 @@ window.Talentix = (() => {
     recrutadores:'equipe', equipe:'equipe', usuarios:'equipe', metricas:'grafico', analytics:'grafico',
     empresas:'predio', denuncias:'bandeira', catalogo:'livro', contatos:'envelope', scorecards:'estrela',
     talentos:'marcador', agenda:'calendario', automacoes:'raio', publicacao:'globo', privacidade:'escudo',
-    auditoria:'lupa', 'central.html':'camadas', 'ats.html':'colunas',
+    auditoria:'lupa', seguranca:'escudo', 'central.html':'camadas', 'ats.html':'colunas',
   };
   function decorateNav() {
     const painel = document.body.dataset.painel || '';
@@ -123,5 +123,5 @@ window.Talentix = (() => {
   }
   decorateNav();
   mostrarItemAtivo();
-  return {$, esc, safeUrl, api, toast, bindTabs, bindLogout, notifications, messages, conversation, bindCommunication};
+  return {$, esc, safeUrl, api, toast, bindTabs, bindLogout, notifications, messages, conversation, bindCommunication, decorateNav};
 })();

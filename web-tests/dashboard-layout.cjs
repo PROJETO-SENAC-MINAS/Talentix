@@ -110,6 +110,7 @@ async function checkLayout(page, name) {
         if (width === 390) await audit(page, role + '-large');
         await page.evaluate(()=>{const b=document.querySelector('.a11y-toolbar__toggle');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();});await page.locator('[aria-label="Alternar texto ampliado"]').click();
         await page.locator('#settingDarkMode').check();
+        await page.waitForTimeout(400); // deixa as transições de cor (0,2 s) terminarem: o axe mede o estado estável, não o intermediário
         if (width === 390) await audit(page, role + '-dark');
         await page.locator('#settingDarkMode').uncheck();
 

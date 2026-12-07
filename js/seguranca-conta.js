@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   btn.dataset.tab = 'seguranca';
   btn.textContent = 'Segurança';
   nav.appendChild(btn);
+  Talentix.decorateNav?.(); // o menu já foi decorado: dá ao novo item o ícone dele
 
   const section = document.createElement('section');
   section.className = 'tab-panel';

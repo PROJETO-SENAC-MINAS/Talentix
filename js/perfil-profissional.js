@@ -38,8 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
   async function atualizar() {
     if (!candidato) return;
     const d = await api(`/candidatos/${candidato}/profissional`);
-    $('#completudeTexto').textContent = `Completude do perfil: ${d.completude}%`;
-    $('#completudeBarra').value = d.completude;
+    const completude = Number.isFinite(Number(d.completude)) ? Number(d.completude) : 0;
+    $('#completudeTexto').textContent = `Completude do perfil: ${completude}%`;
+    $('#completudeBarra').value = completude;
+    d.faltantes = Array.isArray(d.faltantes) ? d.faltantes : [];
     $('#perfilFaltantes').innerHTML = d.faltantes.map(f => `<li><span>${esc(f.campo)}</span><strong>+${esc(f.peso)}%</strong></li>`).join('');
     $('#perfilFaltantes').hidden = !d.faltantes.length;
     $('#fotoProfissional').hidden = !d.perfil.FotoUrl;

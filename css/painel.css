@@ -211,7 +211,7 @@ body[data-painel] :is(#processoEtapas, #processoEntrevistas) { margin-bottom: 20
 #modalVagaConteudo .job-detail__secao{font-family:var(--font-body);font-size:16px;font-weight:600;margin:22px 0 4px}
 .job-detail__descricao{white-space:pre-line;margin:6px 0 0}
 #modalVagaConteudo .job-detail__acoes{margin-top:22px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
-.app-steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 6px;padding:0;max-width:560px}
+.app-steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 6px;padding:0;max-width:560px;min-width:min(100%,360px)}
 .app-steps__item{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;color:var(--text-muted)}
 .app-steps__item::before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--border)}
 .app-steps__item:first-child::before{display:none}
@@ -221,7 +221,7 @@ body[data-painel] :is(#processoEtapas, #processoEntrevistas) { margin-bottom: 20
 .app-steps__item--atual{color:var(--text);font-weight:600}
 .app-steps__item--atual .app-steps__ponto{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
 .app-steps--encerrada .app-steps__item--atual .app-steps__ponto{border-color:var(--status-recusada);background:var(--status-recusada-bg);box-shadow:none}
-.app-steps__nome{overflow-wrap:anywhere}
+.app-steps__nome{overflow-wrap:break-word;word-break:normal;hyphens:none}
 .app-steps__data{font-size:11px;font-weight:400;color:var(--text-muted);font-variant-numeric:tabular-nums}
 @media (max-width:650px){
   .job-card{flex-direction:column}

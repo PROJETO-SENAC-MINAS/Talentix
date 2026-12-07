@@ -21,3 +21,14 @@ def test_email_escapes_untrusted_content(monkeypatch,name,args):
     assert getattr(email_service,name)("destinatario@example.com", *([value]*args))
     assert value not in captured["body"]
     assert escape(value) in captured["body"]
+
+
+def test_email_tem_layout_da_marca_e_versao_em_texto():
+    corpo = '<p>Olá, <strong>Ana</strong>!</p><p><a href="https://x.example.com/a?b=1">Abrir</a></p>'
+    msg = email_service._montar_mensagem("a@example.com", "Assunto", corpo)
+    partes = msg.get_payload()
+    assert [p.get_content_type() for p in partes] == ["text/plain", "text/html"]
+    texto, html = [p.get_payload(decode=True).decode() for p in partes]
+    # Identidade: ícone marinho com o T creme e nome da marca, sem imagens externas.
+    assert "Talentix" in html and "#172B36" in html and "#F1EDE3" in html and "<img" not in html
+    assert "Olá, Ana!" in texto and "https://x.example.com/a?b=1" in texto and "<" not in texto

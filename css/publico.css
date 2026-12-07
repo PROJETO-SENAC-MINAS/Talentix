@@ -18,7 +18,7 @@ h2{font-family:var(--font-display);font-size:1.4rem;font-weight:600;color:var(--
 section{margin-block:28px}
 p,.texto{overflow-wrap:anywhere;white-space:pre-wrap}
 a{color:var(--accent-dark);text-underline-offset:4px}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #0b63ce;outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .botao{display:inline-flex;align-items:center;min-height:44px;background:var(--accent);color:var(--texto-sobre-acento);padding:0 20px;border-radius:var(--radius);font-weight:700;text-decoration:none}
 .botao:hover{background:var(--accent-dark)}
 .botao--secundario{background:var(--accent-soft);color:var(--accent-dark)}
@@ -27,6 +27,10 @@ img{object-fit:contain;max-width:100%}
 article{border-top:1px solid var(--border);padding:16px 4px}
 li{overflow-wrap:anywhere}
 .meta{color:var(--text-muted);font-size:14px;margin:0}
+h1 + .meta{margin-bottom:18px}
+article h2{margin:0 0 4px}
+article h2 a{text-decoration:none}
+article h2 a:hover{text-decoration:underline}
 .etiqueta{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark);margin-right:6px}
 @media(max-width:600px){header,footer,main{padding:20px}main{border-radius:0;border-inline:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}

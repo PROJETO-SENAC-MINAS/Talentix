@@ -160,7 +160,7 @@ Talentix/
 | `report_pdf.py` | Gera o relatório de analytics em PDF (indicadores, funil por etapa e definições). |
 | `historico_status.py` | Guarda a data de cada mudança de status da candidatura (linha do tempo). |
 | `notificar.py` | Cria a notificação no site e agenda o e-mail para depois do commit. |
-| `email_service.py` | Monta e envia e-mails por SMTP. |
+| `email_service.py` | Monta e envia e-mails por SMTP, com o layout da marca (cabeçalho com o ícone "T", cartão e rodapé em HTML de tabelas com estilos inline, sem imagens externas) e versão em texto simples. |
 | `delivery.py`, `push_delivery.py` | Fila de envios (e-mail e push) com deduplicação e preferências do usuário. |
 | `agenda.py` | Fusos horários e conflito de horários das entrevistas. |
 | `privacy.py` | Retenção de dados e anonimização a pedido do usuário (LGPD). |

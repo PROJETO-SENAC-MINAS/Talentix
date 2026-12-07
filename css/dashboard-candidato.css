@@ -60,8 +60,10 @@ input,select,textarea{font-family:inherit;}
   padding:11px 12px;
   min-height:44px;
   border-radius:var(--raio-controle);
+  font-family:inherit;
   font-size:15px;
   font-weight:500;
+  text-decoration:none;
   transition:background .2s var(--ease), color .2s var(--ease);
 }
 .nav-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9;}
@@ -215,7 +217,7 @@ input,select,textarea{font-family:inherit;}
   gap:14px;
   background:var(--superficie-elevada);
 }
-.list-item__main{flex:1;min-width:0;}
+.list-item__main{flex:1 1 360px;min-width:0;}
 .list-item__title{font-weight:600;font-size:14.5px;margin:0 0 2px;}
 .list-item__sub{font-size:13px;color:var(--text-muted);margin:0;}
 .list-item__meta{font-size:12px;color:var(--text-muted);margin-top:5px;}
@@ -343,6 +345,9 @@ input,select,textarea{font-family:inherit;}
   .job-search-bar input{grid-column:1/-1;}
   .job-search-bar .btn-primary{grid-column:1;grid-row:2;}
   .job-search-bar .btn-filter-settings{grid-column:2;grid-row:2;width:44px;}
+  /* Sem o botão de ajustes, "Buscar vagas" ocupa a linha toda. */
+  .job-search-bar:not(:has(.btn-filter-settings)) .btn-primary{grid-column:1/-1;}
+  .job-quick-filters select,.job-quick-filters .btn{flex:1 1 100%;width:100%;}
   .job-filter-grid{grid-template-columns:1fr;}
   .page-footer{flex-direction:column;}
 }
