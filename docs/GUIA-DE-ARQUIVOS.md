@@ -80,6 +80,7 @@ Talentix/
 | `painel-comum.js` | Funções dos painéis: abas, menu, sair, avisos (toasts) e escape de HTML. `montarMenuCelular` monta a barra de baixo do celular (4 primeiras abas + "Mais" com as demais e os atalhos). |
 | `acessibilidade.js` | Botão "Acessibilidade" com alto contraste e texto ampliado; respeita a preferência do sistema por menos movimento. |
 | `perfil-secoes.js` | Perfil do candidato em modo de leitura: os formulários grandes (dados do perfil, projetos, experiências, formação) abrem por seção, e os dados principais aparecem num resumo. Só abre e fecha; o salvamento continua em `dashboard-candidato.js` e `perfil-profissional.js`. |
+| `perfil-capa.js` | Perfil do candidato no layout do protótipo: cartão de capa (foto, nome, título, cidade, links, "Sobre") montado com os campos já carregados, coluna lateral com completude e índice das seções. Não chama a API. |
 | `ajudante.js` | Tix, o ajudante: o T em 3D, com olhos, no canto da tela. Dá uma dica na primeira visita a cada página ou aba, responde às dúvidas comuns da tela e avisa quais campos faltam quando um formulário dá erro. Conteúdo fixo, escrito à mão (sem IA). Liga e desliga no menu "Acessibilidade". |
 | `script.js` | Página inicial: menu no celular e aviso de cookies. |
 | `numeros-publicos.js` | Busca os números reais da plataforma para a página inicial e o login. |

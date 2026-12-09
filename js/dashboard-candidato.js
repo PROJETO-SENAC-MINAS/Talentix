@@ -160,6 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
     carregarCurriculos();
     carregarExperiencias();
     carregarFormacoes();
+    Talentix.abrirAbaDaUrl();
   }
 
   /* ============================================================

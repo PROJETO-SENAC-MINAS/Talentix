@@ -1,4 +1,4 @@
-@import url('dashboard-candidato.css?v=20261217');
+@import url('dashboard-candidato.css?v=20261218');
 
 .content{min-width:0;max-width:none;width:100%}.content__header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px}.content__header h1{margin-bottom:6px}.content__header p{margin:0;color:var(--text-muted)}
 .panel-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:20px 0 28px}.metric{min-height:126px;display:flex;flex-direction:column;justify-content:center}.metric span{font-weight:500}.metric strong{display:block;font-family:var(--font-display);font-weight:600;font-size:36px;line-height:1.1;color:var(--text);margin:8px 0 0}
@@ -479,3 +479,38 @@ body[data-painel] .metric strong{font-size:30px;line-height:1.1;margin:6px 0 2px
 @media (max-width:520px){.home-busca{flex-direction:column}.home-busca .btn{width:100%}}
 .home-proximo .btn-secondary{background:var(--superficie);border-color:var(--superficie);color:var(--texto-principal)}
 .home-proximo .btn-secondary:hover{background:var(--fundo-principal)}
+
+/* Perfil do candidato (protótipo 2026): capa no alto e coluna lateral (js/perfil-capa.js). */
+.perfil-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:24px;align-items:start}
+.perfil-principal{min-width:0}
+.perfil-lateral{display:flex;flex-direction:column;gap:20px;position:sticky;top:88px}
+.perfil-lateral .card{margin-bottom:0;padding:20px 22px}
+.perfil-lateral .home-card__title{margin-bottom:10px}
+.perfil-lateral progress{width:100%}
+.perfil-lateral .profile-index{flex-direction:column;gap:2px;margin:0}
+.perfil-lateral .profile-index a{border:0;border-radius:var(--raio-controle);background:none;padding:6px 10px;min-height:36px}
+.perfil-lateral .profile-index a:hover{background:var(--fundo-principal)}
+.perfil-capa{padding:0;overflow:hidden}
+.perfil-capa__faixa{height:96px;background:var(--painel-escuro) repeating-linear-gradient(135deg,transparent 0 14px,rgba(255,255,255,.04) 14px 15px)}
+.perfil-capa__corpo{position:relative;padding:0 28px 26px}
+.perfil-capa__avatar{display:grid;place-items:center;width:112px;height:112px;margin-top:-56px;border-radius:50%;border:4px solid var(--superficie);background:var(--painel-escuro);color:var(--painel-texto);font-size:40px;font-weight:700;overflow:hidden}
+.perfil-capa__avatar img{width:100%;height:100%;object-fit:cover}
+.perfil-capa__acoes{position:absolute;top:14px;right:28px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.perfil-capa__nome{margin:14px 0 2px;font-size:30px;line-height:1.15}
+.perfil-capa__titulo{margin:0;font-size:17px}
+.perfil-capa__meta{margin:8px 0 0;color:var(--text-muted)}
+.perfil-capa__selo{display:inline-block;margin:10px 0 0;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-dark,var(--accent));font-weight:700;font-size:14px}
+.perfil-capa__links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.perfil-capa__link{display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;border:1px solid var(--borda);border-radius:999px;color:var(--accent-dark,var(--accent));font-weight:600;text-decoration:none}
+.perfil-capa__link:hover{border-color:var(--accent)}
+.perfil-capa__sobre{margin-top:20px;padding-top:18px;border-top:1px solid var(--borda)}
+.perfil-capa__sobre h3{margin:0 0 6px;font-size:18px}
+.perfil-capa__sobre p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:1023px){.perfil-layout{grid-template-columns:minmax(0,1fr)}.perfil-lateral{position:static;order:-1}.perfil-indice{display:none}}
+@media (max-width:520px){.perfil-capa__corpo{padding:0 18px 20px}.perfil-capa__acoes{position:static;justify-content:flex-start;margin-top:12px}.perfil-capa__avatar{width:88px;height:88px;margin-top:-44px;font-size:32px}.perfil-capa__nome{font-size:24px}}
+.perfil-capa__acoes .btn-secondary{background:var(--superficie);border-color:var(--superficie);color:var(--texto-principal)}
+.perfil-completo #perfilFaltantes{margin:12px 0 0;padding:0}
+.perfil-completo #perfilFaltantes li{padding:8px 0;border:0;border-top:1px solid var(--borda);border-radius:0;background:none;min-height:0}
+.perfil-completo #perfilFaltantes li:nth-child(n+5){display:none}
+.perfil-completo .form-actions{margin-top:14px}
+.perfil-completo .form-actions .btn{width:100%}

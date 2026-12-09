@@ -95,11 +95,11 @@ const fixture = {
       assert.equal(await page.locator('#fItemId').inputValue(), '');
       assert.equal(await page.locator('#formCurriculo').count(), 1);
       assert.equal(await page.locator('#tab-curriculo,#tab-formacao').count(), 0);
-      assert.equal(await page.locator('#tab-perfil > .card').first().getAttribute('id'), 'secaoCurriculos');
+      assert.equal(await page.locator('#tab-perfil .perfil-principal > .card:not(.perfil-capa)').first().getAttribute('id'), 'secaoCurriculos');
       assert.equal(await page.locator('main > :last-child').getAttribute('class'), 'page-footer');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      const boxes = await page.locator('#perfilFaltantes li').evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
-      assert.equal(boxes[0].top, boxes[1].top, 'Pendências ficam lado a lado.');
+      // Layout do protótipo 2026: as pendências ficam na coluna lateral do perfil, uma por linha.
+      assert.equal(await page.locator('.perfil-lateral #perfilFaltantes').count(), 1, 'Pendências ficam na coluna lateral.');
       const photo = await page.locator('#formFoto').evaluate(form => ({
         gap:form.querySelector('button[type="submit"]').getBoundingClientRect().top - (form.querySelector('.file-picker') || form.querySelector('input')).getBoundingClientRect().bottom,
         next:form.nextElementSibling.getBoundingClientRect().top - form.getBoundingClientRect().bottom,
