@@ -220,7 +220,7 @@ window.Talentix = (() => {
     const busca = BUSCAS[painel] && document.querySelector(BUSCAS[painel].campo) ? BUSCAS[painel] : null;
     const topo = document.createElement('div');
     topo.className = 'topo-painel';
-    topo.innerHTML = `${busca ? `<form class="topo-busca" role="search">${svg('lupa')}<label class="visually-hidden" for="topoBusca">${esc(busca.rotulo)}</label><input id="topoBusca" type="search" maxlength="200" placeholder="${esc(busca.dica)}" autocomplete="off"></form>` : '<span class="topo-painel__espaco"></span>'}
+    topo.innerHTML = `${busca ? `<form class="topo-busca" role="search" aria-label="Busca rápida">${svg('lupa')}<label class="visually-hidden" for="topoBusca">${esc(busca.rotulo)}</label><input id="topoBusca" type="search" maxlength="200" placeholder="${esc(busca.dica)}" autocomplete="off"></form>` : '<span class="topo-painel__espaco"></span>'}
       <div class="topo-painel__fim">
         <button type="button" class="topo-sino" hidden aria-label="Notificações">${svg('sino')}<span class="topo-sino__conta" hidden></span></button>
         <div class="topo-pessoa">

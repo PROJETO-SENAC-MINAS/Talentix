@@ -69,25 +69,42 @@ document.addEventListener('DOMContentLoaded', async () => {
     ];
     $('#metricasEmpresa').innerHTML = cards.map(([name, value, context, tab]) => `<div class="card metric"><span>${esc(name)}</span><strong>${esc(value ?? 0)}</strong>${context ? `<small>${esc(context)}</small>` : ''}${tab ? `<button type="button" class="btn-link" data-ir-aba="${tab}">Ver lista</button>` : ''}</div>`).join('');
     if (!home || !Array.isArray(home.candidaturas_recentes)) { $('#inicioEmpresa').innerHTML = ''; return; }
+    // "Para fazer hoje" (protótipo 2026): só itens que vêm dos dados reais da empresa.
+    const nomes = lista => lista.slice(0, 2).map(e => `${e.NomeCandidato}, ${TalentixFormato.dataHora(e.DataHora)}`).join('; ');
+    const todo = [
+      summary.candidaturas_novas_7d > 0 && ['lista', `${plural(summary.candidaturas_novas_7d, 'candidatura nova', 'candidaturas novas')} para triar`, 'Recebidas nos últimos 7 dias.', 'Triar', 'data-ir-aba="candidaturas"'],
+      home.proximas_entrevistas.length > 0 && ['calendario', `${plural(home.proximas_entrevistas.length, 'entrevista', 'entrevistas')} nos próximos 7 dias`, nomes(home.proximas_entrevistas) + (home.proximas_entrevistas.length > 2 ? '…' : '.'), 'Ver agenda', 'data-href="central.html?aba=agenda"'],
+      home.candidatos_parados.length > 0 && ['relogio', `${plural(home.candidatos_parados.length, 'pessoa parada', 'pessoas paradas')} há mais de 7 dias`, 'Na mesma etapa do pipeline desde a última semana.', 'Abrir pipeline', 'data-href="ats.html"'],
+      role === 'recrutador' && home.minhas_tarefas.length > 0 && ['check', `${plural(home.minhas_tarefas.length, 'tarefa pendente', 'tarefas pendentes')} para você`, home.minhas_tarefas.slice(0, 2).map(t => t.Titulo).join('; ') + '.', 'Ver tarefas', 'data-href="central.html"'],
+    ].filter(Boolean);
+    const icone = nome => `<svg class="nav-icon home-tasks__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${{lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M5 12l5 5 9-10"/>'}[nome]}</svg>`;
+    const tarefasHtml = todo.length
+      ? `<ul class="home-tasks">${todo.map(([ic, titulo, sub, acao, attrs]) => `<li>${icone(ic)}<div class="home-tasks__texto"><p class="home-item__title">${esc(titulo)}</p><p class="home-item__meta">${esc(sub)}</p></div><button type="button" class="btn btn-secondary btn-small" ${attrs}>${esc(acao)}</button></li>`).join('')}</ul>`
+      : emptyLine('Tudo em dia. Quando chegarem candidaturas ou entrevistas, elas aparecem aqui.');
+    const dia = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? ['–', ''] : [String(d.getDate()).padStart(2, '0'), d.toLocaleDateString('pt-BR', {weekday:'short'}).replace('.', '')]; };
+    const interviews = home.proximas_entrevistas.map(e => { const [n, sem] = dia(e.DataHora); return `<article class="home-item home-item--data"><span class="data-tile" aria-hidden="true"><b>${esc(n)}</b><span>${esc(sem)}</span></span><div><p class="home-item__title">${esc(e.NomeCandidato)}</p><p class="home-item__meta">${esc(TalentixFormato.dataHora(e.DataHora))} · ${esc(e.TituloVaga)}${e.LocalOuLink ? ' · ' + esc(e.LocalOuLink) : ''}</p></div><button type="button" class="btn btn-secondary btn-small" data-processo="${esc(e.ID_Candidaturas)}">Abrir</button></article>`; }).join('');
     const recent = home.candidaturas_recentes.map(c => `<article class="home-item"><div><p class="home-item__title">${esc(c.NomeCandidato)}</p><p class="home-item__meta">${esc(c.TituloVaga)} · ${esc(TalentixFormato.data(c.CriadaEm))}</p></div><span class="badge status-${Number(c.ID_Status_Candidatura)}">${esc(c.StatusDescricao)}</span><button type="button" class="btn btn-secondary btn-small" data-processo="${esc(c.ID_Candidaturas)}">Ver processo</button></article>`).join('');
-    const interviews = home.proximas_entrevistas.map(e => `<article class="home-item"><div><p class="home-item__title">${esc(TalentixFormato.dataHora(e.DataHora))}</p><p class="home-item__meta">${esc(e.NomeCandidato)} · ${esc(e.TituloVaga)}${e.LocalOuLink ? ' · ' + esc(e.LocalOuLink) : ''}</p></div><button type="button" class="btn btn-secondary btn-small" data-processo="${esc(e.ID_Candidaturas)}">Abrir</button></article>`).join('');
     const stalled = home.candidatos_parados.map(c => `<article class="home-item"><div><p class="home-item__title">${esc(c.NomeCandidato)}</p><p class="home-item__meta">${esc(c.NomeEtapa)} desde ${esc(TalentixFormato.data(c.EntradaEm))} · ${esc(c.TituloVaga)}</p></div><a class="btn btn-secondary btn-small" href="ats.html?vaga=${encodeURIComponent(c.ID_Vagas)}&candidatura=${encodeURIComponent(c.ID_Candidaturas)}">Mover no ATS</a></article>`).join('');
-    const tasks = home.minhas_tarefas.map(t => `<article class="home-item"><div><p class="home-item__title">${esc(t.Titulo)}</p><p class="home-item__meta">Criada em ${esc(TalentixFormato.data(t.CriadoEm))}</p></div></article>`).join('');
     const jobsBySituation = home.vagas_por_situacao.length ? `<ul class="home-chips">${home.vagas_por_situacao.map(v => `<li><strong>${esc(v.total)}</strong> ${esc(v.Descricao)}</li>`).join('')}</ul>` : emptyLine('Nenhuma vaga cadastrada ainda.');
-    const blocks = [
+    const principal = [
+      section('Para fazer hoje', tarefasHtml, `<span class="home-item__meta">${plural(todo.length, 'item', 'itens')}</span>`),
       section('Candidaturas recentes', recent || emptyLine('Nenhuma candidatura recebida ainda.'), '<button type="button" class="btn-link" data-ir-aba="candidaturas">Ver todos</button>'),
-      section('Entrevistas da semana', interviews || emptyLine('Nenhuma entrevista nos próximos 7 dias.'), '<a class="btn-link" href="central.html">Agenda</a>'),
-      section('Parados há mais de 7 dias', stalled || emptyLine('Nenhum candidato parado. Bom trabalho!'), '<a class="btn-link" href="ats.html">Abrir pipeline</a>'),
     ];
-    if (role === 'recrutador') blocks.unshift(section('Minhas tarefas', tasks || emptyLine('Nenhuma tarefa pendente para você.')));
-    blocks.push(section('Vagas por situação', jobsBySituation + '<p class="home-relatorio">Relatório de todas as vagas: <button type="button" class="btn-link" data-relatorio-geral="csv">CSV</button> <button type="button" class="btn-link" data-relatorio-geral="pdf">PDF</button></p>', '<button type="button" class="btn-link" data-ir-aba="vagas">Gerenciar vagas</button>'));
+    const lateral = [
+      section('Próximas entrevistas', interviews || emptyLine('Nenhuma entrevista nos próximos 7 dias.'), '<a class="btn-link" href="central.html?aba=agenda">Agenda</a>'),
+      stalled ? section('Parados há mais de 7 dias', stalled, '<a class="btn-link" href="ats.html">Abrir pipeline</a>') : '',
+      section('Vagas por situação', jobsBySituation + '<p class="home-relatorio">Relatório de todas as vagas: <button type="button" class="btn-link" data-relatorio-geral="csv">CSV</button> <button type="button" class="btn-link" data-relatorio-geral="pdf">PDF</button></p>', '<button type="button" class="btn-link" data-ir-aba="vagas">Gerenciar vagas</button>'),
+    ];
     const passos = await primeirosPassos(Number(data.vagas_publicadas) || 0);
-    if (passos) blocks.unshift(passos);
-    $('#inicioEmpresa').innerHTML = blocks.join('');
+    if (passos) principal.unshift(passos);
+    $('#inicioEmpresa').innerHTML = `<div class="home-coluna">${principal.join('')}</div><div class="home-coluna home-coluna--lado">${lateral.join('')}</div>`;
   }
   document.querySelector('main').addEventListener('click', run(async event => {
     const goTo = event.target.closest('[data-ir-aba]');
     if (goTo) { document.querySelector(`.nav-item[data-tab="${goTo.dataset.irAba}"]`)?.click(); return; }
+    const link = event.target.closest('#inicioEmpresa [data-href]');
+    if (link) { window.location.assign(link.dataset.href); return; }
+    if (event.target.closest('#inicioCriarVaga')) { document.querySelector('.nav-item[data-tab="vagas"]')?.click(); $('#novaVaga').click(); return; }
     const relatorio = event.target.closest('[data-relatorio-geral]');
     if (relatorio) { await baixarRelatorio(relatorio.dataset.relatorioGeral); return; }
     const process = event.target.closest('#inicioEmpresa [data-processo]');
@@ -249,7 +266,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#filtroStatusEmpresa').innerHTML = '<option value="">Todos os status</option>' + status.map(s => `<option value="${esc(s.ID_Status_Candidatura)}">${esc(s.Descricao)}</option>`).join('');
     const nomeEmpresa = company.NomeFantasia || company.RazaoSocial || 'sua empresa';
     $('#tituloInicio').textContent = `Olá, ${String(user.Nome || '').split(' ')[0] || 'tudo bem'}`;
-    $('#subtituloInicio').textContent = `O que pede atenção hoje em ${nomeEmpresa}.`;
+    const hoje = new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'long'});
+    $('#subtituloInicio').textContent = `${nomeEmpresa} · ${hoje}`;
     $('#userName').textContent = user.Nome; $('#userAvatar').textContent = user.Nome.charAt(0); $('#tituloEmpresa').textContent = company.NomeFantasia || company.RazaoSocial;
     const btnModoAdmin = $('#btnModoAdmin');
     const adminEmModoUsuario = user.tipo_principal === 'administrador' && user.modo_usuario;
