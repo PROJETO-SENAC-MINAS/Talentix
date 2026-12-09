@@ -38,6 +38,10 @@ python/uploads/curriculos/*
 !python/uploads/fotos/.gitkeep
 !python/uploads/logos/.gitkeep
 !python/uploads/curriculos/.gitkeep
+# Anexos das conversas e certificados enviados pelos usuários também ficam fora do Git.
+python/uploads/comunicacao/*
+python/uploads/certificados/*
+!python/uploads/certificados/.gitkeep
 python/uploads/curriculos~*
 
 # Compatibilidade caso UPLOAD_DIR seja apontado para a raiz.
