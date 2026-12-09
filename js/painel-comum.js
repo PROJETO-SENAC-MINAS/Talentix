@@ -31,6 +31,8 @@ window.Talentix = (() => {
     document.querySelectorAll('.nav-item[data-tab]').forEach(button => button.addEventListener('click', () => {
       document.querySelectorAll('.nav-item, .tab-panel').forEach(el => el.classList.remove('active'));
       button.classList.add('active'); $(`#tab-${button.dataset.tab}`)?.classList.add('active');
+      document.querySelectorAll('.segmentos [data-ir-aba]').forEach(s => s.toggleAttribute('aria-current', s.dataset.irAba === button.dataset.tab));
+      document.querySelectorAll('.segmentos [data-ir-aba][aria-current]').forEach(s => s.setAttribute('aria-current', 'page'));
       mostrarItemAtivo();
       Promise.resolve(onChange(button.dataset.tab)).catch(error => toast(error.message, true));
     }));
@@ -44,6 +46,11 @@ window.Talentix = (() => {
     if (botao) botao.click();
     return !!botao;
   }
+  // Abas em forma de segmentos (ex.: Candidatos e processos): trocam a aba do menu.
+  document.addEventListener('click', event => {
+    const seg = event.target.closest('.segmentos button[data-ir-aba]');
+    if (seg) document.querySelector(`.nav-item[data-tab="${seg.dataset.irAba}"]`)?.click();
+  });
   function bindLogout() { $('#btnLogout')?.addEventListener('click', async () => { try { await api('/auth/logout', {method:'POST'}); localStorage.removeItem('talentix_organizacao'); window.location.assign('login.html'); } catch(error) { toast(error.message, true); } }); }
   async function notifications() {
     const target = $('#listaNotificacoes'); if (!target) return;

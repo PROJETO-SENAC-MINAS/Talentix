@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png">
     <title>Painel da empresa — Talentix</title>
-    <link rel="stylesheet" href="../css/painel.css?v=20261218">
-    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261218">
-  <link rel="stylesheet" href="../css/identidade.css?v=20261218">
+    <link rel="stylesheet" href="../css/painel.css?v=20261219">
+    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261219">
+  <link rel="stylesheet" href="../css/identidade.css?v=20261219">
   </head>
 
   <body data-painel="empresa">
@@ -96,8 +96,17 @@
         </section>
         <section class="tab-panel" id="tab-candidaturas">
           <header class="content__header">
-            <h1>Candidatos</h1>
+            <div>
+              <h1>Candidatos e processos</h1>
+              <p class="content__sub">Acompanhe cada pessoa, da candidatura à contratação.</p>
+            </div>
           </header>
+          <nav class="segmentos" aria-label="Formas de ver candidatos e processos">
+            <a class="segmentos__item" href="ats.html?aba=pipeline">Pipeline</a>
+            <span class="segmentos__item" aria-current="page">Lista</span>
+            <a class="segmentos__item" href="ats.html?aba=scorecards">Avaliações</a>
+            <a class="segmentos__item" href="ats.html?aba=talentos">Banco de talentos</a>
+          </nav>
           <div class="grid-2 filters-row">
             <div class="field">
               <label for="filtroVagaEmpresa">Vaga</label>
@@ -286,7 +295,7 @@
         <button class="btn btn-primary" type="submit">Enviar mensagem</button>
       </form>
     </dialog>
-    <script src="../js/config.js?v=20261218"></script><script src="../js/painel-comum.js?v=20261218"></script><script src="../js/dashboard-empresa.js?v=20261218"></script><script src="../js/seguranca-conta.js?v=20261218"></script> <script src="../js/acessibilidade.js?v=20261218"></script>
-  <script src="../js/ajudante.js?v=20261218"></script>
+    <script src="../js/config.js?v=20261219"></script><script src="../js/painel-comum.js?v=20261219"></script><script src="../js/dashboard-empresa.js?v=20261219"></script><script src="../js/seguranca-conta.js?v=20261219"></script> <script src="../js/acessibilidade.js?v=20261219"></script>
+  <script src="../js/ajudante.js?v=20261219"></script>
   </body>
 </html>
