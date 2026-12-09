@@ -263,5 +263,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#recrUsuario').value = user.ID_Usuarios;
     if (user.tipo_usuario === 'recrutador') { document.querySelectorAll('[data-responsavel]').forEach(el=>el.hidden=true); $('#formEmpresa').querySelectorAll('input,textarea').forEach(el=>el.readOnly=true); }
     await Promise.all([loadMetrics(),loadJobs()]);
+    Talentix.abrirAbaDaUrl();
   } catch(error) { toast(error.message, true); }
 });

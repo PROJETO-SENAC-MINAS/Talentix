@@ -105,6 +105,13 @@ FastAPI com schemas Pydantic e SQL.
   `js/painel-comum.js`); perfil em modo de leitura (`js/perfil-secoes.js`); detalhe da vaga e
   edição do administrador em painel lateral no computador. Os testes abrem abas e seções com
   `web-tests/abrir-aba.cjs`.
+- Funções que o backend ainda guarda em dois lugares foram unificadas só na tela (lote 6):
+  a aba "Equipe" do painel da empresa reúne quem conduz entrevistas (tabela `Recrutadores`) e
+  leva às permissões e convites da central (`Org_Membros`); no processo, a seção "Etapas que o
+  candidato vê" (`/candidaturas/{id}/etapas`) fica separada das etapas internas do pipeline
+  (ATS). Análise de IA: o candidato usa `/analises-ia` e a empresa, `/inteligencia/analises`, cada
+  um num só lugar. Qualquer painel abre uma aba pelo endereço com `?aba=nome`
+  (`Talentix.abrirAbaDaUrl`).
 
 ## Ambientes, logs e rastreabilidade
 

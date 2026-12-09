@@ -35,6 +35,15 @@ window.Talentix = (() => {
       Promise.resolve(onChange(button.dataset.tab)).catch(error => toast(error.message, true));
     }));
   }
+  // Abre a aba pedida no endereço (?aba=equipe), se ela existir e estiver visível; usa o parâmetro uma vez só.
+  function abrirAbaDaUrl() {
+    const url = new URL(location.href), aba = url.searchParams.get('aba');
+    if (!aba) return false;
+    url.searchParams.delete('aba'); history.replaceState(null, '', url);
+    const botao = [...document.querySelectorAll('.nav-item[data-tab]')].find(b => b.dataset.tab === aba && !b.hidden);
+    if (botao) botao.click();
+    return !!botao;
+  }
   function bindLogout() { $('#btnLogout')?.addEventListener('click', async () => { try { await api('/auth/logout', {method:'POST'}); localStorage.removeItem('talentix_organizacao'); window.location.assign('login.html'); } catch(error) { toast(error.message, true); } }); }
   async function notifications() {
     const target = $('#listaNotificacoes'); if (!target) return;
@@ -186,5 +195,5 @@ window.Talentix = (() => {
   decorateNav();
   montarMenuCelular();
   mostrarItemAtivo();
-  return {$, esc, safeUrl, api, toast, bindTabs, bindLogout, notifications, messages, conversation, bindCommunication, decorateNav};
+  return {$, esc, safeUrl, api, toast, bindTabs, abrirAbaDaUrl, bindLogout, notifications, messages, conversation, bindCommunication, decorateNav};
 })();

@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const organizations = await api('/organizacoes', {headers:{'X-Organization-ID':''}});
     user = await api('/auth/me', {headers:{'X-Organization-ID':''}});
     $('#centralUsuario').textContent = user.Nome + ' · ' + user.tipo_usuario;
+    if (['empresa','recrutador'].includes(user.tipo_usuario)) { $('#equipeRecrutadores').hidden = false; $('#equipeRecrutadoresLink').href = 'dashboard-' + user.tipo_usuario + '.html?aba=recrutadores'; }
     $('#voltarPainel').href = user.tipo_usuario === 'usuario' ? 'dashboard.html' : 'dashboard-' + (user.tipo_usuario === 'administrador' ? 'admin' : user.tipo_usuario) + '.html';
     let list = organizations;
     if (user.tipo_usuario === 'administrador') list = (await api('/empresas')).map(e => ({...e,Papel:'administrador'}));
@@ -56,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#formAgenda').hidden = !allowed('entrevistas'); $('#abrirAts').hidden = !allowed('ler'); $('#comEquipe').hidden = !allowed('comunicacao');
     $('#abrirAts').href = 'ats.html' + (user.tipo_usuario === 'administrador' ? '?empresa=' + encodeURIComponent(orgId()) : '');
     await loadProcesses();
-    document.querySelector('.nav-item[data-tab="processos"]').click();
+    if (!Talentix.abrirAbaDaUrl()) document.querySelector('.nav-item[data-tab="processos"]').click();
   }
   async function loadProcesses() {
     processes = (staff() || user.tipo_usuario === 'candidato') && (!staff() || allowed('ler')) ? await api('/comunicacao/candidaturas' + query()) : [];

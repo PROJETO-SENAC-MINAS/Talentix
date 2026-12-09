@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png">
     <title>Painel do recrutador — Talentix</title>
-    <link rel="stylesheet" href="../css/painel.css?v=20261214">
-    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261214">
-  <link rel="stylesheet" href="../css/identidade.css?v=20261214">
+    <link rel="stylesheet" href="../css/painel.css?v=20261215">
+    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261215">
+  <link rel="stylesheet" href="../css/identidade.css?v=20261215">
   </head>
 
   <body data-painel="recrutador">
@@ -115,8 +115,10 @@
         </section>
         <section class="tab-panel" id="tab-recrutadores">
           <header class="content__header">
-            <h1>Equipe de recrutamento</h1>
+            <h1>Equipe</h1>
+            <p class="hint">Tudo sobre a equipe fica aqui: quem conduz entrevistas e, na central, quem pode fazer o quê.</p>
           </header>
+          <h2 class="section-heading">Quem conduz entrevistas</h2>
           <div class="card" data-responsavel>
             <form id="formRecrutador">
               <div class="field">
@@ -132,6 +134,11 @@
             </form>
           </div>
           <div class="list" id="listaRecrutadores"></div>
+          <section class="card equipe-permissoes" aria-labelledby="equipePermissoesTitulo">
+            <h2 class="section-heading" id="equipePermissoesTitulo">Permissões e convites</h2>
+            <p>Convide pessoas por e-mail e escolha o papel de cada uma (o que ela pode ver e fazer).</p>
+            <a class="btn btn-secondary" href="central.html?aba=equipe">Gerenciar permissões e convites</a>
+          </section>
         </section>
         <section class="tab-panel" id="tab-notificacoes">
           <header class="content__header">
@@ -234,7 +241,8 @@
         <select id="processoStatus"></select>
         <button class="btn btn-primary" id="salvarStatus" type="button">Atualizar status</button>
       </div>
-      <h3 class="section-heading">Etapas</h3>
+      <h3 class="section-heading">Etapas que o candidato vê</h3>
+      <p class="hint">Aparecem no "Acompanhar" do candidato. As etapas internas do RH ficam no pipeline (ATS), no botão acima.</p>
       <div id="processoEtapas"></div>
       <form id="formEtapa">
         <div class="field">
@@ -277,7 +285,7 @@
         <button class="btn btn-primary" type="submit">Enviar mensagem</button>
       </form>
     </dialog>
-    <script src="../js/config.js?v=20261214"></script><script src="../js/painel-comum.js?v=20261214"></script><script src="../js/dashboard-empresa.js?v=20261214"></script><script src="../js/seguranca-conta.js?v=20261214"></script> <script src="../js/acessibilidade.js?v=20261214"></script>
-  <script src="../js/ajudante.js?v=20261214"></script>
+    <script src="../js/config.js?v=20261215"></script><script src="../js/painel-comum.js?v=20261215"></script><script src="../js/dashboard-empresa.js?v=20261215"></script><script src="../js/seguranca-conta.js?v=20261215"></script> <script src="../js/acessibilidade.js?v=20261215"></script>
+  <script src="../js/ajudante.js?v=20261215"></script>
   </body>
 </html>
