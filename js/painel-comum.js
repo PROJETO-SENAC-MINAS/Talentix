@@ -46,6 +46,9 @@ window.Talentix = (() => {
     if (botao) botao.click();
     return !!botao;
   }
+  // Menu "⋯" das linhas (details.row-menu): fecha ao clicar fora dele ou apertar Esc.
+  document.addEventListener('click', e => document.querySelectorAll('details.row-menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; }));
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; document.querySelectorAll('details.row-menu[open]').forEach(m => { m.open = false; m.querySelector('summary')?.focus(); }); });
   // Abas em forma de segmentos (ex.: Candidatos e processos): trocam a aba do menu.
   document.addEventListener('click', event => {
     const seg = event.target.closest('.segmentos button[data-ir-aba]');

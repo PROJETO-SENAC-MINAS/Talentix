@@ -219,9 +219,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const corpo=tabela.querySelector('tbody');
     if(corpo){new MutationObserver(rotular).observe(corpo,{childList:true});rotular();}
   });
-  // Fecha o menu "⋯" aberto ao clicar fora dele ou apertar Esc.
-  document.addEventListener('click',e=>document.querySelectorAll('details.row-menu[open]').forEach(m=>{if(!m.contains(e.target))m.open=false;}));
-  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;document.querySelectorAll('details.row-menu[open]').forEach(m=>{m.open=false;m.querySelector('summary')?.focus();});});
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.close)?.close()));
 
   $('#limparCurso').addEventListener('click',()=>{$('#formCursoAdmin').reset();$('#cursoId').value='';});

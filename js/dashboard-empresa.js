@@ -112,11 +112,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   }));
   async function loadJobs() {
     jobs = await api(`/vagas?id_empresa=${company.ID_Empresas}&apenas_publicadas=false`);
-    $('#listaVagasEmpresa').innerHTML = jobs.length ? jobs.map(v => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(v.Titulo)}</h2><p>${esc(v.Modalidade)} · ${esc(v.Localizacao)}</p><span class="badge">${esc(labels[v.ID_Status_Vaga])}</span></div><div class="list-item__actions"><button class="btn btn-secondary" data-editar="${esc(v.ID_Vagas)}">Editar</button>${v.ID_Status_Vaga !== 2 ? `<button class="btn btn-primary" data-acao="publicar" data-vaga="${esc(v.ID_Vagas)}">Publicar</button>` : `<button class="btn btn-secondary" data-acao="pausar" data-vaga="${esc(v.ID_Vagas)}">Pausar</button>`}${v.ID_Status_Vaga !== 4 ? `<button class="btn btn-secondary" data-acao="encerrar" data-vaga="${esc(v.ID_Vagas)}">Encerrar</button>` : ''}<button class="btn-link" data-relatorio="${esc(v.ID_Vagas)}" aria-label="Baixar relatório da vaga ${esc(v.Titulo)} (CSV)">Relatório</button><button class="btn-danger-ghost" data-acao="excluir" data-vaga="${esc(v.ID_Vagas)}">Excluir</button></div></article>`).join('') : '<p class="empty-state">Crie a primeira vaga da empresa.</p>';
+    desenharVagas();
     const selected = $('#filtroVagaEmpresa').value;
     $('#filtroVagaEmpresa').innerHTML = '<option value="">Todas as vagas</option>' + jobs.map(v => `<option value="${esc(v.ID_Vagas)}">${esc(v.Titulo)}</option>`).join('');
     $('#filtroVagaEmpresa').value = selected;
   }
+  // Lista de vagas no estilo do protótipo: abas por situação e linhas com as ações principais;
+  // encerrar, relatório e excluir ficam no menu "⋯".
+  let situacaoVagas = '';
+  const SITUACOES = [['', 'Todas'], ['2', 'Publicadas'], ['1', 'Rascunhos'], ['3', 'Pausadas'], ['4', 'Encerradas']];
+  function desenharVagas() {
+    const conta = id => jobs.filter(v => String(v.ID_Status_Vaga) === id).length;
+    $('#situacoesVagas').innerHTML = SITUACOES.filter(([id]) => !id || conta(id)).map(([id, nome]) => `<button type="button" class="segmentos__item" data-situacao="${id}"${id === situacaoVagas ? ' aria-current="page"' : ''}>${esc(nome)} <span class="segmentos__conta">${id ? conta(id) : jobs.length}</span></button>`).join('');
+    const lista = jobs.filter(v => !situacaoVagas || String(v.ID_Status_Vaga) === situacaoVagas);
+    $('#listaVagasEmpresa').innerHTML = lista.length ? lista.map(v => {
+      const menu = [v.ID_Status_Vaga !== 4 ? `<button type="button" class="row-menu__item" data-acao="encerrar" data-vaga="${esc(v.ID_Vagas)}">Encerrar vaga</button>` : '',
+        `<button type="button" class="row-menu__item" data-relatorio="${esc(v.ID_Vagas)}">Baixar relatório (CSV)</button>`,
+        `<button type="button" class="row-menu__item row-menu__item--perigo" data-acao="excluir" data-vaga="${esc(v.ID_Vagas)}">Excluir</button>`].join('');
+      return `<article class="list-item vaga-linha"><div class="list-item__main"><h2 class="list-item__heading">${esc(v.Titulo)}</h2><p>${[v.Localizacao, v.Modalidade].filter(Boolean).map(esc).join(' · ')}</p></div><span class="badge status-vaga-${Number(v.ID_Status_Vaga)}">${esc(labels[v.ID_Status_Vaga])}</span><div class="list-item__actions"><button type="button" class="btn btn-secondary btn-small" data-ver-candidatos="${esc(v.ID_Vagas)}">Ver candidatos</button><button class="btn btn-secondary btn-small" data-editar="${esc(v.ID_Vagas)}">Editar</button>${v.ID_Status_Vaga !== 2 ? `<button class="btn btn-primary btn-small" data-acao="publicar" data-vaga="${esc(v.ID_Vagas)}">Publicar</button>` : `<button class="btn btn-secondary btn-small" data-acao="pausar" data-vaga="${esc(v.ID_Vagas)}">Pausar</button>`}<details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Mais ações para ${esc(v.Titulo)}" title="Mais ações">⋯</summary><div class="row-menu__itens">${menu}</div></details></div></article>`;
+    }).join('') : `<p class="empty-state">${jobs.length ? 'Nenhuma vaga nesta situação.' : 'Crie a primeira vaga da empresa.'}</p>`;
+  }
+  $('#situacoesVagas').addEventListener('click', event => {
+    const b = event.target.closest('[data-situacao]'); if (!b) return;
+    situacaoVagas = b.dataset.situacao; desenharVagas();
+  });
   // Perguntas de triagem: editor simples de até 5 linhas (pergunta, tipo, obrigatória).
   const MAX_PERGUNTAS = 5;
   function linhaPergunta(p = {}, i = 0) {
@@ -194,6 +213,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   }));
   $('#listaVagasEmpresa').addEventListener('click', run(async event => {
     const button = event.target.closest('button'); if (!button) return;
+    if (button.dataset.verCandidatos) { button.closest('details')?.removeAttribute('open'); document.querySelector('.nav-item[data-tab="candidaturas"]')?.click(); $('#filtroVagaEmpresa').value = button.dataset.verCandidatos; $('#filtroVagaEmpresa').dispatchEvent(new Event('change')); return; }
+    button.closest('details.row-menu')?.removeAttribute('open');
     if (button.dataset.editar) { await editJob(jobs.find(v => v.ID_Vagas === button.dataset.editar)); return; }
     if (button.dataset.relatorio) { await baixarRelatorio('csv', button.dataset.relatorio); return; }
     if (!button.dataset.acao) return;
