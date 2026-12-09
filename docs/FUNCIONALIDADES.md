@@ -18,6 +18,11 @@ botão na tela nunca é a única proteção.
   ativas com opção de encerrar uma ou todas, e status da conta.
 - **Preferências:** modo escuro, alto contraste, texto ampliado e menos movimento. O
   botão "Acessibilidade" fica em todas as páginas.
+- **Tix, o ajudante:** o T do Talentix em 3D, com olhos, no canto da tela. Mostra uma dica
+  na primeira visita a cada página ou aba, responde às dúvidas comuns da tela (com "Mostrar
+  onde") e lista os campos que faltam quando um formulário dá erro. As respostas são fixas
+  (sem IA). Liga e desliga, junto com as dicas automáticas, no menu "Acessibilidade".
+- **Visual:** fonte Arial em todo o site e marca d'água com o T do Talentix no fundo das páginas.
 - **Mensagens e notificações:** conversa por processo seletivo e avisos dentro do site.
   O e-mail só é enviado quando o SMTP está configurado.
 - **Central de processos** (`html/central.html`): agenda, comunicação, orientações,

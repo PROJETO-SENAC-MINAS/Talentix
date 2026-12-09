@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC_FILES = {"/manifest.webmanifest", "/service-worker.js"}
-PUBLIC_DIRS = {"html", "css", "js", "icons", "fonts", "img"}
+PUBLIC_DIRS = {"html", "css", "js", "icons", "img"}
 
 
 class FrontendHandler(SimpleHTTPRequestHandler):
@@ -18,7 +18,6 @@ class FrontendHandler(SimpleHTTPRequestHandler):
         ".css": "text/css",
         ".js": "text/javascript",
         ".svg": "image/svg+xml",
-        ".woff2": "font/woff2",
     }
 
     def __init__(self, *args, **kwargs):
@@ -59,7 +58,7 @@ class FrontendHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: http://127.0.0.1:8000 http://localhost:8000; connect-src 'self' http://127.0.0.1:8000 http://localhost:8000; frame-src 'self' blob: http://127.0.0.1:8000 http://localhost:8000; object-src 'none'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: http://127.0.0.1:8000 http://localhost:8000; connect-src 'self' http://127.0.0.1:8000 http://localhost:8000; frame-src 'self' blob: http://127.0.0.1:8000 http://localhost:8000; object-src 'none'; worker-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
         )
         if urlsplit(self.path).path == "/service-worker.js":
             self.send_header("Service-Worker-Allowed", "/")

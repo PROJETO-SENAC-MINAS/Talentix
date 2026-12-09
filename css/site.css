@@ -1,10 +1,10 @@
-@import url('tokens.css?v=20261210');
+@import url('tokens.css?v=20261211');
 
 /* ============================================================
    Casca compartilhada do site público (cabeçalho, rodapé, botões, cookies).
    Usada pela página inicial e pelas páginas institucionais (contato, termos, privacidade).
    Sistema "Padrão 3d": base neutra quente, acento terracota só em ações e foco,
-   títulos em Newsreader, texto em Inter e profundidade 3D só onde ajuda.
+   Arial em todo o texto e profundidade 3D só onde ajuda.
    ============================================================ */
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}

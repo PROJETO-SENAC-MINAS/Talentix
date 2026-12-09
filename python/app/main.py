@@ -175,8 +175,6 @@ for router in (
     app.include_router(router)
 
 app.mount('/publico-estatico', StaticFiles(directory=Path(__file__).resolve().parents[2] / 'css'), name='publico-estatico')
-# Fontes próprias (css/fontes.css aponta para ../fonts) usadas pelas páginas públicas.
-app.mount('/fonts', StaticFiles(directory=Path(__file__).resolve().parents[2] / 'fonts'), name='fontes')
 # Ícones da marca (css/publico.css aponta para ../icons) usados no cabeçalho das páginas públicas.
 app.mount('/icons', StaticFiles(directory=Path(__file__).resolve().parents[2] / 'icons'), name='icones')
 

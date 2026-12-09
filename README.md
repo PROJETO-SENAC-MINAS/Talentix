@@ -111,7 +111,7 @@ isolamento de dados entre usuários e empresas testado automaticamente.
 
 ```text
 html/  css/  js/     site (uma página por tela)
-img/  icons/  fonts/ imagens, ícones do PWA e fontes locais
+img/  icons/         imagens e ícones do PWA
 python/              API FastAPI, workers, scripts de instalação e testes
 sql/                 banco completo e migrations
 web-tests/           testes no navegador (Playwright e Axe)

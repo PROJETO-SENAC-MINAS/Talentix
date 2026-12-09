@@ -1,0 +1,122 @@
+/* ============================================================
+   TALENTIX — marca d'água e Tix, o ajudante (aprovados em 08/12/2026).
+   Carregado em todas as páginas, depois das outras folhas.
+   - Marca d'água: o T do Talentix em ladrilho de 240 px no fundo da página,
+     bem clarinho (7% no claro, 5% no escuro). Cartões e painéis são opacos,
+     então ela só aparece nos espaços vazios. Some no alto contraste.
+   - Tix: o T em 3D, com olhos, no canto da tela (js/ajudante.js).
+   ============================================================ */
+
+/* ---------- Marca d'água ---------- */
+html body{background-image:url('../icons/marca-dagua.svg');background-size:240px 240px;background-repeat:repeat}
+html[data-theme="dark"] body{background-image:url('../icons/marca-dagua-escura.svg')}
+html[data-a11y-contrast="high"] body{background-image:none!important}
+@media print{html body{background-image:none}}
+
+/* ---------- Tix: posição ---------- */
+.tix{position:fixed;z-index:9990;right:20px;bottom:20px;width:70px;height:72px;--ox:0px;--oy:0px;font-family:var(--font-body,Arial,sans-serif)}
+.tix[hidden],.tix[data-oculto]{display:none}
+/* Nas páginas públicas a barra de acessibilidade fica no canto; o Tix fica logo acima dela (altura calculada em js/ajudante.js). */
+body:not([data-painel]):not(.candidate-dashboard) .tix{right:14px}
+/* Dentro de uma janela (dialog) aberta, o Tix fica à esquerda, por cima do fundo escuro. */
+dialog .tix{left:20px;right:auto;bottom:20px}
+@media print{.tix{display:none}}
+
+/* ---------- Tix: desenho ---------- */
+.tix__btn{position:relative;display:block;width:70px;height:72px;min-height:0;padding:0;border:0;background:none;cursor:pointer;border-radius:16px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tix__pulo{position:absolute;left:7px;top:6px;width:56px;height:54px;transform-origin:50% 100%}
+.tix__flut{position:absolute;inset:0;animation:tix-flut 3.2s ease-in-out infinite alternate}
+.tix__cena{position:absolute;inset:0;perspective:240px;transition:transform .18s cubic-bezier(.2,.8,.3,1)}
+.tix__btn:hover .tix__cena{transform:scale(1.07)}
+.tix__btn:active .tix__cena{transform:scale(.94)}
+.tix__corpo{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(9deg) rotateY(-18deg);animation:tix-gira 7s ease-in-out infinite alternate}
+.tix__l,.tix__frente{position:absolute;inset:0;transform:translateZ(var(--z,0px))}
+.tix__l::before,.tix__l::after,.tix__frente::before,.tix__frente::after{content:"";position:absolute;background:var(--c)}
+.tix__l::before,.tix__frente::before{left:0;top:0;width:56px;height:23px;border-radius:7px}
+.tix__l::after,.tix__frente::after{left:17px;top:22px;width:22px;height:32px;border-radius:0 0 7px 7px}
+.tix__frente::before,.tix__frente::after{background:linear-gradient(160deg,#3F6B80 0%,#25495B 38%,#172B36 78%,#13242E 100%) 0 0/56px 54px no-repeat}
+.tix__frente::after{background-position:-17px -22px}
+.tix__frente::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.tix__olho{position:absolute;z-index:1;top:6px;left:14.5px;width:10px;height:12px;border-radius:50%;background:#FFFDF9;overflow:hidden;animation:tix-pisca 5.6s ease-in-out infinite;transform-origin:50% 60%}
+.tix__olho+.tix__olho{left:31.5px}
+.tix__olho i{position:absolute;left:2.75px;top:3.5px;width:4.5px;height:5.5px;border-radius:50%;background:#0B151B;transform:translate(var(--ox),var(--oy));transition:transform .14s ease-out}
+.tix__olho i::after{content:"";position:absolute;left:.6px;top:.6px;width:1.6px;height:1.6px;border-radius:50%;background:#fff}
+.tix__boca{position:absolute;z-index:1;left:23.5px;top:28px;width:9px;height:4px;border:2px solid #F1EDE3;border-top:0;border-radius:0 0 8px 8px;transition:all .16s ease-out}
+.tix__sob{position:absolute;z-index:1;top:2px;left:15px;width:9px;height:2px;border-radius:2px;background:#F1EDE3;opacity:0;transition:opacity .18s,transform .18s}
+.tix__sob+.tix__sob{left:32px}
+.tix__sombra{position:absolute;left:16px;right:16px;bottom:3px;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(23,22,20,.34),rgba(23,22,20,0));animation:tix-sombra 3.2s ease-in-out infinite alternate}
+html[data-theme="dark"] .tix__flut{filter:drop-shadow(0 0 1px rgba(241,237,227,.55))}
+html[data-theme="dark"] .tix__sombra{background:radial-gradient(closest-side,rgba(0,0,0,.7),rgba(0,0,0,0))}
+
+/* Expressões */
+.tix[data-humor="feliz"] .tix__olho{top:9px;height:6px;background:none;border:2.2px solid #FFFDF9;border-bottom:0;border-radius:6px 6px 0 0;animation:none}
+.tix[data-humor="feliz"] .tix__olho i{display:none}
+.tix[data-humor="feliz"] .tix__boca{left:22.5px;width:11px;height:6px;border:0;background:#F1EDE3;border-radius:0 0 10px 10px}
+.tix[data-humor="preocupado"] .tix__sob{opacity:1;transform:translateY(1px) rotate(-16deg)}
+.tix[data-humor="preocupado"] .tix__sob+.tix__sob{transform:translateY(1px) rotate(16deg)}
+.tix[data-humor="preocupado"] .tix__boca{top:30px;height:4px;border:0;border-top:2px solid #F1EDE3;border-radius:8px 8px 0 0}
+.tix[data-humor="fala"] .tix__boca{animation:tix-fala .2s ease-in-out 6 alternate}
+
+/* Animações de reação */
+.tix--pulo .tix__pulo{animation:tix-pula .7s cubic-bezier(.3,.7,.4,1)}
+.tix--pulo .tix__sombra{animation:tix-sombra-pulo .7s cubic-bezier(.3,.7,.4,1)}
+.tix--acena .tix__pulo{animation:tix-acena .9s ease-in-out}
+.tix--treme .tix__pulo{animation:tix-treme .42s ease-in-out}
+.tix--olha .tix__olho i{animation:tix-olha 2.6s ease-in-out}
+@keyframes tix-flut{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes tix-sombra{from{transform:scaleX(1);opacity:1}to{transform:scaleX(.8);opacity:.62}}
+@keyframes tix-gira{0%{transform:rotateX(11deg) rotateY(-28deg)}100%{transform:rotateX(6deg) rotateY(-8deg)}}
+@keyframes tix-pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes tix-fala{from{height:3px}to{height:6px;border-radius:0 0 8px 8px}}
+@keyframes tix-pula{0%{transform:none}15%{transform:scale(1.08,.9)}45%{transform:translateY(-14px) scale(.95,1.06)}70%{transform:translateY(0) scale(1.06,.94)}85%{transform:scale(.98,1.02)}100%{transform:none}}
+@keyframes tix-sombra-pulo{0%,100%{transform:none;opacity:1}45%{transform:scaleX(.55);opacity:.4}}
+@keyframes tix-acena{0%,100%{transform:none}20%{transform:rotate(-10deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+@keyframes tix-treme{0%,100%{transform:none}20%{transform:translateX(-3px) rotate(-3deg)}40%{transform:translateX(3px) rotate(3deg)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes tix-olha{0%,100%{transform:translate(0,0)}25%{transform:translate(-2.4px,-.4px)}55%{transform:translate(2.4px,-.4px)}80%{transform:translate(0,-2px)}}
+
+/* Movimento reduzido (do sistema ou do botão do site): o Tix fica parado. */
+html[data-reduced-motion="true"] .tix *,.tix--parado *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.tix *{animation:none!important;transition:none!important}}
+
+/* ---------- Balão ---------- */
+.tix__balao{position:absolute;bottom:calc(100% + 10px);right:0;width:min(300px,calc(100vw - 32px));max-height:var(--tix-max,60vh);overflow:auto;background:var(--panel,#fff);color:var(--text,#24211E);border:1px solid var(--border,#d8d2c8);border-radius:14px;box-shadow:0 12px 32px rgba(23,22,20,.18);padding:8px 14px 14px;font-size:14px;line-height:1.45;text-align:left;transform-origin:calc(100% - 32px) 100%;animation:tix-balao .2s cubic-bezier(.2,.8,.3,1)}
+.tix__balao[hidden]{display:none}
+.tix[data-lado="esq"] .tix__balao,dialog .tix .tix__balao{right:auto;left:0;transform-origin:32px 100%}
+@keyframes tix-balao{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+.tix__bh{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.tix__bh b{flex:1;font-size:13px;color:var(--accent-dark,var(--accent));letter-spacing:.02em}
+.tix__x{display:grid;place-items:center;width:36px;height:36px;min-height:36px;margin:-4px -10px -4px 0;border:0;background:none;border-radius:999px;color:var(--text-muted,#5f5850);cursor:pointer;font-size:20px;line-height:1}
+.tix__x:hover{background:var(--accent-soft,rgba(46,125,107,.12));color:var(--text)}
+.tix__q{font-weight:700;margin:0 0 4px}
+.tix__t{margin:0}
+.tix__acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tix__lista{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tix__lista button{display:block;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--border,#d8d2c8);border-radius:10px;background:var(--bg,#F8F5F0);color:var(--text);font:inherit;font-size:14px;line-height:1.3;text-align:left;cursor:pointer}
+.tix__lista button:hover{border-color:var(--accent);background:var(--accent-soft,rgba(46,125,107,.12))}
+.tix__rod{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:6px;border-top:1px solid var(--border,#d8d2c8);font-size:12px;color:var(--text-muted)}
+.tix__b{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:var(--texto-sobre-acento,#fff);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.tix__b--sec{background:transparent;color:var(--accent-dark,var(--accent))}
+.tix__b--link{border-color:transparent;background:transparent;color:var(--text-muted);padding:0 8px;font-weight:600}
+.tix__b:hover{filter:brightness(1.05)}
+.tix-alvo{outline:3px solid var(--accent)!important;outline-offset:3px;box-shadow:0 0 0 7px var(--accent-soft,rgba(46,125,107,.2))!important;animation:tix-alvo 1.2s ease-in-out 3}
+@keyframes tix-alvo{50%{box-shadow:0 0 0 2px var(--accent-soft,rgba(46,125,107,.2))}}
+.tix__voz{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Alto contraste: o Tix vira um T branco com olhos pretos. */
+html[data-a11y-contrast="high"] body .tix .tix__frente::before,html[data-a11y-contrast="high"] body .tix .tix__frente::after{background:#fff}
+html[data-a11y-contrast="high"] body .tix .tix__l{display:none}
+html[data-a11y-contrast="high"] body .tix .tix__olho{background-color:#000!important}
+html[data-a11y-contrast="high"] body .tix .tix__olho i{background:#fff}
+html[data-a11y-contrast="high"] body .tix .tix__boca{border-color:#000!important}
+html[data-a11y-contrast="high"] body .tix .tix__sob{background-color:#000!important}
+html[data-a11y-contrast="high"] body .tix .tix__balao{border:2px solid #fff}
+html[data-a11y-contrast="high"] body .tix .tix__b{background:#000;color:#ffeb66;border:2px solid #ffeb66}
+
+/* ---------- Telas estreitas ---------- */
+@media (max-width:767px){
+  .tix{right:12px;bottom:12px}
+  body:not([data-painel]):not(.candidate-dashboard) .tix{right:10px}
+}
+
+/* O rodapé dos painéis deixa o canto direito livre para o Tix. */
+html[data-tix="on"] .page-footer{padding-right:84px}

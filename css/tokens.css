@@ -4,7 +4,7 @@
    as páginas. Os demais arquivos CSS só consomem estas variáveis.
    O ícone da marca (T creme sobre marinho) mantém as cores originais.
    ============================================================ */
-@import url('marca.css?v=20261210');
+@import url('marca.css?v=20261211');
 
 :root{
   /* Cores — tema claro */
@@ -36,9 +36,9 @@
   --painel-borda:#4A443E;
   --painel-acento:#5FC4A8;
 
-  /* Tipografia */
-  --font-display:'Newsreader', Georgia, serif;
-  --font-body:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Tipografia: só Arial no site inteiro (decisão de 08/12/2026); sem fontes baixadas */
+  --font-display:Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  --font-body:Arial, 'Helvetica Neue', Helvetica, sans-serif;
 
   /* Espaços (base de 4 e 8) */
   --space-4:4px; --space-8:8px; --space-12:12px; --space-16:16px; --space-24:24px;

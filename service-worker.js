@@ -1,8 +1,8 @@
 /* Somente arquivos públicos do app. Nenhum dado, currículo, sessão ou resposta de API é armazenado. */
-const CACHE='talentix-shell-20261210';
+const CACHE='talentix-shell-20261211';
 // Base do site (/ ou /Talentix/ no WAMP): os caminhos abaixo são relativos a ela.
 const BASE=new URL('./',self.location).pathname;
-const SHELL=['html/offline.html','css/publico.css','css/tokens.css','css/marca.css','css/fontes.css','icons/talentix.svg','icons/talentix-maskable.svg'].map(p=>BASE+p);
+const SHELL=['html/offline.html','css/publico.css','css/tokens.css','css/marca.css','css/identidade.css','icons/marca-dagua.svg','icons/talentix.svg','icons/talentix-maskable.svg'].map(p=>BASE+p);
 // skipWaiting: a versão nova assume logo, inclusive no lugar de um worker antigo de outro projeto.
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('talentix-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
@@ -12,7 +12,7 @@ self.addEventListener('fetch',event=>{
   if(request.mode==='navigate'){
     event.respondWith(fetch(request).catch(()=>caches.match(BASE+'html/offline.html')));return;
   }
-  if(!url.pathname.startsWith(BASE)||!/^(css|js|icons|fonts)\/[a-zA-Z0-9._/-]+$/.test(url.pathname.slice(BASE.length)))return;
+  if(!url.pathname.startsWith(BASE)||!/^(css|js|icons)\/[a-zA-Z0-9._/-]+$/.test(url.pathname.slice(BASE.length)))return;
   // no-cache: sempre pergunta ao servidor se o arquivo mudou (o cache HTTP do navegador/Live Server não serve CSS/JS velho).
   event.respondWith(fetch(request,{cache:'no-cache'}).then(response=>{
     if(response.ok&&response.type==='basic'){

@@ -12,7 +12,6 @@ Talentix/
 ├── js/              comportamento das páginas; conversa com a API
 ├── img/             imagens usadas pela página inicial
 ├── icons/           logo e ícones do aplicativo instalável (PWA)
-├── fonts/           fontes Newsreader e Inter servidas localmente
 ├── python/          API FastAPI, workers, scripts de instalação e testes
 ├── sql/             banco completo e migrations incrementais
 ├── web-tests/       testes no navegador (Playwright + Axe)
@@ -30,7 +29,7 @@ Talentix/
 | `SECURITY.md` | Política de segurança: como relatar uma falha e o que é protegido. |
 | `LICENSE` | Aviso de direitos autorais: todos os direitos reservados, com o código público só para consulta e avaliação acadêmica. |
 | `CONTRIBUTING.md` | Como a equipe trabalha: branches, commits, testes e pull requests. |
-| `serve_frontend.py` | Servidor local do site na porta 5500. Só entrega `html/`, `css/`, `js/`, `img/`, `icons/` e `fonts/`, e nunca `.env`, Python ou SQL. Também aplica os cabeçalhos de segurança (CSP). |
+| `serve_frontend.py` | Servidor local do site na porta 5500. Só entrega `html/`, `css/`, `js/`, `img/`, e `icons/`, e nunca `.env`, Python ou SQL. Também aplica os cabeçalhos de segurança (CSP). |
 | `service-worker.js` | Service worker do PWA: guarda as páginas públicas para uso offline e mostra `offline.html` sem internet. Nunca guarda dados privados. |
 | `scripts/versionar-assets.py` | Sobe de uma vez o `?v=` de todo CSS/JS nos HTML e nos `@import`, e o nome do cache do service worker. Rode depois de mudar qualquer `.css` ou `.js`, para ninguém ver o visual antigo guardado no navegador. `--check` só confere. |
 | `manifest.webmanifest` | Nome, cores e ícones do aplicativo instalável. |
@@ -61,7 +60,6 @@ Talentix/
 | `tokens.css` | Variáveis de design usadas por todas as páginas (sistema "Padrão 3d"): cores, cores de status, fontes, raios e sombras. Inclui o modo escuro. |
 | `marca.css` | Identidade visual própria: logotipo (`.brand`), palco 3D (`.stage`, `.slab` com a letra T em camadas), cartões com inclinação e animações de entrada. Respeita "reduzir movimento". |
 | `site.css` | Base compartilhada pelas páginas públicas: botões, cabeçalho, menu móvel, rodapé e aviso de cookies. |
-| `fontes.css` | Declara as fontes locais de `fonts/`. |
 | `style.css` | Página inicial (importa `site.css`). |
 | `login.css` | Tela de login, cadastro e recuperação de senha, com painel 3D de apresentação. |
 | `institucional.css` | Contato, termos e privacidade: cabeçalho de página, sumário lateral e cartões de contato. |
@@ -72,6 +70,7 @@ Talentix/
 | `central.css` | Central de processos. |
 | `publico.css` | Páginas públicas geradas pela API (vagas e empresas) e tela offline. |
 | `acessibilidade.css` | Alto contraste, texto ampliado, foco visível e link "pular para o conteúdo". |
+| `identidade.css` | Marca d'água (o T do Talentix em ladrilho no fundo de todas as páginas, some no alto contraste) e o desenho do Tix, o ajudante. Carregado em todas as páginas. |
 
 ## `js/`: comportamento das páginas
 
@@ -80,6 +79,7 @@ Talentix/
 | `config.js` | Endereço da API e utilitários compartilhados: chamadas à API com CSRF, formatação de datas, campo de arquivo em português (com arrastar e soltar) e geração do arquivo `.ics` da agenda. |
 | `painel-comum.js` | Funções dos painéis: abas, menu, sair, avisos (toasts) e escape de HTML. |
 | `acessibilidade.js` | Botão "Acessibilidade" com alto contraste e texto ampliado; respeita a preferência do sistema por menos movimento. |
+| `ajudante.js` | Tix, o ajudante: o T em 3D, com olhos, no canto da tela. Dá uma dica na primeira visita a cada página ou aba, responde às dúvidas comuns da tela e avisa quais campos faltam quando um formulário dá erro. Conteúdo fixo, escrito à mão (sem IA). Liga e desliga no menu "Acessibilidade". |
 | `script.js` | Página inicial: menu no celular e aviso de cookies. |
 | `numeros-publicos.js` | Busca os números reais da plataforma para a página inicial e o login. |
 | `login.js` | Login, cadastros, recuperação de senha e redirecionamento por perfil. |
@@ -97,11 +97,11 @@ Talentix/
 | `marca.js` | Animações da identidade visual: entrada dos blocos ao rolar, inclinação 3D dos cartões e do palco. Não anima quando o usuário reduz o movimento. |
 | `pwa.js` | Registra o service worker e oferece a instalação do aplicativo. Remove service workers de outros projetos abertos antes no mesmo endereço (ex.: `localhost`). |
 
-## `img/`, `icons/` e `fonts/`
+## `img/` e `icons/`
 
 - `img/`: ícones das redes sociais do rodapé (`instagramIndex.png`, `githubIndex.png`).
-- `icons/`: logo do Talentix (quadrado marinho com o T creme) em SVG e PNG, usado como favicon, ícone do PWA e nos PDFs. A API também serve a pasta em `/icons` para as páginas públicas.
-- `fonts/`: Newsreader (títulos) e Inter (texto) em `woff2`. `LEIA-ME.md` explica a origem e a licença (SIL Open Font License).
+- `icons/`: logo do Talentix (quadrado marinho com o T creme) em SVG e PNG, usado como favicon, ícone do PWA e nos PDFs. A API também serve a pasta em `/icons` para as páginas públicas. `marca-dagua.svg` e `marca-dagua-escura.svg` são os ladrilhos da marca d'água (tema claro e escuro).
+- O site usa só a fonte Arial (decisão de 08/12/2026), que já vem no sistema; por isso não há pasta de fontes.
 
 ## `python/`: API e scripts
 
@@ -122,7 +122,7 @@ Talentix/
 | `Dockerfile` | Imagem da API usada pelo Docker Compose. |
 | `.env.example` | Modelo do `python/.env`, com os campos secretos vazios. |
 | `uploads/` | Pastas vazias (`.gitkeep`) onde a API grava fotos, logos, currículos e fotos de certificados. O conteúdo nunca vai para o Git. |
-| `app/assets/fontes/` | Newsreader e Inter em TTF estático, usados só nos PDFs (o ReportLab não lê `woff2`). `LEIA-ME.md` traz origem e licença. |
+| `app/assets/fontes/` | Newsreader e Inter em TTF estático, usados só nos PDFs gerados pela API. `LEIA-ME.md` traz origem e licença. |
 
 ### `python/app/`: a API
 

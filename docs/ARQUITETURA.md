@@ -96,7 +96,7 @@ FastAPI com schemas Pydantic e SQL.
 
 - `css/tokens.css` concentra cores, fontes, raios e sombras; as demais folhas usam essas variáveis.
 - `js/config.js` e `js/painel-comum.js` têm as funções compartilhadas; cada página tem o próprio script.
-- As fontes ficam em `fonts/`, então o site funciona sem internet (por exemplo, no laboratório).
+- O site usa só Arial, fonte do sistema: nada de fonte para baixar, então funciona sem internet (por exemplo, no laboratório).
 - O service worker guarda só páginas públicas; dados privados nunca vão para o cache.
 - Acessibilidade: navegação por teclado, foco visível, alto contraste, texto ampliado e respeito à preferência por menos movimento.
 
