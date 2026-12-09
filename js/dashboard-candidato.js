@@ -1200,15 +1200,28 @@ document.addEventListener('DOMContentLoaded', () => {
       : `<li>${escapeHtml(h.nome)}</li>`).join('')}</ul>`;
   }
 
-  // Logo da empresa (só arquivos servidos pela própria API) ou a inicial do nome.
+  // Logo da empresa: só arquivos servidos pela própria API; sem logo, usa a inicial do nome.
+  function logoEmpresaUrl(item) {
+    return /^\/uploads\/logos\/[a-f0-9]{64}\.png$/.test(item.LogoEmpresa || '') ? API_BASE_URL + item.LogoEmpresa : '';
+  }
+
   function empresaDaVagaHtml(vaga) {
     const nome = vaga.NomeEmpresa || '';
     if (!nome) return '';
-    const logo = /^\/uploads\/logos\/[a-f0-9]{64}\.png$/.test(vaga.LogoEmpresa || '') ? API_BASE_URL + vaga.LogoEmpresa : '';
+    const logo = logoEmpresaUrl(vaga);
     const marca = logo
       ? `<img class="job-card__logo" src="${escapeHtml(logo)}" alt="" width="32" height="32" loading="lazy">`
       : `<span class="job-card__logo job-card__logo--inicial" aria-hidden="true">${escapeHtml(nome.trim().charAt(0).toUpperCase())}</span>`;
     return `<p class="job-card__empresa">${marca}<span>${escapeHtml(nome)}</span></p>`;
+  }
+
+  // Mesma regra do logo, em tamanho maior, para o cartão de "Minhas candidaturas".
+  function marcaEmpresaHtml(item) {
+    const nome = (item.NomeEmpresa || '?').trim();
+    const logo = logoEmpresaUrl(item);
+    return logo
+      ? `<img class="application-card__marca" src="${escapeHtml(logo)}" alt="" width="44" height="44" loading="lazy">`
+      : `<span class="application-card__marca" aria-hidden="true">${escapeHtml(nome.charAt(0).toUpperCase())}</span>`;
   }
 
   function renderizarVagas(vagas) {
@@ -1424,6 +1437,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('')}</ol>`;
   }
 
+  let grupoCandidaturas = '';
+  $('#gruposCandidaturas')?.addEventListener('click', event => {
+    const b = event.target.closest('[data-grupo]'); if (!b) return;
+    grupoCandidaturas = b.dataset.grupo; carregarCandidaturas();
+  });
   async function carregarCandidaturas() {
     const container = $('#listaCandidaturas');
     container.innerHTML = '<p class="empty-state">Carregando suas candidaturas…</p>';
@@ -1435,20 +1453,33 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      container.innerHTML = candidaturas.map((c) => {
+      // Abas do protótipo: em andamento (até a etapa de entrevista) e encerradas.
+      const ativa = c => Number(c.ID_Status_Candidatura) <= 4;
+      const qtdAtivas = candidaturas.filter(ativa).length;
+      if (!grupoCandidaturas) grupoCandidaturas = qtdAtivas ? 'andamento' : 'encerradas';
+      $('#gruposCandidaturas').innerHTML = [['andamento', 'Em andamento', qtdAtivas], ['encerradas', 'Encerradas', candidaturas.length - qtdAtivas]]
+        .map(([id, nome, n]) => `<button type="button" class="segmentos__item" data-grupo="${id}"${id === grupoCandidaturas ? ' aria-current="page"' : ''}>${nome} <span class="segmentos__conta">${n}</span></button>`).join('');
+      const visiveis = candidaturas.filter(c => (grupoCandidaturas === 'andamento') === ativa(c));
+      if (!visiveis.length) { container.innerHTML = `<p class="empty-state">${grupoCandidaturas === 'andamento' ? 'Nenhuma candidatura em andamento.' : 'Nenhuma candidatura encerrada.'}</p>`; return; }
+      container.innerHTML = visiveis.map((c) => {
         const statusTexto = statusCandidaturaMap[c.ID_Status_Candidatura] || `Status ${c.ID_Status_Candidatura}`;
 
         return `
           <div class="list-item application-card">
             <div class="list-item__main">
-              <p class="list-item__title">${escapeHtml(c.TituloVaga)}</p>
-              <p class="list-item__sub">${[c.NomeEmpresa, c.ModalidadeVaga, c.LocalizacaoVaga].filter(Boolean).map(escapeHtml).join(' · ')}</p>
-              <p class="list-item__meta">Candidatura enviada em ${formatarData(c.CriadaEm)}</p>
+              <div class="application-card__topo">
+                ${marcaEmpresaHtml(c)}
+                <div class="application-card__titulo">
+                  <p class="list-item__title">${escapeHtml(c.TituloVaga)}</p>
+                  <p class="list-item__sub">${[c.NomeEmpresa, c.ModalidadeVaga, c.LocalizacaoVaga].filter(Boolean).map(escapeHtml).join(' · ')}</p>
+                  <p class="list-item__meta">Candidatura enviada em ${formatarData(c.CriadaEm)}</p>
+                </div>
+                <span class="badge status-${Number(c.ID_Status_Candidatura)}">${escapeHtml(statusTexto)}</span>
+              </div>
               ${linhaDoTempoCandidatura(Number(c.ID_Status_Candidatura), c.historico_status)}
               ${c.CurriculoUrl ? `<p class="list-item__meta"><a href="${escapeHtml(Talentix.safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Currículo anexado</a></p>` : '<p class="list-item__meta">Nenhum currículo anexado.</p>'}
             </div>
             <div class="list-item__actions">
-              <span class="badge status-${Number(c.ID_Status_Candidatura)}">${escapeHtml(statusTexto)}</span>
               <button class="btn btn-secondary" type="button" data-acompanhar="${escapeHtml(c.ID_Candidaturas)}">Etapas e entrevistas</button>
               <button class="btn btn-secondary" type="button" data-empresa-mensagem="${escapeHtml(c.ID_Usuario_Empresa)}" data-contexto="${escapeHtml(c.ID_Candidaturas)}">Mensagem à empresa</button>
               ${Number(c.ID_Status_Candidatura) <= 4 ? `<button class="btn-danger-ghost" type="button" data-cancelar-candidatura="${escapeHtml(c.ID_Candidaturas)}" data-titulo="${escapeHtml(c.TituloVaga)}">Cancelar candidatura</button>` : ''}
