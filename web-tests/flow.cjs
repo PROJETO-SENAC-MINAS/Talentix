@@ -1,6 +1,6 @@
 /* Fluxo de apresentação inteiro, com contas fictícias e MySQL da suíte de integração. */
 const {chromium} = require('playwright');
-const {audit} = require('./axe.cjs');const {abrirAba}=require('./abrir-aba.cjs');
+const {audit} = require('./axe.cjs');const {abrirAba,abrirFormulario}=require('./abrir-aba.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {spawnSync} = require('node:child_process');
@@ -61,11 +61,11 @@ async function test(name,fn) {
     await test('perfil concentra curriculo e formacao sem abas duplicadas',async()=> {
       await abrirAba(candidate,'perfil');
       assert.equal(await candidate.locator('.sidebar__nav [data-tab="curriculo"],.sidebar__nav [data-tab="formacao"]').count(),0);
-      assert.ok(await candidate.locator('#tab-perfil #formCurriculo').isVisible());assert.ok(await candidate.locator('#tab-perfil #formFormacao').isVisible());
-      assert.ok(await candidate.locator('#tab-perfil #formExperiencia').isVisible());assert.ok(await candidate.locator('#tab-perfil #listaCertificados').isVisible());
+      assert.ok(await candidate.locator('#tab-perfil #formCurriculo').isVisible());assert.ok(await candidate.locator('#tab-perfil [aria-controls="formFormacao"]').isVisible());
+      assert.ok(await candidate.locator('#tab-perfil [aria-controls="formExperiencia"]').isVisible());assert.ok(await candidate.locator('#tab-perfil #listaCertificados').isVisible());
     });
     await test('perfil candidato salva e reaparece apos recarregar',async()=> {
-      await candidate.locator('#pTituloProfissional').fill('Desenvolvedor Python');await candidate.locator('#pCidade').fill('Belo Horizonte');await candidate.locator('#pEstado').fill('MG');
+      await abrirFormulario(candidate,'#formPerfil');await candidate.locator('#pTituloProfissional').fill('Desenvolvedor Python');await candidate.locator('#pCidade').fill('Belo Horizonte');await candidate.locator('#pEstado').fill('MG');
       await submit(candidate,'#btnSalvarPerfil','/candidatos/','PUT');await candidate.reload();await candidate.waitForLoadState('networkidle');assert.equal(await candidate.locator('#pTituloProfissional').inputValue(),'Desenvolvedor Python');await abrirAba(candidate,'perfil');
     });
     await test('candidato registra habilidade pela interface',async()=> {
@@ -75,19 +75,19 @@ async function test(name,fn) {
     await test('perfil 2.0 tem preferencias, foto e completude automatica',async()=> {
       await candidate.locator('#completudeTexto').filter({hasText:'%'}).waitFor();
       const before=await candidate.locator('#completudeBarra').getAttribute('value');
-      await candidate.locator('[name="pModalidade"][value="remoto"]').check();await candidate.locator('[name="pContrato"][value="CLT"]').check();
-      await candidate.locator('#pSoftSkills').fill('Comunicação, Colaboração');await candidate.locator('#pPreferencias').fill('Tecnologia e trabalho remoto');await candidate.locator('#pResumo').fill('Apresentação profissional revisada pelo candidato.');await candidate.locator('#pPortfolio').fill('https://existing.example.com');
+      await abrirFormulario(candidate,'#formPerfil');await candidate.locator('[name="pModalidade"][value="remoto"]').check();await candidate.locator('[name="pContrato"][value="CLT"]').check();
+      await abrirFormulario(candidate,'#formPerfil');await candidate.locator('#pSoftSkills').fill('Comunicação, Colaboração');await candidate.locator('#pPreferencias').fill('Tecnologia e trabalho remoto');await candidate.locator('#pResumo').fill('Apresentação profissional revisada pelo candidato.');await candidate.locator('#pPortfolio').fill('https://existing.example.com');
       await submit(candidate,'#btnSalvarPerfil','/candidatos/','PUT');
       const image=spawnSync(process.env.TEST_PYTHON || 'python',['-c','from PIL import Image; from io import BytesIO; import sys; b=BytesIO(); Image.new("RGB",(20,20),"blue").save(b,"PNG"); sys.stdout.buffer.write(b.getvalue())']);assert.equal(image.status,0);
       await candidate.locator('#fotoArquivo').setInputFiles({name:'foto.png',mimeType:'image/png',buffer:image.stdout});await submit(candidate,'#formFoto button[type="submit"]','/foto-perfil');
       await candidate.locator('#fotoProfissional').waitFor({state:'visible'});await candidate.waitForFunction(old=>Number(document.querySelector('#completudeBarra').value)>Number(old),before);
-      assert.ok(await candidate.locator('#tab-perfil #formExperiencia').isVisible());assert.ok(await candidate.locator('#tab-perfil #formFormacao').isVisible());
+      assert.ok(await candidate.locator('#tab-perfil [aria-controls="formExperiencia"]').isVisible());assert.ok(await candidate.locator('#tab-perfil [aria-controls="formFormacao"]').isVisible());
     });
     await test('cursos projetos e idiomas editaveis na mesma tela',async()=> {
-      await candidate.locator('#itemTitulo').fill('Projeto de testes acessíveis');await candidate.locator('#itemUrl').fill('https://example.com/projeto');await submit(candidate,'#formItemProfissional button[type="submit"]','/itens');
+      await abrirFormulario(candidate,'#formItemProfissional');await candidate.locator('#itemTitulo').fill('Projeto de testes acessíveis');await candidate.locator('#itemUrl').fill('https://example.com/projeto');await submit(candidate,'#formItemProfissional button[type="submit"]','/itens');
       await candidate.locator('#listaItensProfissionais [data-editar-item]').first().click();await candidate.locator('#itemTitulo').fill('Projeto revisado');await submit(candidate,'#formItemProfissional button[type="submit"]','/itens-profissionais/','PUT');
       await candidate.locator('#listaItensProfissionais').filter({hasText:'Projeto revisado'}).waitFor();
-      await candidate.locator('#fTipo').selectOption('curso');
+      await abrirFormulario(candidate,'#formFormacao');await candidate.locator('#fTipo').selectOption('curso');
       await candidate.locator('#fCurso').fill('Curso complementar de testes');await candidate.locator('#fInstituicao').fill('SENAC');
       await candidate.locator('#fDescricao').fill('Detalhes do curso preservados');await candidate.locator('#fUrl').fill('https://example.com/curso');
       const course=await submit(candidate,'#btnAdicionarFormacao','/itens');assert.equal(course.Tipo,'curso');
@@ -135,7 +135,7 @@ async function test(name,fn) {
     let applicationId;
     await test('previa privada usa perfil salvo e versoes podem ser nomeadas sem alterar documentos',async()=> {
       const title=await candidate.locator('#pTituloProfissional').inputValue();
-      await candidate.locator('#pTituloProfissional').fill('Rascunho ainda não salvo');
+      await abrirFormulario(candidate,'#formPerfil');await candidate.locator('#pTituloProfissional').fill('Rascunho ainda não salvo');
       await candidate.locator('#visualizarPerfil').click();await candidate.locator('#modalPerfilSalvo[open]').waitFor();
       assert.ok((await candidate.locator('#previaPerfilSalvo').textContent()).includes(title));
       assert.ok(!(await candidate.locator('#previaPerfilSalvo').textContent()).includes('Rascunho ainda não salvo'));

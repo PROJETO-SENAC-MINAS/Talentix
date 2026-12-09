@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const {audit} = require('./axe.cjs');const {abrirAba}=require('./abrir-aba.cjs');
+const {audit} = require('./axe.cjs');const {abrirAba,abrirFormulario}=require('./abrir-aba.cjs');
 process.env.A11Y_REPORT = 'profile';
 const root = path.resolve(__dirname, '..');
 const out = process.env.TEST_RESULTS_DIR || path.join(root, 'test-results');
@@ -102,7 +102,7 @@ const fixture = {
       assert.equal(boxes[0].top, boxes[1].top, 'Pendências ficam lado a lado.');
       const photo = await page.locator('#formFoto').evaluate(form => ({
         gap:form.querySelector('button[type="submit"]').getBoundingClientRect().top - (form.querySelector('.file-picker') || form.querySelector('input')).getBoundingClientRect().bottom,
-        next:document.querySelector('#formPerfil').getBoundingClientRect().top - form.getBoundingClientRect().bottom,
+        next:form.nextElementSibling.getBoundingClientRect().top - form.getBoundingClientRect().bottom,
       }));
       assert.ok(photo.gap >= 16 && photo.next >= 20, 'Foto e próximo formulário têm espaço.');
       await page.locator('.page-footer').scrollIntoViewIfNeeded();
@@ -206,7 +206,7 @@ const fixture = {
       assert.equal(applied.length, beforeOld);
       await page.locator('#cancelarImportacaoCurriculo').click();
       extracted = structuredClone(fixture);
-      await page.locator('#pTituloProfissional').fill('Alteração ainda não salva');
+      await abrirFormulario(page,'#formPerfil');await page.locator('#pTituloProfissional').fill('Alteração ainda não salva');
       await page.locator('#visualizarPerfil').click();
       await page.locator('#modalPerfilSalvo[open]').waitFor();
       const estudos = page.locator('#previaPerfilSalvo section').filter({has:page.getByRole('heading',{name:'Formação acadêmica e cursos',exact:true})});

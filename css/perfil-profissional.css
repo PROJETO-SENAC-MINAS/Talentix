@@ -203,3 +203,13 @@ html[data-reduced-motion="true"] .cert-card:focus-within, html[data-reduced-moti
 html[data-reduced-motion="true"] .cert-card__thumb:hover img { transform: none; }
 html[data-reduced-motion="true"] dialog.cert-viewer[open] { animation: none; }
 html[data-a11y-contrast="high"] .cert-card, html[data-a11y-contrast="high"] .site-card { border-width: 2px; }
+
+/* Perfil em modo de leitura (redesign 2026, lote 3): os formulários grandes abrem por seção
+   (js/perfil-secoes.js) e os dados principais aparecem num resumo. */
+.perfil-secao__acoes{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.perfil-secao__acoes[hidden],.perfil-resumo__caixa[hidden]{display:none}
+.perfil-secao__form--aberto{padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);margin-bottom:16px}
+.perfil-resumo{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 20px;margin:12px 0 16px}
+.perfil-resumo div{min-width:0}
+.perfil-resumo dt{font-size:12px;font-weight:700;color:var(--text-muted);margin:0 0 2px}
+.perfil-resumo dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.45}
