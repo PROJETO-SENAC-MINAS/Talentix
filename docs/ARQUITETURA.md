@@ -99,6 +99,12 @@ FastAPI com schemas Pydantic e SQL.
 - O site usa só Arial, fonte do sistema: nada de fonte para baixar, então funciona sem internet (por exemplo, no laboratório).
 - O service worker guarda só páginas públicas; dados privados nunca vão para o cache.
 - Acessibilidade: navegação por teclado, foco visível, alto contraste, texto ampliado e respeito à preferência por menos movimento.
+- Redesign de 2026 (aprovado em 08/12/2026), feito em lotes sem mudar rotas nem banco:
+  marca d'água e Tix em `css/identidade.css` e `js/ajudante.js`; navegação com menu lateral
+  a partir de 768 px e barra de abas embaixo no celular (`montarMenuCelular` em
+  `js/painel-comum.js`); perfil em modo de leitura (`js/perfil-secoes.js`); detalhe da vaga e
+  edição do administrador em painel lateral no computador. Os testes abrem abas e seções com
+  `web-tests/abrir-aba.cjs`.
 
 ## Ambientes, logs e rastreabilidade
 
