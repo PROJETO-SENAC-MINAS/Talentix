@@ -11,3 +11,20 @@ meter{accent-color:var(--accent);border-radius:999px}
 meter::-webkit-meter-bar{background:var(--accent-soft);border:0;border-radius:999px;height:100%}
 meter::-webkit-meter-optimum-value,meter::-webkit-meter-suboptimum-value,meter::-webkit-meter-even-less-good-value{background:var(--accent);border-radius:999px}
 meter::-moz-meter-bar{background:var(--accent);border-radius:999px}
+
+/* Agenda (protótipo 2026): próximas por dia, data em bloco e "Anteriores" recolhidas */
+.agenda-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.agenda-topo h2{margin:0 0 4px}
+.agenda-dia{font-size:14px;font-weight:600;color:var(--text-muted);margin:24px 0 8px}
+.card.agenda-grupo{padding:4px 20px;margin:0}
+.agenda-item{display:flex;gap:16px;align-items:flex-start;padding:16px 0}
+.agenda-item+.agenda-item{border-top:1px solid var(--border)}
+.agenda-item__main{flex:1;min-width:0}
+.agenda-item__main p{margin:2px 0 0;overflow-wrap:anywhere}
+.agenda-item__topo{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.agenda-item__hora{font-weight:700}
+.agenda-item__meta{font-size:14px;color:var(--text-muted)}
+.agenda-item .list-item__actions{margin-top:10px}
+.agenda-anteriores{margin-top:24px}
+.agenda-anteriores>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.context-card[hidden]{display:none}

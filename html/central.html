@@ -3,8 +3,8 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png"><title>Central de processos — Talentix</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#171614">
-<link rel="stylesheet" href="../css/painel.css?v=20261222"><link rel="stylesheet" href="../css/central.css?v=20261222"><link rel="stylesheet" href="../css/acessibilidade.css?v=20261222">
-  <link rel="stylesheet" href="../css/identidade.css?v=20261222"></head>
+<link rel="stylesheet" href="../css/painel.css?v=20261223"><link rel="stylesheet" href="../css/central.css?v=20261223"><link rel="stylesheet" href="../css/acessibilidade.css?v=20261223">
+  <link rel="stylesheet" href="../css/identidade.css?v=20261223"></head>
 <body data-painel="central"><div class="app"><aside class="sidebar"><a class="sidebar__brand" href="index.html">Talentix</a>
 <nav class="sidebar__nav" aria-label="Central de processos">
 <button class="nav-item active" data-tab="processos" type="button">Meus processos</button>
@@ -28,8 +28,8 @@
 <div class="metric-grid" id="resumoCentral"></div><div id="processosCentral" class="list"></div><a class="btn btn-secondary" href="ats.html" id="abrirAts" hidden>Abrir pipeline e scorecards</a>
 <h3>Tarefas da equipe</h3><div id="tarefasCentral" class="list"></div></section>
 
-<section class="tab-panel" id="tab-agenda"><h2>Agenda de entrevistas</h2><p>O RH registra os horários definidos com o candidato. Os horários são exibidos com o fuso da entrevista.</p>
-<form id="formAgenda" class="card" hidden><h3>Registrar entrevista</h3><div class="grid-2">
+<section class="tab-panel" id="tab-agenda"><div class="agenda-topo"><div><h2>Agenda</h2><p>Entrevistas marcadas, com data, horário e local. Os horários seguem o fuso de cada entrevista.</p></div><button type="button" class="btn btn-primary" id="agendarEntrevista" aria-controls="formAgenda" aria-expanded="false" hidden>Agendar entrevista</button></div>
+<form id="formAgenda" class="card" hidden><h3>Agendar entrevista</h3><div class="grid-2">
 <div class="field"><label for="agendaProcesso">Processo</label><select id="agendaProcesso" required></select></div>
 <div class="field"><label for="agendaRecrutador">Recrutador</label><select id="agendaRecrutador" required></select></div>
 <div class="field"><label for="agendaData">Data e horário no fuso informado</label><input id="agendaData" type="datetime-local" required></div>
@@ -65,6 +65,6 @@
 <section class="tab-panel" id="tab-auditoria"><h2>Auditoria e moderação</h2><h3>Avaliações públicas pendentes</h3><div id="moderacaoCentral" class="list"></div><h3>Ações recentes</h3><div id="auditoriaCentral" class="list"></div></section>
 </main></div>
 <dialog id="dialogReagendar" aria-labelledby="reagendarTitulo"><div class="dialog-header"><h2 id="reagendarTitulo">Reagendar entrevista</h2><button type="button" id="fecharReagendar" aria-label="Fechar reagendamento">×</button></div><form id="formReagendar"><div class="field"><label for="reagendarData">Novo horário no fuso da entrevista</label><input id="reagendarData" type="datetime-local" required></div><p id="reagendarErro" role="alert"></p><button class="btn btn-primary" type="submit">Confirmar novo horário</button></form></dialog>
-<script src="../js/config.js?v=20261222"></script><script src="../js/painel-comum.js?v=20261222"></script><script src="../js/central.js?v=20261222"></script><script src="../js/pwa.js?v=20261222"></script><script src="../js/acessibilidade.js?v=20261222"></script>
-  <script src="../js/ajudante.js?v=20261222"></script>
+<script src="../js/config.js?v=20261223"></script><script src="../js/painel-comum.js?v=20261223"></script><script src="../js/central.js?v=20261223"></script><script src="../js/pwa.js?v=20261223"></script><script src="../js/acessibilidade.js?v=20261223"></script>
+  <script src="../js/ajudante.js?v=20261223"></script>
 </body></html>

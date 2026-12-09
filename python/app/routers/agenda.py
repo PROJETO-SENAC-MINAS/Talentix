@@ -46,10 +46,13 @@ async def listar(
 ):
     params = []
     query = """SELECT e.*,d.Fuso,d.DuracaoMin,d.Versao,v.Titulo,ca.ID_Usuarios AS CandidatoUsuario,
-        r.ID_Usuarios AS RecrutadorUsuario FROM Entrevistas e
+        r.ID_Usuarios AS RecrutadorUsuario,cu.Nome AS NomeCandidato,COALESCE(emp.NomeFantasia,emp.RazaoSocial) AS NomeEmpresa
+        FROM Entrevistas e
         JOIN Candidaturas c ON c.ID_Candidaturas=e.ID_Candidaturas
         JOIN Candidatos ca ON ca.ID_Candidatos=c.ID_Candidatos
+        JOIN Usuarios cu ON cu.ID_Usuarios=ca.ID_Usuarios
         JOIN Vagas v ON v.ID_Vagas=c.ID_Vagas
+        JOIN Empresas emp ON emp.ID_Empresas=v.ID_Empresas
         JOIN Recrutadores r ON r.ID_Recrutadores=e.ID_Recrutadores
         LEFT JOIN Agenda_Detalhes d ON d.ID_Entrevistas=e.ID_Entrevistas WHERE c.Ativo=1"""
     if s["tipo_usuario"] == "candidato":

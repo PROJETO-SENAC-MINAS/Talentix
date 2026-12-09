@@ -44,6 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (saved && list.some(o => o.ID_Empresas === saved)) $('#organizacao').value = saved;
     else if (['empresa','recrutador'].includes(user.tipo_usuario) && list.length) $('#organizacao').value = list[0].ID_Empresas;
     else localStorage.removeItem('talentix_organizacao');
+    // Sem organização (caso comum do candidato), o seletor não tem escolha a fazer: fica escondido.
+    document.querySelector('.context-card').hidden = !list.length;
     $('#navAuditoria').hidden = user.tipo_usuario !== 'administrador';
     await selectOrganization();
   }
@@ -54,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#papelAtivo').textContent = context ? roleNames[context.papel] + ' · ' + (context.empresa.NomeFantasia || context.empresa.RazaoSocial) : 'Dados e preferências do seu perfil pessoal';
     document.querySelectorAll('[data-permissao]').forEach(el => el.hidden = !allowed(el.dataset.permissao));
     document.querySelector('[data-tab="comunicacao"]').hidden = staff() && !allowed('comunicacao');
-    $('#formAgenda').hidden = !allowed('entrevistas'); $('#abrirAts').hidden = !allowed('ler'); $('#comEquipe').hidden = !allowed('comunicacao');
+    $('#agendarEntrevista').hidden = !allowed('entrevistas'); if (!allowed('entrevistas')) mostrarFormAgenda(false); $('#abrirAts').hidden = !allowed('ler'); $('#comEquipe').hidden = !allowed('comunicacao');
     $('#abrirAts').href = 'ats.html' + (user.tipo_usuario === 'administrador' ? '?empresa=' + encodeURIComponent(orgId()) : '');
     await loadProcesses();
     if (!Talentix.abrirAbaDaUrl()) document.querySelector('.nav-item[data-tab="processos"]').click();
@@ -81,8 +83,38 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadAgenda() {
     if (!staff() && user.tipo_usuario !== 'candidato') {$('#agendaLista').innerHTML = noData('Selecione uma organização para consultar a agenda.'); return;}
     interviews = await api('/agenda' + query());
-    $('#agendaLista').innerHTML = interviews.map(en => card(en.Titulo,date(en.DataHoraUtc,en.Fuso) + ' · ' + en.Fuso + ' · ' + en.DuracaoMin + ' min\n' + (en.LocalOuLink || '') + '\nStatus: ' + ({1:'Agendada',2:'Realizada',3:'Reagendada',4:'Cancelada'}[en.ID_Status_Entrevista] || en.ID_Status_Entrevista),
-      allowed('entrevistas') && [1,3].includes(en.ID_Status_Entrevista) ? ['reagendar','cancelar','realizar'].map(acao => `<button type="button" class="btn btn-secondary" data-interview="${esc(en.ID_Entrevistas)}" data-acao="${acao}">${acao === 'reagendar' ? 'Reagendar' : acao === 'cancelar' ? 'Cancelar' : 'Marcar realizada'}</button>`).join('') : '')).join('') || noData('Nenhuma entrevista registrada.');
+    const agora = Date.now();
+    const fim = en => new Date(en.DataHoraUtc).getTime() + en.DuracaoMin * 60000;
+    const proximas = interviews.filter(en => [1,3].includes(en.ID_Status_Entrevista) && fim(en) >= agora).sort((a, b) => new Date(a.DataHoraUtc) - new Date(b.DataHoraUtc));
+    const anteriores = interviews.filter(en => !proximas.includes(en));
+    // Próximas agrupadas por dia (como no protótipo); as demais ficam recolhidas em "Anteriores".
+    const grupos = new Map();
+    for (const en of proximas) { let dia = fmt(en, {weekday:'long', day:'2-digit', month:'long'}); dia = dia.charAt(0).toUpperCase() + dia.slice(1); grupos.set(dia, [...(grupos.get(dia) || []), en]); }
+    $('#agendaLista').innerHTML = (proximas.length
+      ? [...grupos].map(([dia, lista]) => `<h3 class="agenda-dia">${esc(dia)}</h3><div class="card agenda-grupo">${lista.map(entrevistaHtml).join('')}</div>`).join('')
+      : noData('Nenhuma entrevista marcada.'))
+      + (anteriores.length ? `<details class="agenda-anteriores"><summary>Anteriores e canceladas (${anteriores.length})</summary><div class="card agenda-grupo">${anteriores.map(entrevistaHtml).join('')}</div></details>` : '');
+  }
+  const STATUS_ENTREVISTA = {1:'Agendada',2:'Realizada',3:'Reagendada',4:'Cancelada',5:'Não compareceu'};
+  const fmt = (en, opcoes, ms = 0) => { try { return new Intl.DateTimeFormat('pt-BR', {...opcoes, timeZone: en.Fuso}).format(new Date(new Date(en.DataHoraUtc).getTime() + ms)); } catch { return ''; } };
+  function entrevistaHtml(en) {
+    const hora = {hour:'2-digit', minute:'2-digit'};
+    const status = Number(en.ID_Status_Entrevista);
+    const selo = status === 3 ? 'badge badge-warning' : [1].includes(status) ? 'badge' : 'badge badge-muted';
+    const quem = user.tipo_usuario === 'candidato' ? en.NomeEmpresa : en.NomeCandidato;
+    const fuso = en.Fuso === 'America/Sao_Paulo' ? 'horário de Brasília' : en.Fuso;
+    const acoes = allowed('entrevistas') && [1,3].includes(status) ? ['reagendar','cancelar','realizar'].map(acao => `<button type="button" class="btn btn-secondary btn-small" data-interview="${esc(en.ID_Entrevistas)}" data-acao="${acao}">${acao === 'reagendar' ? 'Reagendar' : acao === 'cancelar' ? 'Cancelar' : 'Marcar realizada'}</button>`).join('') : '';
+    return `<article class="agenda-item"><span class="data-tile" aria-hidden="true"><b>${esc(fmt(en, {day:'2-digit'}))}</b><span>${esc(fmt(en, {month:'short'}).replace('.', ''))}</span></span>
+      <div class="agenda-item__main"><div class="agenda-item__topo"><p class="agenda-item__hora">${esc(fmt(en, hora))} às ${esc(fmt(en, hora, en.DuracaoMin * 60000))}${en.Tipo ? ' · ' + esc(en.Tipo) : ''}</p><span class="${selo}">${esc(STATUS_ENTREVISTA[status] || status)}</span></div>
+      <p>${[quem, en.Titulo].filter(Boolean).map(esc).join(' · ')}</p>
+      <p class="agenda-item__meta">${esc(en.DuracaoMin)} min, ${esc(fuso)}${en.LocalOuLink ? ' · ' + esc(en.LocalOuLink) : ''}</p>
+      ${acoes ? `<div class="list-item__actions">${acoes}</div>` : ''}</div></article>`;
+  }
+  function mostrarFormAgenda(abrir) {
+    $('#formAgenda').hidden = !abrir;
+    $('#agendarEntrevista').setAttribute('aria-expanded', String(abrir));
+    $('#agendarEntrevista').textContent = abrir ? 'Fechar' : 'Agendar entrevista';
+    if (abrir) $('#agendaProcesso').focus();
   }
   async function loadTimeline() {
     if (!$('#comProcesso').value) {$('#timelineCentral').innerHTML = noData('Selecione um processo.');return;}
@@ -137,7 +169,8 @@ document.addEventListener('DOMContentLoaded', () => {
   on('#organizacao','change',selectOrganization); on('#atualizarCentral','click',()=>loadTab(document.querySelector('.nav-item.active[data-tab]')?.dataset.tab || 'processos'));
   on('#processosCentral','click',async event => {const b=event.target.closest('[data-conversar]');if(!b)return;$('#comProcesso').value=b.dataset.conversar;document.querySelector('[data-tab="comunicacao"]').click();await loadTimeline();});
   on('#tarefasCentral','click',async event=>{const b=event.target.closest('[data-task]');if(b){await send('/automacoes/tarefas/'+b.dataset.task+'/concluir','PATCH');await loadProcesses();}});
-  on('#formAgenda','submit',async()=>{await send('/agenda','POST',{id_candidatura:$('#agendaProcesso').value,id_recrutador:$('#agendaRecrutador').value,data_hora:$('#agendaData').value,fuso:$('#agendaFuso').value,duracao_min:+$('#agendaDuracao').value,tipo:$('#agendaTipo').value,local_ou_link:$('#agendaLocal').value.trim(),observacoes:$('#agendaNotas').value.trim(),chave:agendaKey});agendaKey=crypto.randomUUID();await loadAgenda();toast('Entrevista registrada.');});
+  on('#formAgenda','submit',async()=>{await send('/agenda','POST',{id_candidatura:$('#agendaProcesso').value,id_recrutador:$('#agendaRecrutador').value,data_hora:$('#agendaData').value,fuso:$('#agendaFuso').value,duracao_min:+$('#agendaDuracao').value,tipo:$('#agendaTipo').value,local_ou_link:$('#agendaLocal').value.trim(),observacoes:$('#agendaNotas').value.trim(),chave:agendaKey});agendaKey=crypto.randomUUID();mostrarFormAgenda(false);await loadAgenda();toast('Entrevista registrada.');});
+  $('#agendarEntrevista').addEventListener('click',()=>mostrarFormAgenda($('#formAgenda').hidden));
   on('#agendaLista','click',async event=>{const b=event.target.closest('[data-interview]');if(!b)return;const en=interviews.find(r=>r.ID_Entrevistas===b.dataset.interview);if(b.dataset.acao==='reagendar'){editing=en;$('#reagendarData').value='';$('#dialogReagendar').showModal();$('#reagendarData').focus();return;}if(!confirm('Confirmar: '+b.textContent+'?'))return;await send('/agenda/'+en.ID_Entrevistas,'PUT',{acao:b.dataset.acao,versao:en.Versao});await loadAgenda();});
   $('#fecharReagendar').onclick=()=>$('#dialogReagendar').close();
   on('#formReagendar','submit',async()=>{try{await send('/agenda/'+editing.ID_Entrevistas,'PUT',{acao:'reagendar',versao:editing.Versao,data_hora:$('#reagendarData').value,fuso:editing.Fuso});$('#dialogReagendar').close();await loadAgenda();}catch(e){$('#reagendarErro').textContent=e.message;throw e;}});
