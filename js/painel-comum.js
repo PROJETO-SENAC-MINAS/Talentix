@@ -60,15 +60,31 @@ window.Talentix = (() => {
     const records = await api('/notificacoes');
     target.innerHTML = records.length ? records.map(n => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(n.Titulo)}</h2><p>${esc(n.Mensagem)}</p></div>${n.Lida ? '<span class="badge">Lida</span>' : `<button class="btn btn-secondary" data-notificacao="${esc(n.ID_Notificacoes)}">Marcar como lida</button>`}</article>`).join('') : '<p class="empty-state">Nenhuma notificação.</p>';
   }
+  // Mensagens agrupadas por conversa (protótipo 2026): uma linha por pessoa, com a última
+  // mensagem, a data e quantas ainda não foram lidas. Abrir mostra a conversa inteira.
   async function messages() {
     const target = $('#listaMensagens'); if (!target) return;
     const records = await api('/mensagens');
-    target.innerHTML = records.length ? records.map(m => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(m.NomeRemetente || 'Mensagem recebida')}</h2><p>${esc(m.Conteudo)}</p><p>${esc(TalentixFormato.dataHora(m.EnviadaEm))}</p></div><button class="btn btn-secondary" data-responder="${esc(m.ID_Remetente)}" data-contexto="${esc(m.ID_Candidaturas || '')}" data-msg="${esc(m.ID_Mensagens)}">Responder</button></article>`).join('') : '<p class="empty-state">Nenhuma mensagem recebida.</p>';
+    const grupos = new Map();
+    records.forEach(m => {
+      const chave = m.ID_Remetente;
+      if (!grupos.has(chave)) grupos.set(chave, {ultima: m, naoLidas: []});
+      if (!m.Lida) grupos.get(chave).naoLidas.push(m.ID_Mensagens);
+    });
+    target.innerHTML = grupos.size ? [...grupos.values()].map(({ultima: m, naoLidas}) => {
+      const nome = m.NomeRemetente || 'Mensagem recebida';
+      return `<button type="button" class="conversa-linha${naoLidas.length ? ' conversa-linha--nova' : ''}" data-responder="${esc(m.ID_Remetente)}" data-contexto="${esc(m.ID_Candidaturas || '')}" data-msg="${esc(m.ID_Mensagens)}" data-msgs="${esc(naoLidas.join(','))}"><span class="conversa-linha__avatar" aria-hidden="true">${esc(nome.charAt(0).toUpperCase())}</span><span class="conversa-linha__texto"><span class="conversa-linha__topo"><strong>${esc(nome)}</strong><span class="conversa-linha__data">${esc(TalentixFormato.data(m.EnviadaEm))}</span></span><span class="conversa-linha__ultima">${esc(m.Conteudo)}</span></span>${naoLidas.length ? `<span class="conversa-linha__conta">${naoLidas.length}<span class="visually-hidden"> não ${naoLidas.length === 1 ? 'lida' : 'lidas'}</span></span>` : ''}<span class="visually-hidden">Responder</span></button>`;
+    }).join('') : '<p class="empty-state">Nenhuma mensagem recebida.</p>';
   }
+  let euMesmo = null;
   async function conversation(user, context) {
     $('#msgDestinatario').value = user; $('#msgContexto').value = context || '';
     const records = await api(`/mensagens/conversas/${encodeURIComponent(user)}`);
-    $('#conversa').innerHTML = records.map(m => `<p><strong>${esc(m.NomeRemetente || 'Usuário')}:</strong> ${esc(m.Conteudo)}</p>`).join('') || '<p>Inicie a conversa.</p>';
+    if (!euMesmo) euMesmo = await api('/auth/me').then(eu => eu.ID_Usuarios).catch(() => '');
+    const outro = records.find(m => m.ID_Remetente === user)?.NomeRemetente;
+    if ($('#modalMensagemTitulo')) $('#modalMensagemTitulo').textContent = outro ? `Conversa com ${outro}` : 'Conversa';
+    $('#conversa').innerHTML = records.map(m => { const minha = m.ID_Remetente === euMesmo; return `<div class="bolha${minha ? ' bolha--minha' : ''}"><p class="bolha__quem">${esc(minha ? 'Você' : (m.NomeRemetente || 'Usuário'))} · ${esc(TalentixFormato.dataHora(m.EnviadaEm))}</p><p class="bolha__texto">${esc(m.Conteudo)}</p></div>`; }).join('') || '<p class="empty-state">Inicie a conversa.</p>';
+    $('#conversa').scrollTop = $('#conversa').scrollHeight;
     $('#modalMensagem').showModal(); $('#msgConteudo').focus();
   }
   function bindCommunication() {
@@ -78,7 +94,12 @@ window.Talentix = (() => {
     });
     $('#listaMensagens')?.addEventListener('click', async event => {
       const button = event.target.closest('[data-responder]'); if (!button) return;
-      try { await api(`/mensagens/${button.dataset.msg}/marcar-lida`, {method:'PATCH'}); await conversation(button.dataset.responder, button.dataset.contexto); } catch(error) { toast(error.message, true); }
+      try {
+        const ids = (button.dataset.msgs || '').split(',').filter(Boolean);
+        await Promise.all(ids.map(id => api(`/mensagens/${id}/marcar-lida`, {method:'PATCH'})));
+        await conversation(button.dataset.responder, button.dataset.contexto);
+        if (ids.length) { button.classList.remove('conversa-linha--nova'); button.querySelector('.conversa-linha__conta')?.remove(); button.dataset.msgs = ''; }
+      } catch(error) { toast(error.message, true); }
     });
     $('#fecharMensagem')?.addEventListener('click', () => $('#modalMensagem').close());
     $('#formMensagem')?.addEventListener('submit', async event => {
