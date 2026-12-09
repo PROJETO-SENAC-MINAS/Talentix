@@ -93,7 +93,7 @@ em cada pedido. Se o vínculo for removido, o acesso termina na mesma hora.
 
 | Aba | O que dá para fazer |
 |---|---|
-| Início | Totais da plataforma e evolução semanal de cadastros e candidaturas. |
+| Início | Totais da plataforma, "Precisa de atenção" (denúncias abertas, empresas sem verificação e mensagens de contato novas, com atalho para cada aba) e evolução semanal de cadastros e candidaturas. Editar usuário ou empresa abre num painel lateral no computador. |
 | Usuários | Busca com filtros e paginação, edição, "Desativar acesso" (menu "⋯", com confirmação) e arquivamento, que mantém o histórico. |
 | Empresas | Mesmo padrão de usuários, para as empresas cadastradas. |
 | Denúncias | Denúncias feitas pelos usuários para moderação. |

@@ -34,6 +34,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#metricasAdmin').innerHTML = Object.entries(data).map(([k,v]) => '<div class="card metric"><span>' + esc(labels[k] || k) + '</span><strong>' + esc(v) + '</strong>' + (abas[k] ? '<button type="button" class="btn-link" data-ir-aba="' + abas[k] + '">Ver</button>' : '') + '</div>').join('');
   }
 
+  // Filas da moderação no Início (redesign 2026, lote 7): o que espera uma ação do administrador.
+  async function filas() {
+    const [painel, listaEmpresas, listaContatos] = await Promise.all([api('/dashboard/admin'), api('/admin/empresas?incluir_inativas=true'), api('/contato')]);
+    const itens = [
+      ['denuncias', 'Denúncias abertas', Number(painel.denuncias_abertas || 0)],
+      ['empresas', 'Empresas sem verificação', listaEmpresas.filter(e => !e.Verificada && e.Ativo !== false && e.Ativo !== 0).length],
+      ['contatos', 'Mensagens de contato novas', listaContatos.filter(c => !c.Lido).length],
+    ];
+    $('#filasAdminLista').innerHTML = itens.map(([aba, nome, total]) =>
+      '<li><span>' + esc(nome) + '</span><strong class="' + (total ? 'filas-admin__n--pendente' : '') + '">' + esc(total) + '</strong>' +
+      (total ? '<button type="button" class="btn-link" data-ir-aba="' + aba + '">Ver</button>' : '<span class="filas-admin__ok">Em dia</span>') + '</li>').join('');
+  }
+
   // Gráfico de barras simples (CSS), acompanhado de tabela para leitores de tela.
   async function evolucaoSemanal() {
     const semanas = await api('/dashboard/admin/semanal?semanas=8');
@@ -223,6 +236,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const modos = {recrutador:'Acessar painel do recrutador', empresa:'Acessar painel da empresa', candidato:'Acessar painel do candidato', usuario:'Acessar minha conta'};
     $('#btnModoUsuario').textContent = modos[user.tipo_alternativo] || 'Acessar outro perfil';
     $('#btnModoUsuario').disabled = false;
-    await Promise.all([metricas(),evolucaoSemanal(),carregarUsuarios()]);
+    await Promise.all([metricas(),evolucaoSemanal(),carregarUsuarios(),filas()]);
   }catch(error){toast(error.message,true);}
 });
