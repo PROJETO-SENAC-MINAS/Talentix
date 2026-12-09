@@ -161,22 +161,26 @@ window.Talentix = (() => {
 
     // As 4 primeiras abas visíveis ficam na barra; as outras vão para "Mais".
     const organizar = () => {
+      marcarSecundarias();
       const abas = [...nav.querySelectorAll('.nav-item')];
       const visiveis = abas.filter(item => !item.hidden);
       abas.forEach(item => item.classList.toggle('nav-item--extra', visiveis.indexOf(item) >= 4));
-      mais.hidden = !links.length && visiveis.length <= 4;
-      mais.classList.toggle('nav-mais--ativo', !!nav.querySelector('.nav-item--extra.active'));
+      // No celular "Mais" guarda o que passa de 4 abas; no computador, as abas secundárias.
+      const temSecundaria = visiveis.some(item => item.classList.contains('nav-item--secundario'));
+      mais.hidden = CELULAR.matches ? !links.length && visiveis.length <= 4 : !temSecundaria;
+      mais.classList.toggle('nav-mais--ativo', !!nav.querySelector(CELULAR.matches ? '.nav-item--extra.active' : '.nav-item--secundario.active'));
     };
     const abrir = aberto => {
       menu.classList.toggle('aberto', aberto);
       fundo.hidden = !aberto;
       mais.setAttribute('aria-expanded', String(aberto));
-      mais.querySelector('span').textContent = aberto ? 'Fechar' : 'Mais';
+      mais.querySelector('span').textContent = aberto ? (CELULAR.matches ? 'Fechar' : 'Menos') : 'Mais';
     };
     mais.addEventListener('click', () => {
       const aberto = !menu.classList.contains('aberto');
       abrir(aberto);
-      if (aberto) (nav.querySelector('.nav-item--extra:not([hidden])') || menu.querySelector('.sidebar__links a'))?.focus();
+      if (aberto && CELULAR.matches) (nav.querySelector('.nav-item--extra:not([hidden])') || menu.querySelector('.sidebar__links a'))?.focus();
+      else if (aberto) nav.querySelector('.nav-item--secundario:not([hidden])')?.focus();
     });
     fundo.addEventListener('click', () => abrir(false));
     menu.addEventListener('keydown', event => {
@@ -188,12 +192,125 @@ window.Talentix = (() => {
       abrir(false);
       setTimeout(organizar, 0);
     });
-    CELULAR.addEventListener('change', () => abrir(false));
+    CELULAR.addEventListener('change', () => { abrir(false); organizar(); });
     new MutationObserver(organizar).observe(nav, {childList:true, subtree:true, attributes:true, attributeFilter:['hidden', 'class']});
     organizar();
   }
+  // Computador (768 px ou mais): abas de uso menos frequente ficam em "Mais", no fim do menu.
+  // Notificações também abrem pelo sino e Segurança pelo menu da pessoa, na barra de cima.
+  const ABAS_SECUNDARIAS = ['notificacoes', 'recomendacoes', 'seguranca'];
+  function marcarSecundarias() {
+    document.querySelectorAll('.sidebar__nav .nav-item[data-tab]').forEach(item =>
+      item.classList.toggle('nav-item--secundario', ABAS_SECUNDARIAS.includes(item.dataset.tab)));
+  }
+
+  // Barra de cima dos painéis (a partir de 768 px): busca (quando o painel tem uma busca de verdade),
+  // sino com as notificações não lidas e o menu da pessoa (Segurança, Acessibilidade, Sair).
+  // Os botões só acionam o que já existe na página: abas, #btnLogout e o botão de acessibilidade.
+  const BUSCAS = {
+    candidato: {aba: 'vagas', campo: '#fvTitulo', form: '#formFiltroVagas', rotulo: 'Buscar vagas', dica: 'Buscar vagas, empresas ou palavras-chave'},
+    administrador: {aba: 'usuarios', campo: '#buscaUsuarios', rotulo: 'Buscar usuários', dica: 'Buscar usuários'},
+  };
+  function abrirAbaPorNome(aba) { document.querySelector(`.nav-item[data-tab="${aba}"]`)?.click(); }
+  function montarTopo() {
+    const main = document.querySelector('.app > main.content');
+    const painel = document.body.dataset.painel || (document.body.classList.contains('candidate-dashboard') ? 'candidato' : '');
+    if (!main || main.querySelector('.topo-painel') || !document.querySelector('.sidebar__nav')) return;
+    const svg = nome => `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[nome]}</svg>`;
+    const busca = BUSCAS[painel] && document.querySelector(BUSCAS[painel].campo) ? BUSCAS[painel] : null;
+    const topo = document.createElement('div');
+    topo.className = 'topo-painel';
+    topo.innerHTML = `${busca ? `<form class="topo-busca" role="search">${svg('lupa')}<label class="visually-hidden" for="topoBusca">${esc(busca.rotulo)}</label><input id="topoBusca" type="search" maxlength="200" placeholder="${esc(busca.dica)}" autocomplete="off"></form>` : '<span class="topo-painel__espaco"></span>'}
+      <div class="topo-painel__fim">
+        <button type="button" class="topo-sino" hidden aria-label="Notificações">${svg('sino')}<span class="topo-sino__conta" hidden></span></button>
+        <div class="topo-pessoa">
+          <button type="button" class="topo-pessoa__botao" aria-expanded="false" aria-controls="topoMenuPessoa"><span class="topo-pessoa__avatar" aria-hidden="true"></span><span class="topo-pessoa__nome"></span><svg class="topo-pessoa__seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="topo-pessoa__menu" id="topoMenuPessoa" hidden></div>
+        </div>
+      </div>`;
+    main.prepend(topo);
+
+    if (busca) topo.querySelector('.topo-busca').addEventListener('submit', event => {
+      event.preventDefault();
+      const termo = topo.querySelector('#topoBusca').value.trim();
+      abrirAbaPorNome(busca.aba);
+      const campo = document.querySelector(busca.campo);
+      campo.value = termo;
+      if (busca.form) document.querySelector(busca.form)?.requestSubmit();
+      else campo.dispatchEvent(new Event('input', {bubbles: true}));
+      campo.focus();
+    });
+
+    // Sino: só aparece se o painel tem a aba de notificações.
+    const sino = topo.querySelector('.topo-sino');
+    const contarNotificacoes = async () => {
+      if (!document.querySelector('.nav-item[data-tab="notificacoes"]')) return;
+      sino.hidden = false;
+      try {
+        const naoLidas = (await api('/notificacoes')).filter(n => !n.Lida).length;
+        const conta = sino.querySelector('.topo-sino__conta');
+        conta.hidden = !naoLidas; conta.textContent = naoLidas > 99 ? '99+' : String(naoLidas);
+        sino.setAttribute('aria-label', naoLidas ? `Notificações, ${naoLidas} não lidas` : 'Notificações');
+      } catch { /* sem sessão ou sem rede: o sino fica sem número */ }
+    };
+    sino.addEventListener('click', () => abrirAbaPorNome('notificacoes'));
+    contarNotificacoes();
+    document.querySelector('#listaNotificacoes')?.addEventListener('click', () => setTimeout(contarNotificacoes, 800));
+
+    // Nome e inicial vêm do cartão da pessoa no menu lateral, que cada painel preenche ao carregar.
+    const nome = document.querySelector('#userName'), avatar = document.querySelector('#userAvatar');
+    const copiarPessoa = () => {
+      const texto = (nome?.textContent || '').trim();
+      const primeiro = texto && !/carregando/i.test(texto) ? texto.split(/\s+/)[0] : '';
+      topo.querySelector('.topo-pessoa__nome').textContent = primeiro || 'Minha conta';
+      topo.querySelector('.topo-pessoa__avatar').textContent = (avatar?.textContent || primeiro.charAt(0) || '').trim().slice(0, 2) || '·';
+    };
+    copiarPessoa();
+    // Central e ATS não têm o cartão da pessoa: o nome vem da sessão.
+    if (!nome) api('/auth/me').then(eu => {
+      const primeiro = String(eu?.Nome || '').trim().split(/\s+/)[0];
+      if (!primeiro) return;
+      topo.querySelector('.topo-pessoa__nome').textContent = primeiro;
+      topo.querySelector('.topo-pessoa__avatar').textContent = primeiro.charAt(0);
+    }).catch(() => {});
+    [nome, avatar].filter(Boolean).forEach(el => new MutationObserver(copiarPessoa).observe(el, {childList: true, characterData: true, subtree: true}));
+
+    // Menu da pessoa: montado na hora de abrir, com o que existir na página.
+    const botao = topo.querySelector('.topo-pessoa__botao'), menu = topo.querySelector('.topo-pessoa__menu');
+    const fechar = (devolverFoco = false) => { menu.hidden = true; botao.setAttribute('aria-expanded', 'false'); if (devolverFoco) botao.focus(); };
+    const opcoes = () => {
+      const lista = [];
+      const perfil = document.querySelector('.nav-item[data-tab="perfil"]');
+      if (perfil) lista.push([perfil.textContent.trim() || 'Meu perfil', 'usuario', () => perfil.click()]);
+      if (document.querySelector('.nav-item[data-tab="seguranca"]')) lista.push(['Segurança da conta', 'escudo', () => abrirAbaPorNome('seguranca')]);
+      const a11y = document.querySelector('.a11y-toolbar__toggle');
+      if (a11y && !a11y.closest('[hidden]')) lista.push(['Acessibilidade', 'ideia', () => { a11y.click(); a11y.scrollIntoView({block: 'nearest'}); }]);
+      const modoAdmin = document.querySelector('#btnModoAdmin');
+      if (modoAdmin && !modoAdmin.hidden) lista.push([modoAdmin.textContent.trim(), 'voltar', () => modoAdmin.click()]);
+      const sair = document.querySelector('#btnLogout');
+      if (sair) lista.push(['Sair', 'voltar', () => sair.click()]);
+      return lista;
+    };
+    botao.addEventListener('click', () => {
+      if (!menu.hidden) { fechar(); return; }
+      const lista = opcoes();
+      menu.innerHTML = lista.map(([texto, icone], i) => `<button type="button" data-opcao="${i}">${svg(icone)}<span>${esc(texto)}</span></button>`).join('');
+      menu.onclick = event => { const b = event.target.closest('[data-opcao]'); if (!b) return; fechar(); lista[+b.dataset.opcao][2](); };
+      menu.hidden = false; botao.setAttribute('aria-expanded', 'true');
+      menu.querySelector('button')?.focus();
+    });
+    menu.addEventListener('keydown', event => {
+      const itens = [...menu.querySelectorAll('button')], atual = itens.indexOf(document.activeElement);
+      if (event.key === 'Escape') { event.preventDefault(); fechar(true); }
+      else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); itens[(atual + (event.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length]?.focus(); }
+    });
+    document.addEventListener('click', event => { if (!menu.hidden && !event.target.closest('.topo-pessoa')) fechar(); });
+  }
+
   decorateNav();
+  marcarSecundarias();
   montarMenuCelular();
+  montarTopo();
   mostrarItemAtivo();
   return {$, esc, safeUrl, api, toast, bindTabs, abrirAbaDaUrl, bindLogout, notifications, messages, conversation, bindCommunication, decorateNav};
 })();

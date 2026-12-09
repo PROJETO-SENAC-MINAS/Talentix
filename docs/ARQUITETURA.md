@@ -105,6 +105,10 @@ FastAPI com schemas Pydantic e SQL.
   `js/painel-comum.js`); perfil em modo de leitura (`js/perfil-secoes.js`); detalhe da vaga e
   edição do administrador em painel lateral no computador. Os testes abrem abas e seções com
   `web-tests/abrir-aba.cjs`.
+- Barra de cima dos painéis (a partir de 768 px, `montarTopo` em `js/painel-comum.js`): busca
+  (candidato: vagas; administrador: usuários), sino de notificações e menu da pessoa (perfil,
+  segurança, acessibilidade, sair). Notificações, desenvolvimento e segurança ficam em "Mais"
+  no menu lateral.
 - Funções que o backend ainda guarda em dois lugares foram unificadas só na tela (lote 6):
   a aba "Equipe" do painel da empresa reúne quem conduz entrevistas (tabela `Recrutadores`) e
   leva às permissões e convites da central (`Org_Membros`); no processo, a seção "Etapas que o
