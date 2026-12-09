@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const {chromium} = require('playwright');
-const {audit} = require('./axe.cjs');
+const {audit} = require('./axe.cjs');const {abrirAba}=require('./abrir-aba.cjs');
 process.env.A11Y_REPORT = 'dashboards';
 const root = path.resolve(__dirname, '..');
 const out = process.env.TEST_RESULTS_DIR || path.join(root, 'test-results');
@@ -94,7 +94,7 @@ async function checkLayout(page, name) {
         assert.equal(await page.locator('.sidebar a[href="ats.html"]').count(),1);
         const tabs = await page.locator('.nav-item[data-tab]').evaluateAll(items => items.map(el => el.dataset.tab));
         for (const tab of tabs) {
-          await page.locator('[data-tab="'+tab+'"]').click();
+          await abrirAba(page,tab);
           await page.locator('#tab-'+tab+'.active').waitFor();
           await checkLayout(page, role + '-' + tab + '-' + width);
           if (width === 390 || width === 1440) await audit(page, role + '-' + tab + '-' + width);
@@ -116,9 +116,9 @@ async function checkLayout(page, name) {
 
         if (role === 'administrador') {
           assert.equal(await page.locator('#btnModoUsuario').textContent(), 'Acessar painel do recrutador');
-          await page.locator('[data-tab="metricas"]').click();
+          await abrirAba(page,'metricas');
           await page.locator('#graficoSemanal table').waitFor({state:'attached'});
-          await page.locator('[data-tab="usuarios"]').click();
+          await abrirAba(page,'usuarios');
           await page.locator('[data-u-edit]').click();
           await page.locator('#modalUsuario[open]').waitFor();
           if (width === 390) await audit(page, 'admin-dialog');
@@ -149,10 +149,10 @@ async function checkLayout(page, name) {
             }
           }
         } else {
-          await page.locator('[data-tab="perfil"]').click();
+          await abrirAba(page,'perfil');
           assert.equal(await page.locator('#formEmpresa button[type="submit"]').isVisible(), role === 'empresa');
           assert.equal(await page.locator('#empresaNome').evaluate(el => el.readOnly), role === 'recrutador');
-          await page.locator('[data-tab="vagas"]').click();
+          await abrirAba(page,'vagas');
           await page.locator('#novaVaga').click();
           await page.locator('#modalVagaEmpresa[open]').waitFor();
           await page.locator('#vagaConfidencial').check();

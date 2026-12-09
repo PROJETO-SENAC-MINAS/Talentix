@@ -121,7 +121,70 @@ window.Talentix = (() => {
     const ativo = nav?.querySelector('.nav-item.active');
     if (nav && ativo && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = Math.max(0, ativo.offsetLeft - nav.offsetLeft - 16);
   }
+  // Celular (até 767 px): o menu vira uma barra embaixo com as 4 primeiras abas e "Mais".
+  // Os botões das abas são os mesmos do menu lateral (só muda o CSS); "Mais" mostra o resto.
+  const CELULAR = window.matchMedia('(max-width: 767px)');
+  function montarMenuCelular() {
+    const sidebar = document.querySelector('.app > .sidebar');
+    const nav = sidebar?.querySelector('.sidebar__nav');
+    if (!nav || sidebar.querySelector('.sidebar__menu')) return;
+    const menu = document.createElement('div');
+    menu.className = 'sidebar__menu';
+    nav.before(menu);
+    menu.append(nav);
+    const links = [...sidebar.querySelectorAll(':scope > a.nav-item')];
+    if (links.length) {
+      const grupo = document.createElement('div');
+      grupo.className = 'sidebar__links';
+      grupo.append(...links);
+      menu.append(grupo);
+    }
+    const mais = document.createElement('button');
+    mais.type = 'button';
+    mais.className = 'nav-mais';
+    mais.setAttribute('aria-expanded', 'false');
+    mais.innerHTML = '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span>';
+    menu.append(mais);
+    const fundo = document.createElement('div');
+    fundo.className = 'nav-fundo';
+    fundo.hidden = true;
+    menu.before(fundo);
+
+    // As 4 primeiras abas visíveis ficam na barra; as outras vão para "Mais".
+    const organizar = () => {
+      const abas = [...nav.querySelectorAll('.nav-item')];
+      const visiveis = abas.filter(item => !item.hidden);
+      abas.forEach(item => item.classList.toggle('nav-item--extra', visiveis.indexOf(item) >= 4));
+      mais.hidden = !links.length && visiveis.length <= 4;
+      mais.classList.toggle('nav-mais--ativo', !!nav.querySelector('.nav-item--extra.active'));
+    };
+    const abrir = aberto => {
+      menu.classList.toggle('aberto', aberto);
+      fundo.hidden = !aberto;
+      mais.setAttribute('aria-expanded', String(aberto));
+      mais.querySelector('span').textContent = aberto ? 'Fechar' : 'Mais';
+    };
+    mais.addEventListener('click', () => {
+      const aberto = !menu.classList.contains('aberto');
+      abrir(aberto);
+      if (aberto) (nav.querySelector('.nav-item--extra:not([hidden])') || menu.querySelector('.sidebar__links a'))?.focus();
+    });
+    fundo.addEventListener('click', () => abrir(false));
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.classList.contains('aberto')) { abrir(false); mais.focus(); }
+    });
+    // Escolher uma aba fecha o "Mais" (o clique do próprio painel troca a aba).
+    nav.addEventListener('click', event => {
+      if (!event.target.closest('.nav-item')) return;
+      abrir(false);
+      setTimeout(organizar, 0);
+    });
+    CELULAR.addEventListener('change', () => abrir(false));
+    new MutationObserver(organizar).observe(nav, {childList:true, subtree:true, attributes:true, attributeFilter:['hidden', 'class']});
+    organizar();
+  }
   decorateNav();
+  montarMenuCelular();
   mostrarItemAtivo();
   return {$, esc, safeUrl, api, toast, bindTabs, bindLogout, notifications, messages, conversation, bindCommunication, decorateNav};
 })();

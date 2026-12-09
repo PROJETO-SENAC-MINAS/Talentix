@@ -170,8 +170,10 @@
       if (raiz.parentElement !== dlg) dlg.appendChild(raiz);
       const r = dlg.getBoundingClientRect();
       if (innerWidth < 768 || r.left < 96) { raiz.dataset.oculto = '1'; if (S.modo) fechar(); }
-    } else if (raiz.parentElement !== d.body) {
-      d.body.appendChild(raiz);
+    } else {
+      if (raiz.parentElement !== d.body) d.body.appendChild(raiz);
+      // Com o "Mais" da barra de baixo aberto (celular), o Tix sai da frente.
+      if ($('.sidebar__menu.aberto')) { raiz.dataset.oculto = '1'; if (S.modo) fechar(); return; }
     }
     // Fora das janelas, o Tix fica acima do que estiver fixo no canto de baixo:
     // a barra de acessibilidade das páginas públicas (aberta ou fechada) e o aviso de cookies.
@@ -180,7 +182,7 @@
       const margem = innerWidth < 768 ? 12 : 20;
       let fundo = margem;
       const tix = raiz.getBoundingClientRect();
-      [$('.a11y-toolbar'), $('.cookie-banner.cookie-banner--visible')].forEach(el => {
+      [$('.a11y-toolbar'), $('.cookie-banner.cookie-banner--visible'), $('.sidebar__menu')].forEach(el => {
         if (!el || el.hidden || getComputedStyle(el).position !== 'fixed') return;
         const r = el.getBoundingClientRect();
         if (!r.width || r.right < tix.left - 8 || r.left > tix.right + 8) return;
@@ -371,8 +373,10 @@
     const cookie = $('.cookie-banner');
     if (cookie) new MutationObserver(posicionar).observe(cookie, { attributes: true, attributeFilter: ['class'] });
     // A barra de acessibilidade muda de altura ao abrir as opções ou ampliar o texto.
-    const barra = $('.a11y-toolbar');
-    if (barra && 'ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(posicionar)).observe(barra);
+    if ('ResizeObserver' in window) {
+      const medir = new ResizeObserver(() => requestAnimationFrame(posicionar));
+      [$('.a11y-toolbar'), $('.sidebar__menu')].forEach(el => el && medir.observe(el));
+    }
     addEventListener('talentix:preferences-changed', () => requestAnimationFrame(posicionar));
     trocouDeTela();
   }

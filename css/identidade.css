@@ -82,7 +82,7 @@ html[data-reduced-motion="true"] .tix *,.tix--parado *{animation:none!important;
 .tix__balao{position:absolute;bottom:calc(100% + 10px);right:0;width:min(300px,calc(100vw - 32px));max-height:var(--tix-max,60vh);overflow:auto;background:var(--panel,#fff);color:var(--text,#24211E);border:1px solid var(--border,#d8d2c8);border-radius:14px;box-shadow:0 12px 32px rgba(23,22,20,.18);padding:8px 14px 14px;font-size:14px;line-height:1.45;text-align:left;transform-origin:calc(100% - 32px) 100%;animation:tix-balao .2s cubic-bezier(.2,.8,.3,1)}
 .tix__balao[hidden]{display:none}
 .tix[data-lado="esq"] .tix__balao,dialog .tix .tix__balao{right:auto;left:0;transform-origin:32px 100%}
-@keyframes tix-balao{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes tix-balao{from{transform:translateY(6px) scale(.94)}to{transform:none}}
 .tix__bh{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 .tix__bh b{flex:1;font-size:13px;color:var(--accent-dark,var(--accent));letter-spacing:.02em}
 .tix__x{display:grid;place-items:center;width:36px;height:36px;min-height:36px;margin:-4px -10px -4px 0;border:0;background:none;border-radius:999px;color:var(--text-muted,#5f5850);cursor:pointer;font-size:20px;line-height:1}

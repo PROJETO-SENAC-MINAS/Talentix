@@ -86,6 +86,7 @@ npm test --prefix web-tests         # painéis, ATS e o fluxo completo
 | `ats-layout.cjs` | ATS: teclado, arrastar cartões, avaliação cega e comparação. |
 | `flow.cjs` | Fluxo da apresentação com candidato, empresa, recrutador e administrador. |
 | `ats-e2e.cjs`, `platform-e2e.cjs` | ATS e Central de ponta a ponta com API e MySQL reais. |
+| `abrir-aba.cjs` | Função usada pelos testes para abrir qualquer aba: no celular, abre "Mais" antes quando a aba não está na barra de baixo. |
 
 `npm test` precisa da API ligada a um banco descartável. O `flow.cjs` usa a conta de
 administrador do CI; em outro banco, informe `TEST_ADMIN_EMAIL` e `TEST_ADMIN_PASSWORD`

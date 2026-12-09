@@ -1,6 +1,6 @@
 /* Fluxo de apresentação inteiro, com contas fictícias e MySQL da suíte de integração. */
 const {chromium} = require('playwright');
-const {audit} = require('./axe.cjs');
+const {audit} = require('./axe.cjs');const {abrirAba}=require('./abrir-aba.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {spawnSync} = require('node:child_process');
@@ -27,7 +27,7 @@ async function test(name,fn) {
     const p=await context.newPage();p.on('pageerror',error=>errors.push(error.message));p.on('dialog',d=>d.accept());
     return p;
   }
-  async function tab(p,id) { await p.locator(`.nav-item[data-tab="${id}"]`).click(); }
+  async function tab(p,id) { await abrirAba(p,id); }
   async function submit(p,selector,route,method='POST') {
     const [response]=await Promise.all([p.waitForResponse(r=>r.url().includes(route) && r.request().method()===method),p.locator(selector).click()]);
     assert.ok(response.ok(),`${method} ${route}: HTTP ${response.status()}`);return response.json();
@@ -59,14 +59,14 @@ async function test(name,fn) {
     });
     await test('cadastro candidato abre painel',async()=> { await signup(candidate,'Candidato','Candidato navegador',`candidato-${nonce}@browser.example.com`,'dashboard-candidato.html');assert.equal(await candidate.locator('#userName').textContent(),'Candidato navegador'); });
     await test('perfil concentra curriculo e formacao sem abas duplicadas',async()=> {
-      await candidate.locator('.nav-item[data-tab="perfil"]').click();
+      await abrirAba(candidate,'perfil');
       assert.equal(await candidate.locator('.sidebar__nav [data-tab="curriculo"],.sidebar__nav [data-tab="formacao"]').count(),0);
       assert.ok(await candidate.locator('#tab-perfil #formCurriculo').isVisible());assert.ok(await candidate.locator('#tab-perfil #formFormacao').isVisible());
       assert.ok(await candidate.locator('#tab-perfil #formExperiencia').isVisible());assert.ok(await candidate.locator('#tab-perfil #listaCertificados').isVisible());
     });
     await test('perfil candidato salva e reaparece apos recarregar',async()=> {
       await candidate.locator('#pTituloProfissional').fill('Desenvolvedor Python');await candidate.locator('#pCidade').fill('Belo Horizonte');await candidate.locator('#pEstado').fill('MG');
-      await submit(candidate,'#btnSalvarPerfil','/candidatos/','PUT');await candidate.reload();await candidate.waitForLoadState('networkidle');assert.equal(await candidate.locator('#pTituloProfissional').inputValue(),'Desenvolvedor Python');await candidate.locator('.nav-item[data-tab="perfil"]').click();
+      await submit(candidate,'#btnSalvarPerfil','/candidatos/','PUT');await candidate.reload();await candidate.waitForLoadState('networkidle');assert.equal(await candidate.locator('#pTituloProfissional').inputValue(),'Desenvolvedor Python');await abrirAba(candidate,'perfil');
     });
     await test('candidato registra habilidade pela interface',async()=> {
       await candidate.locator('#hNome').fill('Python');await candidate.locator('#hNivel').selectOption('3');

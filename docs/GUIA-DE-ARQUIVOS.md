@@ -63,7 +63,7 @@ Talentix/
 | `style.css` | Página inicial (importa `site.css`). |
 | `login.css` | Tela de login, cadastro e recuperação de senha, com painel 3D de apresentação. |
 | `institucional.css` | Contato, termos e privacidade: cabeçalho de página, sumário lateral e cartões de contato. |
-| `painel.css` | Base de todos os painéis: menu lateral, cartões, tabelas, diálogos, abas e telas de início. |
+| `painel.css` | Base de todos os painéis: menu lateral, cartões, tabelas, diálogos, abas e telas de início. No fim, a seção "Navegação": menu lateral a partir de 768 px e, no celular, barra de abas embaixo com "Mais". |
 | `dashboard-candidato.css` | Ajustes próprios do painel do candidato. |
 | `perfil-profissional.css` | Formulários e revisão do currículo no perfil do candidato, cartões de certificado (com visualizador da foto) e cartões de sites/projetos. |
 | `ats.css` | Kanban, cartões e comparação de candidatos do ATS. |
@@ -77,7 +77,7 @@ Talentix/
 | Arquivo | O que faz |
 |---|---|
 | `config.js` | Endereço da API e utilitários compartilhados: chamadas à API com CSRF, formatação de datas, campo de arquivo em português (com arrastar e soltar) e geração do arquivo `.ics` da agenda. |
-| `painel-comum.js` | Funções dos painéis: abas, menu, sair, avisos (toasts) e escape de HTML. |
+| `painel-comum.js` | Funções dos painéis: abas, menu, sair, avisos (toasts) e escape de HTML. `montarMenuCelular` monta a barra de baixo do celular (4 primeiras abas + "Mais" com as demais e os atalhos). |
 | `acessibilidade.js` | Botão "Acessibilidade" com alto contraste e texto ampliado; respeita a preferência do sistema por menos movimento. |
 | `ajudante.js` | Tix, o ajudante: o T em 3D, com olhos, no canto da tela. Dá uma dica na primeira visita a cada página ou aba, responde às dúvidas comuns da tela e avisa quais campos faltam quando um formulário dá erro. Conteúdo fixo, escrito à mão (sem IA). Liga e desliga no menu "Acessibilidade". |
 | `script.js` | Página inicial: menu no celular e aviso de cookies. |

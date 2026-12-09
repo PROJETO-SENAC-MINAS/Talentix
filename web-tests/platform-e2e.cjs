@@ -1,6 +1,6 @@
 /* Navegador e API/MySQL reais: central, consentimentos, mensagens e acessibilidade. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium}=require('playwright');const {audit}=require('./axe.cjs');
+const {chromium}=require('playwright');const {audit}=require('./axe.cjs');const {abrirAba}=require('./abrir-aba.cjs');
 if(process.env.TALENTIX_ISOLATED_TESTS!=='1')throw Error('Exige ambiente descartável de testes.');
 const out=process.env.TEST_RESULTS_DIR||path.resolve(__dirname,'../test-results');
 const fixture=JSON.parse(fs.readFileSync(path.join(out,'platform-fixture.json'),'utf8'));
@@ -18,23 +18,23 @@ process.env.A11Y_REPORT='central';
    await page.goto(front+'/html/central.html');await page.locator('#papelAtivo').filter({hasText:'Responsável pela empresa'}).waitFor();
    await page.locator('#processosCentral button').first().waitFor();
    for(const tab of ['processos','agenda','comunicacao','analytics','equipe','automacoes','publicacao','privacidade']){
-    await page.locator(`[data-tab="${tab}"]`).click();await page.waitForLoadState('networkidle');
+    await abrirAba(page,tab);await page.waitForLoadState('networkidle');
     await page.locator('#centralEstado').filter({hasText:'Dados atualizados.'}).waitFor();
     assert.equal(await page.locator('#centralErro').textContent(),'','Erro na aba '+tab);
     await audit(page,`central-${tab}-${width}`);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`central: reflow ${tab} ${width}`);
    }
-   await page.locator('[data-tab="inteligencia"]').click();await page.locator('#iaProcesso').selectOption(fixture.candidatura);
+   await abrirAba(page,'inteligencia');await page.locator('#iaProcesso').selectOption(fixture.candidatura);
    await page.locator('#analisarCentral').click();await page.locator('#iaResultado').filter({hasText:'Correspondência'}).waitFor();
    await audit(page,`central-ia-${width}`);
    if(width===1365){
-    await page.locator('[data-tab="comunicacao"]').click();await page.locator('#comProcesso').selectOption(fixture.candidatura);
+    await abrirAba(page,'comunicacao');await page.locator('#comProcesso').selectOption(fixture.candidatura);
     await page.locator('#comTexto').fill('<img id="injetado" src=x onerror=alert(1)> Mensagem de teste');
     await page.locator('#formConversa button').click();await page.locator('#timelineCentral').filter({hasText:'Mensagem de teste'}).waitFor();
     assert.equal(await page.locator('#injetado').count(),0);
-    await page.locator('[data-tab="processos"]').click();await page.locator('#centralEstado').filter({hasText:'Dados atualizados.'}).waitFor();await page.screenshot({path:path.join(out,'central-desktop.png'),fullPage:true});
+    await abrirAba(page,'processos');await page.locator('#centralEstado').filter({hasText:'Dados atualizados.'}).waitFor();await page.screenshot({path:path.join(out,'central-desktop.png'),fullPage:true});
    }
-   if(width===390){await page.locator('[data-tab="agenda"]').click();await page.locator('#centralEstado').filter({hasText:'Dados atualizados.'}).waitFor();await page.screenshot({path:path.join(out,'central-mobile.png'),fullPage:true});}
+   if(width===390){await abrirAba(page,'agenda');await page.locator('#centralEstado').filter({hasText:'Dados atualizados.'}).waitFor();await page.screenshot({path:path.join(out,'central-mobile.png'),fullPage:true});}
    await context.close();
   }
   const context=await browser.newContext({viewport:{width:390,height:900}});
@@ -54,12 +54,12 @@ process.env.A11Y_REPORT='central';
   const login=await context.request.post(api+'/auth/login',{data:{email:fixture.email_candidato,senha:'Plataforma123!'}});assert.equal(login.status(),200);
   const page=await context.newPage();await page.goto(front+'/html/central.html');await page.locator('#processosCentral button').first().waitFor();
   for(const privatePath of ['/python/.env','/.git/config','/sql/talentix_db.sql','/docs/SEGURANCA.md'])assert.equal((await context.request.get(front+privatePath)).status(),404);
-  await page.locator('[data-tab="comunicacao"]').click();await page.locator('#comProcesso').selectOption(fixture.candidatura);
+  await abrirAba(page,'comunicacao');await page.locator('#comProcesso').selectOption(fixture.candidatura);
   await page.locator('#carregarTimeline').click();await page.locator('#timelineCentral [data-read]').first().waitFor();
   await page.locator('#timelineCentral [data-read]').first().click();await page.waitForLoadState('networkidle');
   await audit(page,'central-candidato-mobile');
   assert.equal(await page.locator('[data-tab="equipe"]').isVisible(),false);
-  await page.locator('[data-tab="privacidade"]').click();await page.waitForLoadState('networkidle');await audit(page,'central-privacidade-candidato');
+  await abrirAba(page,'privacidade');await page.waitForLoadState('networkidle');await audit(page,'central-privacidade-candidato');
   // O service worker nunca cacheia respostas privadas, mesmo após navegação autenticada.
   await page.evaluate(async()=>{if('serviceWorker'in navigator)await navigator.serviceWorker.ready;});
   const cached=await page.evaluate(async()=>{const out=[];for(const name of await caches.keys())for(const request of await(await caches.open(name)).keys())out.push(new URL(request.url).pathname);return out;});
