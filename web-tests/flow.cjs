@@ -186,6 +186,7 @@ async function test(name,fn) {
     await test('notificacao da entrevista aparece para o candidato',async()=> { await tab(candidate,'notificacoes');await candidate.locator('#listaNotificacoes').filter({hasText:'Entrevista agendada'}).waitFor();const button=candidate.locator('#listaNotificacoes [data-notificacao]').first();const [response]=await Promise.all([candidate.waitForResponse(r=>r.url().includes('/marcar-lida')),button.click()]);assert.equal(response.status(),200); });
     await test('compatibilidade real aparece no painel do candidato',async()=> {
       await tab(candidate,'candidaturas');await candidate.locator(`[data-acompanhar="${applicationId}"]`).click();
+      await candidate.locator('#acompanhamentoConteudo .historico-processo__lista').filter({hasText:'Candidatura enviada'}).waitFor();
       await submit(candidate,'#acompanhamentoConteudo [data-solicitar-analise]','/analises-ia');await candidate.locator('#fecharAcompanhamento').click();
       const result=spawnSync(process.env.TEST_PYTHON || 'python',['-m','app.worker_ia','--once'],{cwd:path.join(__dirname,'../python'),env:process.env,encoding:'utf8',timeout:90000});assert.equal(result.status,0,result.stderr);
       await tab(candidate,'recomendacoes');await candidate.locator('#listaAnalises').filter({hasText:'Concluída'}).waitFor();

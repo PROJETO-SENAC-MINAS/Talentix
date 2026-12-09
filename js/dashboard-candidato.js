@@ -1474,8 +1474,26 @@ document.addEventListener('DOMContentLoaded', () => {
       const labels = {1:'Agendada',2:'Realizada',3:'Reagendada',4:'Cancelada',5:'Não compareceu'};
       $('#acompanhamentoConteudo').innerHTML = `<h3>Etapas do processo</h3>${c.etapas.map(e => `<p>${escapeHtml(e.Ordem)}. ${escapeHtml(e.Nome)} — ${e.ID_Status_Etapa === 3 ? 'Concluída' : 'Em andamento'}</p>`).join('')}<h3>Entrevistas</h3>${c.entrevistas.length ? c.entrevistas.map(e => `<p>${escapeHtml(TalentixFormato.dataHora(e.DataHora))} — ${escapeHtml(labels[e.ID_Status_Entrevista])}</p><p>${escapeHtml(e.LocalOuLink)}</p>${[1,3].includes(Number(e.ID_Status_Entrevista)) ? TalentixAgenda.botao(e, c.TituloVaga) : ''}`).join('') : '<p>Nenhuma entrevista agendada.</p>'}${(c.respostas || []).length ? `<h3>Suas respostas à triagem</h3>${c.respostas.map(r => `<p><strong>${escapeHtml(r.Pergunta)}</strong><br>${escapeHtml(r.Resposta)}</p>`).join('')}` : ''}<button class="btn btn-secondary" data-solicitar-analise="${escapeHtml(c.ID_Vagas)}" data-candidatura="${escapeHtml(c.ID_Candidaturas)}">Analisar compatibilidade</button>`;
       $('#modalAcompanhamento').showModal();
+      await mostrarHistoricoProcesso(c.ID_Candidaturas);
     } catch (error) { mostrarToast(error.message, 'error'); }
   });
+  // Histórico do processo (redesign 2026, lote 5): o que antes só aparecia na Central —
+  // mensagens, entrevistas, anexos e e-mails da candidatura — em ordem, dentro de "Acompanhar".
+  async function mostrarHistoricoProcesso(idCandidatura) {
+    const alvo = document.createElement('section');
+    alvo.className = 'historico-processo';
+    alvo.innerHTML = '<h3>Histórico do processo</h3><p class="hint">Carregando…</p>';
+    $('#acompanhamentoConteudo').append(alvo);
+    const tipos = {candidatura:'Candidatura', mensagem:'Mensagem', entrevista:'Entrevista', anexo:'Anexo', email:'E-mail'};
+    try {
+      const itens = await api(`/comunicacao/candidaturas/${encodeURIComponent(idCandidatura)}/timeline`);
+      alvo.innerHTML = '<h3>Histórico do processo</h3>' + (itens.length
+        ? `<ol class="historico-processo__lista">${itens.map(i => `<li><span class="historico-processo__tipo">${escapeHtml(tipos[i.tipo] || i.tipo)}</span><time>${escapeHtml(TalentixFormato.dataHora(i.data))}</time><p>${escapeHtml(i.texto || '')}</p></li>`).join('')}</ol>`
+        : '<p>Nada registrado ainda.</p>');
+    } catch {
+      alvo.innerHTML = '<h3>Histórico do processo</h3><p>Não foi possível carregar o histórico agora. Os dados acima continuam valendo.</p>';
+    }
+  }
   $('#acompanhamentoConteudo').addEventListener('click', async event => {
     if (!event.target.dataset.solicitarAnalise) return;
     event.target.disabled = true;
