@@ -109,6 +109,12 @@ FastAPI com schemas Pydantic e SQL.
   (candidato: vagas; administrador: usuários), sino de notificações e menu da pessoa (perfil,
   segurança, acessibilidade, sair). Notificações, desenvolvimento e segurança ficam em "Mais"
   no menu lateral.
+- Telas no visual do protótipo (09/12/2026), com os dados que a API já devolve: Início em duas
+  colunas, perfil com capa (`js/perfil-capa.js`), abas por situação (`.segmentos`) em
+  candidaturas, vagas da empresa e denúncias, mensagens agrupadas por pessoa, agenda por dia
+  (`js/central.js`) e visão geral do admin com filas e últimas ações (`/admin/auditoria`).
+  `?aba=` abre uma aba pelo endereço. Leituras ganharam só colunas novas no SELECT
+  (`LogoEmpresa` em `/candidaturas`; `NomeCandidato` e `NomeEmpresa` em `/agenda`).
 - Funções que o backend ainda guarda em dois lugares foram unificadas só na tela (lote 6):
   a aba "Equipe" do painel da empresa reúne quem conduz entrevistas (tabela `Recrutadores`) e
   leva às permissões e convites da central (`Org_Membros`); no processo, a seção "Etapas que o

@@ -28,23 +28,51 @@ document.addEventListener('DOMContentLoaded', async () => {
   }));
 
   async function metricas() {
-    const data = await api('/dashboard/admin');
-    const labels = {total_usuarios:'Usuários',total_candidatos:'Candidatos',total_empresas:'Empresas',total_vagas_ativas:'Vagas publicadas',total_candidaturas:'Candidaturas',denuncias_abertas:'Denúncias abertas',assinaturas_ativas:'Assinaturas ativas'};
-    const abas = {total_usuarios:'usuarios',total_empresas:'empresas',denuncias_abertas:'denuncias'};
-    $('#metricasAdmin').innerHTML = Object.entries(data).map(([k,v]) => '<div class="card metric"><span>' + esc(labels[k] || k) + '</span><strong>' + esc(v) + '</strong>' + (abas[k] ? '<button type="button" class="btn-link" data-ir-aba="' + abas[k] + '">Ver</button>' : '') + '</div>').join('');
+    const d = await api('/dashboard/admin');
+    // Quatro números principais (protótipo 2026); os demais aparecem como detalhe de cada cartão.
+    const cartoes = [
+      ['Usuários', d.total_usuarios, `${d.total_candidatos} candidatos`, 'usuarios'],
+      ['Empresas', d.total_empresas, `${d.assinaturas_ativas} assinaturas ativas`, 'empresas'],
+      ['Vagas publicadas', d.total_vagas_ativas, `${d.total_candidaturas} candidaturas`, ''],
+      ['Denúncias abertas', d.denuncias_abertas, d.denuncias_abertas ? 'aguardando análise' : 'nenhuma pendente', 'denuncias'],
+    ];
+    $('#metricasAdmin').innerHTML = cartoes.map(([nome, valor, detalhe, aba]) => '<div class="card metric"><span>' + esc(nome) + '</span><strong>' + esc(valor) + '</strong><small class="metric__detalhe">' + esc(detalhe) + '</small>' + (aba ? '<button type="button" class="btn-link" data-ir-aba="' + aba + '">Ver</button>' : '') + '</div>').join('');
   }
+
+  const ICONES_FILA = {
+    denuncias: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    empresas: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>',
+    contatos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  };
+  const iconeFila = aba => `<svg class="nav-icon home-tasks__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES_FILA[aba]}</svg>`;
 
   // Filas da moderação no Início (redesign 2026, lote 7): o que espera uma ação do administrador.
   async function filas() {
     const [painel, listaEmpresas, listaContatos] = await Promise.all([api('/dashboard/admin'), api('/admin/empresas?incluir_inativas=true'), api('/contato')]);
+    const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+    const den = Number(painel.denuncias_abertas || 0);
+    const emp = listaEmpresas.filter(e => !e.Verificada && e.Ativo !== false && e.Ativo !== 0).length;
+    const con = listaContatos.filter(c => !c.Lido).length;
     const itens = [
-      ['denuncias', 'Denúncias abertas', Number(painel.denuncias_abertas || 0)],
-      ['empresas', 'Empresas sem verificação', listaEmpresas.filter(e => !e.Verificada && e.Ativo !== false && e.Ativo !== 0).length],
-      ['contatos', 'Mensagens de contato novas', listaContatos.filter(c => !c.Lido).length],
+      ['denuncias', den, plural(den, 'denúncia aberta', 'denúncias abertas'), 'Quem denunciou recebe um aviso com o resultado.', 'Analisar'],
+      ['empresas', emp, plural(emp, 'empresa sem verificação', 'empresas sem verificação'), 'Confira os dados do cadastro antes de marcar como verificada.', 'Conferir'],
+      ['contatos', con, plural(con, 'mensagem nova pelo formulário de contato', 'mensagens novas pelo formulário de contato'), 'Leia e marque como lida.', 'Ler'],
     ];
-    $('#filasAdminLista').innerHTML = itens.map(([aba, nome, total]) =>
-      '<li><span>' + esc(nome) + '</span><strong class="' + (total ? 'filas-admin__n--pendente' : '') + '">' + esc(total) + '</strong>' +
-      (total ? '<button type="button" class="btn-link" data-ir-aba="' + aba + '">Ver</button>' : '<span class="filas-admin__ok">Em dia</span>') + '</li>').join('');
+    $('#filasAdminLista').innerHTML = itens.map(([aba, total, titulo, sub, acao]) =>
+      '<li>' + iconeFila(aba) + '<div class="home-tasks__texto"><p class="home-item__title">' + esc(titulo) + '</p><p class="home-item__meta">' + esc(total ? sub : 'Em dia.') + '</p></div>' +
+      (total ? '<button type="button" class="btn btn-secondary btn-small" data-ir-aba="' + aba + '">' + esc(acao) + '</button>' : '') + '</li>').join('');
+  }
+
+  // Últimas ações registradas pela administração (tabela de auditoria, só ações ADMIN_*).
+  const ACOES_ADMIN = {
+    ADMIN_USUARIO_EDITADO: 'editou a conta', ADMIN_USUARIO_STATUS: 'mudou a situação da conta', ADMIN_USUARIO_EXCLUIDO: 'arquivou a conta',
+    ADMIN_EMPRESA_EDITADA: 'editou a empresa', ADMIN_EMPRESA_STATUS: 'mudou a situação da empresa', ADMIN_EMPRESA_EXCLUIDA: 'arquivou a empresa',
+  };
+  async function ultimasAcoes() {
+    const registros = (await api('/admin/auditoria?limite=200')).filter(a => ACOES_ADMIN[a.Acao]).slice(0, 6);
+    $('#acoesAdmin').innerHTML = registros.length
+      ? registros.map(a => '<li><div class="home-tasks__texto"><p class="home-item__title">' + esc((a.UsuarioNome || 'Administração') + ' ' + ACOES_ADMIN[a.Acao]) + '</p><p class="home-item__meta">' + esc(TalentixFormato.dataHora(a.CriadoEm)) + '</p></div></li>').join('')
+      : '<li><p class="home-item__meta">Nenhuma ação da administração registrada ainda.</p></li>';
   }
 
   // Gráfico de barras simples (CSS), acompanhado de tabela para leitores de tela.
@@ -74,13 +102,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderUsuarios(lista) {
     $('#usuariosAdmin').innerHTML = lista.length ? lista.map(u =>
-      '<tr><td><strong>' + esc(u.Nome) + '</strong>' + (u.EhUsuarioAtual ? '<span class="mini-label">Você</span>' : '') + '</td>' +
-      '<td>' + esc(u.Email) + '<small>' + esc(u.Telefone || 'Sem telefone') + '</small></td>' +
-      '<td>' + esc(u.Perfis) + '</td><td>' + badgeAtivo(Boolean(u.Ativo)) + '</td><td>' + esc(dataBR(u.CriadoEm)) + '</td>' +
+      '<tr><td><strong>' + esc(u.Nome) + '</strong>' + (u.EhUsuarioAtual ? '<span class="mini-label">Você</span>' : '') +
+      '<small class="cell-wrap">' + esc(u.Email) + (u.Telefone ? ' · ' + esc(u.Telefone) : '') + '</small></td>' +
+      '<td>' + esc(u.Perfis) + '</td><td>' + badgeAtivo(Boolean(u.Ativo)) + '</td><td class="nowrap">' + esc(TalentixFormato.data(u.CriadoEm)) + '</td>' +
       '<td><div class="table-actions"><button class="btn btn-secondary btn-small" data-u-edit="' + esc(u.ID_Usuarios) + '">Editar</button>' +
       (u.EhUsuarioAtual ? '' : menuMais(u.Nome, botaoStatus('data-u-status', u.ID_Usuarios, Boolean(u.Ativo)))) +
       '</div></td></tr>'
-    ).join('') : vazio(6,'Nenhum usuário encontrado.');
+    ).join('') : vazio(5,'Nenhum usuário encontrado.');
   }
 
   async function carregarUsuarios() {
@@ -110,17 +138,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderEmpresas(lista) {
     $('#empresasAdmin').innerHTML = lista.length ? lista.map(e =>
-      '<tr><td><strong>' + esc(e.NomeFantasia || e.RazaoSocial) + '</strong><small>' + esc(e.RazaoSocial) + '</small></td>' +
-      '<td>' + esc(e.Cnpj) + '</td><td class="cell-wrap">' + esc(e.Descricao || '—') + '</td>' +
-      '<td>' + esc(e.FuncionariosCadastrados ?? 0) + '<small>' + esc(TalentixFormato.plural(e.VagasAtivas ?? 0, 'vaga ativa', 'vagas ativas')) + '</small></td>' +
-      '<td class="cell-wrap">' + esc(e.Endereco || '—') + '</td>' +
-      '<td><strong>' + esc(e.NomeResponsavel) + '</strong><small>' + esc(e.EmailResponsavel) + (e.TelefoneResponsavel ? ' · ' + esc(e.TelefoneResponsavel) : '') + '</small></td>' +
-      '<td>' + (e.Verificada ? '<span class="badge">Verificada</span>' : '<span class="badge badge-warning">Não verificada</span>') + ' ' + badgeAtivo(Boolean(e.Ativo)) + '</td>' +
-      '<td><div class="table-actions"><button class="btn btn-secondary btn-small" data-e-edit="' + esc(e.ID_Empresas) + '">Editar</button>' +
+      '<tr><td><strong>' + esc(e.NomeFantasia || e.RazaoSocial) + '</strong><small>' + esc([e.RazaoSocial, e.Cnpj].filter(Boolean).join(' · ')) + '</small>' +
+      (e.Endereco ? '<small class="cell-wrap">' + esc(e.Endereco) + '</small>' : '') +
+      (e.Descricao ? '<small class="cell-resumo" title="' + esc(e.Descricao) + '">' + esc(e.Descricao) + '</small>' : '') + '</td>' +
+      '<td><strong>' + esc(e.NomeResponsavel) + '</strong><small class="cell-wrap">' + esc(e.EmailResponsavel) + (e.TelefoneResponsavel ? ' · ' + esc(e.TelefoneResponsavel) : '') + '</small></td>' +
+      '<td>' + esc(TalentixFormato.plural(e.FuncionariosCadastrados ?? 0, 'pessoa', 'pessoas')) + '<small>' + esc(TalentixFormato.plural(e.VagasAtivas ?? 0, 'vaga ativa', 'vagas ativas')) + '</small></td>' +
+      '<td><span class="badges-linha">' + (e.Verificada ? '<span class="badge">Verificada</span>' : '<span class="badge badge-warning">Não verificada</span>') + badgeAtivo(Boolean(e.Ativo)) + '</span></td>' +
+      '<td><div class="table-actions">' +
       (e.Verificada ? '' : '<button class="btn btn-primary btn-small" data-e-check="' + esc(e.ID_Empresas) + '">Verificar</button>') +
+      '<button class="btn btn-secondary btn-small" data-e-edit="' + esc(e.ID_Empresas) + '">Editar</button>' +
       menuMais(e.NomeFantasia || e.RazaoSocial, botaoStatus('data-e-status', e.ID_Empresas, Boolean(e.Ativo))) +
       '</div></td></tr>'
-    ).join('') : vazio(8,'Nenhuma empresa encontrada.');
+    ).join('') : vazio(5,'Nenhuma empresa encontrada.');
   }
 
   async function carregarEmpresas() {
@@ -133,17 +162,29 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderEmpresas(!t ? empresas : empresas.filter(e => [e.NomeFantasia,e.RazaoSocial,e.Cnpj,e.NomeResponsavel,e.EmailResponsavel,e.Setor,e.Endereco].some(v => String(v || '').toLowerCase().includes(t))));
   }
 
+  // Denúncias por situação (protótipo 2026). Uma denúncia decidida agora continua à vista em
+  // "Abertas", com a nova situação, até a pessoa trocar de aba.
+  const GRUPOS_DENUNCIA = [['abertas', 'Abertas', [1,2]], ['resolvidas', 'Resolvidas', [3]], ['rejeitadas', 'Rejeitadas', [4]], ['todas', 'Todas', [1,2,3,4]]];
+  let grupoDenuncia = 'abertas', listaDenuncias = [];
+  const decididasAgora = new Set();
   async function denuncias() {
-    const data = await api('/admin/denuncias');
+    listaDenuncias = await api('/admin/denuncias');
+    desenharDenuncias();
+  }
+  function desenharDenuncias() {
+    const conta = st => listaDenuncias.filter(d => st.includes(d.ID_Status_Denuncia)).length;
+    $('#gruposDenuncias').innerHTML = GRUPOS_DENUNCIA.map(([id, nome, st]) => '<button type="button" class="segmentos__item" data-grupo="' + id + '"' + (id === grupoDenuncia ? ' aria-current="page"' : '') + '>' + nome + ' <span class="segmentos__conta">' + conta(st) + '</span></button>').join('');
+    const status = GRUPOS_DENUNCIA.find(g => g[0] === grupoDenuncia)[2];
+    const data = listaDenuncias.filter(d => status.includes(d.ID_Status_Denuncia) || (grupoDenuncia === 'abertas' && decididasAgora.has(d.ID_Denuncias)));
     $('#denunciasAdmin').innerHTML = data.length ? data.map(d =>
-      '<tr><td><strong>' + esc(d.Motivo) + '</strong><small>' + esc(d.Descricao || 'Sem descrição') + '</small></td>' +
+      '<tr><td><strong>' + esc(d.Motivo) + '</strong><small class="cell-wrap">' + esc(d.Descricao || 'Sem descrição') + '</small></td>' +
+      '<td>' + (d.VagaTitulo ? '<span class="mini-tipo">Vaga</span>' + esc(d.VagaTitulo) : '<span class="mini-tipo">Pessoa</span>' + esc(d.AlvoNome || '—') + (d.AlvoEmail ? '<small>' + esc(d.AlvoEmail) + '</small>' : '')) + '</td>' +
       '<td>' + esc(d.DenuncianteNome) + '<small>' + esc(d.DenuncianteEmail) + '</small></td>' +
-      '<td>' + esc(d.AlvoNome || '—') + '<small>' + esc(d.AlvoEmail || '') + '</small></td><td>' + esc(d.VagaTitulo || '—') + '</td>' +
-      '<td><span class="badge ' + ([3,4].includes(d.ID_Status_Denuncia) ? 'badge-muted' : 'badge-warning') + '">' + esc(d.StatusDescricao) + '</span></td>' +
-      '<td>' + esc(dataBR(d.CriadaEm)) + '</td><td>' +
-      ([1,2].includes(d.ID_Status_Denuncia) ? '<div class="table-actions"><button class="btn btn-primary btn-small" data-denuncia="' + esc(d.ID_Denuncias) + '" data-status="3">Resolver</button><button class="btn btn-secondary btn-small" data-denuncia="' + esc(d.ID_Denuncias) + '" data-status="4">Rejeitar</button></div>' : esc(d.AdministradorNome || 'Concluída')) +
+      '<td class="nowrap">' + esc(TalentixFormato.data(d.CriadaEm)) + '</td>' +
+      '<td><span class="badge ' + ([3,4].includes(d.ID_Status_Denuncia) ? 'badge-muted' : 'badge-warning') + '">' + esc(d.StatusDescricao) + '</span></td><td>' +
+      ([1,2].includes(d.ID_Status_Denuncia) ? '<div class="table-actions"><button class="btn btn-primary btn-small" data-denuncia="' + esc(d.ID_Denuncias) + '" data-status="3">Resolver</button><button class="btn btn-secondary btn-small" data-denuncia="' + esc(d.ID_Denuncias) + '" data-status="4">Rejeitar</button></div>' : '<small>' + esc(d.AdministradorNome ? 'Decidida por ' + d.AdministradorNome : 'Concluída') + '</small>') +
       '</td></tr>'
-    ).join('') : vazio(7,'Nenhuma denúncia registrada.');
+    ).join('') : vazio(6, grupoDenuncia === 'abertas' ? 'Nenhuma denúncia aberta.' : 'Nenhuma denúncia nesta situação.');
   }
 
   async function contatos() {
@@ -180,7 +221,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   bindTabs(async tab => {
-    const f={metricas:async()=>Promise.all([metricas(),evolucaoSemanal()]),usuarios:carregarUsuarios,empresas:carregarEmpresas,denuncias,catalogo,contatos,notificacoes,mensagens};
+    const f={metricas:async()=>Promise.all([metricas(),evolucaoSemanal(),filas(),ultimasAcoes()]),usuarios:carregarUsuarios,empresas:carregarEmpresas,denuncias,catalogo,contatos,notificacoes,mensagens};
     await f[tab]?.();
   });
 
@@ -209,7 +250,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   $('#formEmpresaAdmin').addEventListener('submit',run(async e=>{e.preventDefault();await api('/admin/empresas/'+$('#empresaId').value,{method:'PUT',body:JSON.stringify({razao_social:$('#empresaRazao').value.trim(),nome_fantasia:$('#empresaFantasia').value.trim()||null,cnpj:$('#empresaCnpj').value.trim(),descricao:$('#empresaDescricao').value.trim()||null,setor:$('#empresaSetor').value.trim()||null,porte:$('#empresaPorte').value.trim()||null,site_url:$('#empresaSite').value.trim()||null,endereco:$('#empresaEndereco').value.trim()||null,verificada:$('#empresaVerificada').checked})});$('#modalEmpresa').close();await carregarEmpresas();toast('Empresa atualizada.');}));
 
-  $('#denunciasAdmin').addEventListener('click',run(async e=>{if(!e.target.dataset.denuncia)return;await api('/denuncias/'+e.target.dataset.denuncia+'/resolver',{method:'PATCH',body:JSON.stringify({id_status_denuncia:Number(e.target.dataset.status)})});await Promise.all([denuncias(),metricas(),notificacoes()]);toast('Denúncia atualizada.');}));
+  $('#gruposDenuncias').addEventListener('click',e=>{const b=e.target.closest('[data-grupo]');if(!b)return;grupoDenuncia=b.dataset.grupo;decididasAgora.clear();desenharDenuncias();});
+  $('#denunciasAdmin').addEventListener('click',run(async e=>{if(!e.target.dataset.denuncia)return;decididasAgora.add(e.target.dataset.denuncia);await api('/denuncias/'+e.target.dataset.denuncia+'/resolver',{method:'PATCH',body:JSON.stringify({id_status_denuncia:Number(e.target.dataset.status)})});await Promise.all([denuncias(),metricas(),notificacoes()]);toast('Denúncia atualizada.');}));
   $('#contatosAdmin').addEventListener('click',run(async e=>{if(!e.target.dataset.contato)return;await api('/contato/'+e.target.dataset.contato+'/marcar-lido',{method:'PATCH'});await contatos();toast('Contato marcado como lido.');}));
   // Em telas estreitas cada linha das tabelas vira um cartão: cada célula recebe
   // o nome da sua coluna (data-label), que o CSS mostra antes do valor.
@@ -233,6 +275,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const modos = {recrutador:'Acessar painel do recrutador', empresa:'Acessar painel da empresa', candidato:'Acessar painel do candidato', usuario:'Acessar minha conta'};
     $('#btnModoUsuario').textContent = modos[user.tipo_alternativo] || 'Acessar outro perfil';
     $('#btnModoUsuario').disabled = false;
-    await Promise.all([metricas(),evolucaoSemanal(),carregarUsuarios(),filas()]);
+    await Promise.all([metricas(),evolucaoSemanal(),carregarUsuarios(),filas(),ultimasAcoes()]);
+    Talentix.abrirAbaDaUrl();
   }catch(error){toast(error.message,true);}
 });
