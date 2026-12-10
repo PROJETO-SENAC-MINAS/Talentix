@@ -2,7 +2,7 @@
    TALENTIX — entrar, criar conta e recuperar senha.
    Painel escuro da marca (com o T em 3D) à esquerda; formulário à direita.
    ============================================================ */
-@import url('tokens.css?v=20261228');
+@import url('tokens.css?v=20261229');
 
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}

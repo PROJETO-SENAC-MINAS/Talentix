@@ -233,6 +233,13 @@ button.lrow:first-child{border-top:0}
 .item:first-of-type{border-top:0;padding-top:0}
 .item:last-child{padding-bottom:0}
 .item__ic{width:44px;height:44px;border-radius:10px;background:var(--bg);border:1px solid var(--soft);display:grid;place-items:center;flex:none;color:var(--ink2)}
+/* Itens do perfil (experiência, formação, cursos, idiomas): editar e remover como ícones. */
+.item__acts{display:flex;gap:2px;margin:-8px -8px 0 0;align-self:flex-start;flex:none}
+.lrow .item__acts{margin-top:0;align-self:center}
+.ebtn--perigo:hover{background:var(--err-s);color:var(--err)}
+.item__link{display:inline-block;margin-top:6px;font-size:14px}
+.item .meta{margin:2px 0 0}
+.list>.item,.list>.lrow{margin:0}
 .item__m{flex:1;min-width:0}
 .item__t{font-weight:600;margin:0}
 .item__s{margin:2px 0 0;font-size:14px}
@@ -625,3 +632,5 @@ html[data-tix="on"] .compose{padding-right:96px}
 /* ---------- Marca da casa no topo: o link do logo não herda a cor e o sublinhado dos links ---------- */
 
 /* ---------- Marca d'água: o T do Talentix no fundo das páginas e das conversas ---------- */
+/* Perfil: títulos das seções como no protótipo. */
+#tab-perfil .section-subtitle{font:600 20px/1.25 var(--disp);margin-bottom:14px}

@@ -804,16 +804,19 @@ document.addEventListener('DOMContentLoaded', () => {
         container.innerHTML = '<p class="empty-state">Nenhuma experiência cadastrada ainda.</p>';
         return;
       }
+      // Como no protótipo: ícone, cargo, empresa, período e descrição; editar e remover como ícones.
       container.innerHTML = experiencias.map((exp) => `
-        <div class="list-item">
-          <div class="list-item__main">
-            <p class="list-item__title">${escapeHtml(exp.Cargo)} · ${escapeHtml(exp.Empresa)}</p>
-            <p class="list-item__sub">${escapeHtml(exp.Descricao || '')}</p>
-            <p class="list-item__meta">${formatarData(exp.DataInicio)} — ${exp.Atual ? 'atual' : formatarData(exp.DataFim) || '—'}</p>
+        <div class="item">
+          <span class="item__ic" aria-hidden="true">${UI.ic('building')}</span>
+          <div class="item__m">
+            <p class="item__t">${escapeHtml(exp.Cargo)}</p>
+            <p class="item__s">${escapeHtml(exp.Empresa)}</p>
+            <p class="meta">${formatarData(exp.DataInicio)} – ${exp.Atual ? 'atual' : formatarData(exp.DataFim) || '—'}</p>
+            ${exp.Descricao ? `<p class="item__d">${escapeHtml(exp.Descricao)}</p>` : ''}
           </div>
-          <div class="list-item__actions">
-            <button type="button" class="btn btn-secondary" data-editar-experiencia="${exp.ID_Experiencias}">Editar experiência</button>
-            <button type="button" class="btn-danger-ghost" data-remover-experiencia="${exp.ID_Experiencias}">Remover</button>
+          <div class="item__acts">
+            <button type="button" class="ebtn" data-editar-experiencia="${escapeHtml(exp.ID_Experiencias)}" aria-label="Editar experiência: ${escapeHtml(exp.Cargo)}" title="Editar">${UI.ic('edit')}</button>
+            <button type="button" class="ebtn ebtn--perigo" data-remover-experiencia="${escapeHtml(exp.ID_Experiencias)}" aria-label="Remover experiência: ${escapeHtml(exp.Cargo)}" title="Remover">${UI.ic('trash')}</button>
           </div>
         </div>
       `).join('');
@@ -851,13 +854,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   $('#listaExperiencias')?.addEventListener('click', async (e) => {
-    if(e.target.dataset.editarExperiencia) {
-      const exp=experienciasEmCache.find(v=>v.ID_Experiencias===e.target.dataset.editarExperiencia);
+    const alvo = e.target.closest('button'); if (!alvo) return;
+    if(alvo.dataset.editarExperiencia) {
+      const exp=experienciasEmCache.find(v=>v.ID_Experiencias===alvo.dataset.editarExperiencia);
       $('#formExperiencia').dataset.editando=exp.ID_Experiencias;
       for(const [id,key] of Object.entries({expEmpresa:'Empresa',expCargo:'Cargo',expDescricao:'Descricao',expInicio:'DataInicio',expFim:'DataFim'})) $('#'+id).value=exp[key] || '';
       $('#expAtual').checked=!!exp.Atual; $('#expFim').disabled=!!exp.Atual; $('#expEmpresa').focus(); return;
     }
-    const id = e.target.getAttribute('data-remover-experiencia');
+    const id = alvo.getAttribute('data-remover-experiencia');
     if (!id) return;
     try {
       await api(`/experiencias/${id}`, { method: 'DELETE' });
@@ -962,16 +966,18 @@ document.addEventListener('DOMContentLoaded', () => {
       ? (f.DataConclusao ? `Concluído em ${formatarData(f.DataConclusao)}` : '')
       : `${formatarData(f.DataInicio) || '—'} — ${formatarData(f.DataConclusao) || (f.Status || '—')}`;
 
+    const tipo = ehCertificado ? 'certificado' : 'formação';
     return `
-      <div class="list-item">
-        <div class="list-item__main">
-          <p class="list-item__title">${escapeHtml(f.Curso)}</p>
-          <p class="list-item__sub">${escapeHtml(f.Instituicao)}${!ehCertificado && f.Nivel ? ' · ' + escapeHtml(f.Nivel) : ''}</p>
-          <p class="list-item__meta">${escapeHtml(periodo)}</p>
+      <div class="item">
+        <span class="item__ic" aria-hidden="true">${UI.ic(ehCertificado ? 'award' : 'cap')}</span>
+        <div class="item__m">
+          <p class="item__t">${escapeHtml(f.Curso)}</p>
+          <p class="item__s">${escapeHtml(f.Instituicao)}</p>
+          <p class="meta">${[!ehCertificado ? f.Nivel : '', periodo].filter(Boolean).map(escapeHtml).join(' · ')}</p>
         </div>
-        <div class="list-item__actions">
-          <button type="button" class="btn btn-secondary" data-editar-formacao="${f.ID_Formacoes}">Editar ${ehCertificado ? 'certificado':'formação'}</button>
-          <button type="button" class="btn-danger-ghost" data-remover-formacao="${f.ID_Formacoes}">Remover</button>
+        <div class="item__acts">
+          <button type="button" class="ebtn" data-editar-formacao="${escapeHtml(f.ID_Formacoes)}" aria-label="Editar ${tipo}: ${escapeHtml(f.Curso)}" title="Editar">${UI.ic('edit')}</button>
+          <button type="button" class="ebtn ebtn--perigo" data-remover-formacao="${escapeHtml(f.ID_Formacoes)}" aria-label="Remover ${tipo}: ${escapeHtml(f.Curso)}" title="Remover">${UI.ic('trash')}</button>
         </div>
       </div>
     `;
@@ -1086,14 +1092,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $all('#listaFormacoes, #listaCertificados').forEach((lista) => {
     lista.addEventListener('click', async (e) => {
-      if(e.target.dataset.editarFormacao) {
-        const f=formacoesEmCache.find(v=>v.ID_Formacoes===e.target.dataset.editarFormacao);
+      const alvo = e.target.closest('button'); if (!alvo) return;
+      if(alvo.dataset.editarFormacao) {
+        const f=formacoesEmCache.find(v=>v.ID_Formacoes===alvo.dataset.editarFormacao);
         $('#fItemId').value = '';
         $('#formFormacao').dataset.editando=f.ID_Formacoes; $('#fTipo').value=f.Nivel==='Certificado' ? 'certificado':'formacao'; atualizarCamposFormacao();
         for(const [id,key] of Object.entries({fInstituicao:'Instituicao',fCurso:'Curso',fNivel:'Nivel',fInicio:'DataInicio',fConclusao:'DataConclusao',fStatus:'Status'})) $('#'+id).value=f[key] || '';
         $('#fInstituicao').focus(); return;
       }
-      const id = e.target.getAttribute('data-remover-formacao');
+      const id = alvo.getAttribute('data-remover-formacao');
       if (!id) return;
       try {
         await api(`/formacoes/${id}`, { method: 'DELETE' });

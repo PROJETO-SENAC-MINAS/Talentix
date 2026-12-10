@@ -1,6 +1,7 @@
 /* Perfil em uma tela; usa somente a sessão e dados oficiais retornados pela API. */
 document.addEventListener('DOMContentLoaded', () => {
   const {$, esc, api, toast} = Talentix;
+  const ic = (nome) => window.TalentixUI ? TalentixUI.ic(nome) : '';
   let candidato, itens = [], idiomas = [], atualizarTimer;
   const limites = {pTituloProfissional:150,pResumo:5000,pCidade:100,pLinkedin:300,pGithub:300,pPortfolio:300,expEmpresa:150,expCargo:150,expDescricao:5000,fInstituicao:200,fCurso:200,hNome:100,cvTitulo:150};
   for (const [id, n] of Object.entries(limites)) if ($('#'+id)) $('#'+id).maxLength = n;
@@ -54,9 +55,10 @@ document.addEventListener('DOMContentLoaded', () => {
         $(destino).innerHTML = grupo.map(cartaoSiteHtml).join('') || '<p class="empty-state">Nenhum projeto cadastrado.</p>';
         continue;
       }
-      $(destino).innerHTML = grupo.map(i => `<article class="list-item"><div class="list-item__main"><h3>${esc(i.Titulo)}</h3><p>${esc(i.Tipo)} · ${esc(i.Instituicao)}</p><p>${esc(i.Descricao)}</p>${i.Url ? `<a href="${esc(Talentix.safeUrl(i.Url))}" target="_blank" rel="noopener noreferrer">Abrir ${esc(i.Tipo)}</a>` : ''}</div><div class="list-item__actions"><button type="button" class="btn btn-secondary" data-editar-item="${esc(i.ID_Item)}">Editar ${esc(i.Tipo)}</button><button type="button" class="btn-danger-ghost" data-remover-item="${esc(i.ID_Item)}">Remover ${esc(i.Tipo)}</button></div></article>`).join('');
+      // Cursos no visual do protótipo: ícone, título, instituição e descrição; editar e remover como ícones.
+      $(destino).innerHTML = grupo.map(i => `<article class="item"><span class="item__ic" aria-hidden="true">${ic('book')}</span><div class="item__m"><h3 class="item__t">${esc(i.Titulo)}</h3><p class="item__s">${esc(i.Instituicao || 'Curso')}</p>${i.Descricao ? `<p class="item__d">${esc(i.Descricao)}</p>` : ''}${i.Url ? `<a class="item__link" href="${esc(Talentix.safeUrl(i.Url))}" target="_blank" rel="noopener noreferrer">Abrir ${esc(i.Tipo)}</a>` : ''}</div><div class="item__acts"><button type="button" class="ebtn" data-editar-item="${esc(i.ID_Item)}" aria-label="Editar ${esc(i.Tipo)}: ${esc(i.Titulo)}" title="Editar">${ic('edit')}</button><button type="button" class="ebtn ebtn--perigo" data-remover-item="${esc(i.ID_Item)}" aria-label="Remover ${esc(i.Tipo)}: ${esc(i.Titulo)}" title="Remover">${ic('trash')}</button></div></article>`).join('');
     }
-    $('#listaIdiomasProfissionais').innerHTML = idiomas.map(i => `<div class="list-item"><div class="list-item__main"><p class="list-item__title">${esc(i.Nome)}</p><p class="list-item__sub">${esc(NIVEIS_IDIOMA[i.Nivel] || i.Nivel || '')}</p></div><div class="list-item__actions"><button type="button" class="btn btn-secondary btn-small" data-editar-idioma="${esc(i.ID_Candidato_Idiomas)}">Editar ${esc(i.Nome)}</button><button type="button" class="btn-danger-ghost btn-small" data-remover-idioma="${esc(i.ID_Candidato_Idiomas)}">Remover ${esc(i.Nome)}</button></div></div>`).join('') || '<p class="empty-state">Nenhum idioma cadastrado.</p>';
+    $('#listaIdiomasProfissionais').innerHTML = idiomas.map(i => `<div class="lrow"><span class="item__ic" aria-hidden="true">${ic('lang')}</span><div class="lrow__m"><p class="lrow__t">${esc(i.Nome)}</p><p class="lrow__s">${esc(NIVEIS_IDIOMA[i.Nivel] || i.Nivel || '')}</p></div><div class="item__acts"><button type="button" class="ebtn" data-editar-idioma="${esc(i.ID_Candidato_Idiomas)}" aria-label="Editar ${esc(i.Nome)}" title="Editar">${ic('edit')}</button><button type="button" class="ebtn ebtn--perigo" data-remover-idioma="${esc(i.ID_Candidato_Idiomas)}" aria-label="Remover ${esc(i.Nome)}" title="Remover">${ic('trash')}</button></div></div>`).join('') || '<p class="empty-state">Nenhum idioma cadastrado.</p>';
   }
   const refresh = () => {clearTimeout(atualizarTimer); atualizarTimer = setTimeout(() => atualizar().catch(e => toast(e.message, true)), 100);};
   document.addEventListener('perfil:alterado', refresh);
@@ -84,9 +86,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('#cancelarItem').addEventListener('click', () => {$('#formItemProfissional').reset(); $('#itemId').value='';});
   for (const lista of ['#listaItensProfissionais','#listaCursosAcademicos']) $(lista).addEventListener('click', async e => {
-    const id = e.target.dataset.editarItem || e.target.dataset.removerItem; if (!id) return;
+    const alvo = e.target.closest('button'); if (!alvo) return;
+    const id = alvo.dataset.editarItem || alvo.dataset.removerItem; if (!id) return;
     try {
-      if (e.target.dataset.removerItem) {await api(`/itens-profissionais/${id}`,{method:'DELETE'}); await atualizar();}
+      if (alvo.dataset.removerItem) {await api(`/itens-profissionais/${id}`,{method:'DELETE'}); await atualizar();}
       else {
         const i = itens.find(v => v.ID_Item === id);
         if (i.Tipo === 'curso') {document.dispatchEvent(new CustomEvent('curso:editar',{detail:i})); return;}
@@ -102,9 +105,10 @@ document.addEventListener('DOMContentLoaded', () => {
     try {await api(`/candidatos/${candidato}/idiomas${idiomaEditado ? '/'+idiomaEditado : ''}`,{method:idiomaEditado ? 'PUT':'POST',body:JSON.stringify({id_idioma:$('#idiomaCatalogo').value,nivel:$('#idiomaNivel').value})}); idiomaEditado=null; await atualizar(); toast('Idioma salvo.');} catch(error) {toast(error.message,true);}
   });
   $('#listaIdiomasProfissionais').addEventListener('click', async e => {
+    const alvo = e.target.closest('button'); if (!alvo) return;
     try {
-      if (e.target.dataset.removerIdioma) {await api(`/candidatos/${candidato}/idiomas/${e.target.dataset.removerIdioma}`,{method:'DELETE'}); await atualizar();}
-      if (e.target.dataset.editarIdioma) {idiomaEditado=e.target.dataset.editarIdioma; const i=idiomas.find(i => i.ID_Candidato_Idiomas===idiomaEditado); $('#idiomaCatalogo').value=i.ID_Idiomas; $('#idiomaNivel').value=i.Nivel || 'basico'; $('#idiomaCatalogo').focus();}
+      if (alvo.dataset.removerIdioma) {await api(`/candidatos/${candidato}/idiomas/${alvo.dataset.removerIdioma}`,{method:'DELETE'}); await atualizar();}
+      if (alvo.dataset.editarIdioma) {idiomaEditado=alvo.dataset.editarIdioma; const i=idiomas.find(i => i.ID_Candidato_Idiomas===idiomaEditado); $('#idiomaCatalogo').value=i.ID_Idiomas; $('#idiomaNivel').value=i.Nivel || 'basico'; $('#idiomaCatalogo').focus();}
     } catch(error) {toast(error.message,true);}
   });
   $('#gerarCurriculoTalentix').addEventListener('click', async e => {
