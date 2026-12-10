@@ -1,5 +1,5 @@
 /* Páginas públicas (vaga, empresa, vitrine) e tela offline, com a identidade do site. */
-@import url('tokens.css?v=20261227');
+@import url('tokens.css?v=20261228');
 *{box-sizing:border-box}
 :root{font-family:var(--font-body);color:var(--text);background:var(--bg);line-height:1.65}
 body{margin:0}

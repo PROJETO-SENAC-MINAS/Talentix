@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png">
     <title>Painel da empresa — Talentix</title>
-    <link rel="stylesheet" href="../css/painel.css?v=20261227"><link rel="stylesheet" href="../css/componentes.css?v=20261227">
-    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261227">
-  <link rel="stylesheet" href="../css/identidade.css?v=20261227">
+    <link rel="stylesheet" href="../css/painel.css?v=20261228"><link rel="stylesheet" href="../css/componentes.css?v=20261228">
+    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261228">
+  <link rel="stylesheet" href="../css/identidade.css?v=20261228">
   </head>
 
   <body data-painel="empresa">
@@ -161,10 +161,17 @@
           <div class="list" id="listaNotificacoes"></div>
         </section>
         <section class="tab-panel" id="tab-mensagens">
-          <header class="content__header">
-            <h1>Mensagens</h1>
-          </header>
-          <div class="list" id="listaMensagens"></div>
+          <div class="inbox card" id="caixaMensagens">
+            <div class="inbox__l">
+              <div class="inbox__lh">
+                <h1>Mensagens</h1>
+                <div class="gsearch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><label class="visually-hidden" for="buscaConversas">Buscar conversas</label><input type="search" id="buscaConversas" maxlength="120" placeholder="Buscar por nome ou vaga" autocomplete="off"></div>
+                <div class="seg2" role="group" aria-label="Filtrar conversas"><button type="button" aria-pressed="true" data-filtro-conversas="todas">Todas</button><button type="button" aria-pressed="false" data-filtro-conversas="naolidas">Não lidas</button></div>
+              </div>
+              <div class="convs" id="listaMensagens"></div>
+            </div>
+            <section class="chat" id="chatConversa" aria-label="Conversa"></section>
+          </div>
         </section>
         <footer class="page-footer">
           <span>Talentix</span>
@@ -299,7 +306,7 @@
         <button class="btn btn-primary" type="submit">Enviar mensagem</button>
       </form>
     </dialog>
-    <script src="../js/config.js?v=20261227"></script><script src="../js/componentes.js?v=20261227"></script><script src="../js/painel-comum.js?v=20261227"></script><script src="../js/dashboard-empresa.js?v=20261227"></script><script src="../js/seguranca-conta.js?v=20261227"></script> <script src="../js/acessibilidade.js?v=20261227"></script>
-  <script src="../js/ajudante.js?v=20261227"></script>
+    <script src="../js/config.js?v=20261228"></script><script src="../js/componentes.js?v=20261228"></script><script src="../js/painel-comum.js?v=20261228"></script><script src="../js/dashboard-empresa.js?v=20261228"></script><script src="../js/seguranca-conta.js?v=20261228"></script> <script src="../js/acessibilidade.js?v=20261228"></script>
+  <script src="../js/ajudante.js?v=20261228"></script>
   </body>
 </html>

@@ -194,7 +194,7 @@ async function test(name,fn) {
     });
     await test('mensagem contextualizada circula entre empresa e candidato',async()=> {
       await tab(company,'candidaturas');await company.locator(`[data-contexto="${applicationId}"][data-conversar]`).click();await company.locator('#msgConteudo').fill('Sua entrevista está confirmada.');await submit(company,'#formMensagem button','/mensagens');await company.locator('#fecharMensagem').click();
-      await tab(candidate,'mensagens');await candidate.locator('#listaMensagens').filter({hasText:'Sua entrevista está confirmada.'}).waitFor();await candidate.locator('#listaMensagens [data-responder]').first().click();await candidate.locator('#modalMensagem[open]').waitFor();await candidate.locator('#msgConteudo').fill('Obrigado, confirmo minha presença.');await submit(candidate,'#formMensagem button','/mensagens');await candidate.locator('#fecharMensagem').click();
+      await tab(candidate,'mensagens');await candidate.locator('#listaMensagens').filter({hasText:'Sua entrevista está confirmada.'}).waitFor();await candidate.locator('#listaMensagens [data-responder]').first().click();await candidate.locator('#chatConversa #formChat').waitFor();await candidate.locator('#chatTexto').fill('Obrigado, confirmo minha presença.');await submit(candidate,'#formChat button[type="submit"]','/mensagens');await candidate.locator('#chatConversa .bub.eu').filter({hasText:'Obrigado, confirmo minha presença.'}).waitFor();
       await tab(company,'mensagens');await company.locator('#listaMensagens').filter({hasText:'Obrigado, confirmo minha presença.'}).waitFor();
     });
     await test('contato mostra falha sem simular sucesso',async()=> {

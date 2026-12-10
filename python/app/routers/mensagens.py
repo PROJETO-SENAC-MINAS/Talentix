@@ -85,12 +85,16 @@ async def obter_conversa(id_outro_usuario: str, sessao: dict = Depends(usuario_a
 
 @router.get("")
 async def listar_minhas_mensagens(apenas_nao_lidas: bool = False, sessao: dict = Depends(usuario_atual)):
-    query = """SELECT m.*, r.Nome AS NomeRemetente FROM Mensagens m
-               JOIN Usuarios r ON r.ID_Usuarios=m.ID_Remetente WHERE ID_Destinatario=%s"""
+    # TituloVaga: a vaga da candidatura da conversa, para a lista de conversas.
+    query = """SELECT m.*, r.Nome AS NomeRemetente, v.Titulo AS TituloVaga FROM Mensagens m
+               JOIN Usuarios r ON r.ID_Usuarios=m.ID_Remetente
+               LEFT JOIN Candidaturas c ON c.ID_Candidaturas=m.ID_Candidaturas
+               LEFT JOIN Vagas v ON v.ID_Vagas=c.ID_Vagas
+               WHERE m.ID_Destinatario=%s"""
     params: list = [sessao["id_usuario"]]
     if apenas_nao_lidas:
-        query += " AND Lida=0"
-    query += " ORDER BY EnviadaEm DESC"
+        query += " AND m.Lida=0"
+    query += " ORDER BY m.EnviadaEm DESC"
     return await fetch_all(query, tuple(params))
 
 

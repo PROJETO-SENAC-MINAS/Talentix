@@ -377,19 +377,32 @@ button.lrow:first-child{border-top:0}
 .chat{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
 .chat__h{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--soft);background:var(--sf)}
 .chat__h .m{flex:1;min-width:0}
+.chat__h .m b{display:block}
 .chat__ctx{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);margin-top:2px;flex-wrap:wrap}
 .msgs{flex:1;overflow:auto;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
 .day{align-self:center;font-size:12px;color:var(--ink2);background:var(--sf);border:1px solid var(--soft);border-radius:999px;padding:3px 10px;margin:8px 0}
 .bub{max-width:min(72%,520px);padding:10px 14px;border-radius:14px;background:var(--sf);border:1px solid var(--soft);align-self:flex-start;font-size:15px}
 .bub time{display:block;font-size:11.5px;color:var(--ink2);margin-top:4px}
 .bub.eu{align-self:flex-end;background:var(--pri);color:var(--on-pri);border-color:transparent}
-.bub.eu time{color:rgba(255,255,255,.8)}
+.bub.eu time{color:var(--on-pri)}
 .evt{align-self:center;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);padding:6px 12px;border-radius:10px;border:1px dashed var(--line);background:var(--sf)}
 .evt .ic{width:16px;height:16px}
 .file{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:8px 12px;border-radius:10px;border:1px solid var(--soft);background:var(--sf);align-self:flex-end}
 .compose{display:flex;gap:8px;align-items:flex-end;padding:12px 16px;border-top:1px solid var(--soft);background:var(--sf)}
 .compose textarea{flex:1;min-height:46px;max-height:140px;resize:none;border:1px solid var(--strong);border-radius:12px;padding:12px 14px;font-size:16px;background:var(--el);line-height:1.4}
 .compose textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-s)}
+/* Na página real a caixa é um cartão da altura da tela (a página tem margens e rodapé). */
+.inbox.card{padding:0;overflow:hidden;height:calc(100vh - 150px);min-height:460px;border-top:1px solid var(--line);margin:0}
+.inbox .seg2{align-self:flex-start}
+.conv__m>.conv__top{display:flex}
+.conv__top b{min-width:0}
+
+.convs__vazio{padding:16px 20px}
+.chat__vazio,.chat__inicio{margin:auto}
+.bub__t{white-space:pre-wrap;overflow-wrap:anywhere}
+.compose .btn-p{flex:none;width:46px;height:46px;min-height:46px;padding:0;justify-content:center}
+/* O Tix fica no canto de baixo: o botão de enviar não pode ficar atrás dele. */
+html[data-tix="on"] .compose{padding-right:96px}
 
 /* ---------- Notificações ---------- */
 .noti{display:flex;gap:12px;padding:14px 16px;border-top:1px solid var(--soft);width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;align-items:flex-start}
@@ -493,6 +506,7 @@ button.lrow:first-child{border-top:0}
 .phero__acts{right:10px;top:8px}
 .phero__acts .btn .lbl{display:none}
 .inbox{grid-template-columns:minmax(0,1fr);border-top:0}
+.inbox.card{height:auto;min-height:0}
 .inbox .chat{display:none}
 .inbox.aberto .inbox__l{display:none}
 .inbox.aberto .chat{display:flex}

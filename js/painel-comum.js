@@ -60,8 +60,37 @@ window.Talentix = (() => {
     const records = await api('/notificacoes');
     target.innerHTML = records.length ? records.map(n => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(n.Titulo)}</h2><p>${esc(n.Mensagem)}</p></div>${n.Lida ? '<span class="badge">Lida</span>' : `<button class="btn btn-secondary" data-notificacao="${esc(n.ID_Notificacoes)}">Marcar como lida</button>`}</article>`).join('') : '<p class="empty-state">Nenhuma notificação.</p>';
   }
-  // Mensagens agrupadas por conversa (protótipo 2026): uma linha por pessoa, com a última
-  // mensagem, a data e quantas ainda não foram lidas. Abrir mostra a conversa inteira.
+  // Mensagens no visual do protótipo (2026): conversas à esquerda e a conversa aberta à direita
+  // a partir de 768 px (#chatConversa); no celular a conversa abre por cima (#modalMensagem).
+  // Uma conversa por pessoa, com a última mensagem recebida, a vaga e quantas faltam ler.
+  const CAIXA_LADO_A_LADO = window.matchMedia('(min-width: 768px)');
+  let conversasEmCache = [];
+  let filtroConversas = 'todas';
+  let conversaAberta = null; // {usuario, contexto}
+  let euMesmo = null;
+  async function quemSouEu() {
+    if (!euMesmo) euMesmo = await api('/auth/me').then(eu => eu.ID_Usuarios).catch(() => '');
+    return euMesmo;
+  }
+  const FUSO = 'America/Sao_Paulo';
+  const diaDe = (data) => data.toLocaleDateString('pt-BR', {timeZone: FUSO});
+  function horaCurta(data) { return data.toLocaleTimeString('pt-BR', {timeZone: FUSO, hour: '2-digit', minute: '2-digit'}).replace(':', 'h'); }
+  // "16h23" hoje, "Ontem", ou "02 dez".
+  function quandoCurto(valor) {
+    const data = TalentixFormato.paraData(valor);
+    if (!data) return '';
+    const ontem = new Date(Date.now() - 86400000);
+    if (diaDe(data) === diaDe(new Date())) return horaCurta(data);
+    if (diaDe(data) === diaDe(ontem)) return 'Ontem';
+    return TalentixFormato.diaMesCurto(data);
+  }
+  function rotuloDoDia(data) {
+    if (diaDe(data) === diaDe(new Date())) return 'Hoje';
+    if (diaDe(data) === diaDe(new Date(Date.now() - 86400000))) return 'Ontem';
+    return data.toLocaleDateString('pt-BR', {timeZone: FUSO, day: 'numeric', month: 'long'});
+  }
+  const avatar = (nome) => UI ? UI.av(nome) : '';
+
   async function messages() {
     const target = $('#listaMensagens'); if (!target) return;
     const records = await api('/mensagens');
@@ -71,20 +100,73 @@ window.Talentix = (() => {
       if (!grupos.has(chave)) grupos.set(chave, {ultima: m, naoLidas: []});
       if (!m.Lida) grupos.get(chave).naoLidas.push(m.ID_Mensagens);
     });
-    contador('mensagens', [...grupos.values()].filter(g => g.naoLidas.length).length, 'conversas com mensagens novas');
-    target.innerHTML = grupos.size ? [...grupos.values()].map(({ultima: m, naoLidas}) => {
-      const nome = m.NomeRemetente || 'Mensagem recebida';
-      return `<button type="button" class="conversa-linha${naoLidas.length ? ' conversa-linha--nova' : ''}" data-responder="${esc(m.ID_Remetente)}" data-contexto="${esc(m.ID_Candidaturas || '')}" data-msg="${esc(m.ID_Mensagens)}" data-msgs="${esc(naoLidas.join(','))}"><span class="conversa-linha__avatar" aria-hidden="true">${esc(nome.charAt(0).toUpperCase())}</span><span class="conversa-linha__texto"><span class="conversa-linha__topo"><strong>${esc(nome)}</strong><span class="conversa-linha__data">${esc(TalentixFormato.data(m.EnviadaEm))}</span></span><span class="conversa-linha__ultima">${esc(m.Conteudo)}</span></span>${naoLidas.length ? `<span class="conversa-linha__conta">${naoLidas.length}<span class="visually-hidden"> não ${naoLidas.length === 1 ? 'lida' : 'lidas'}</span></span>` : ''}<span class="visually-hidden">Responder</span></button>`;
-    }).join('') : '<p class="empty-state">Nenhuma mensagem recebida.</p>';
+    conversasEmCache = [...grupos.values()];
+    contador('mensagens', conversasEmCache.filter(g => g.naoLidas.length).length, 'conversas com mensagens novas');
+    renderizarConversas();
+    if (!$('#chatConversa')) return;
+    if (conversaAberta && CAIXA_LADO_A_LADO.matches) await abrirConversaNaCaixa(conversaAberta.usuario, conversaAberta.contexto, false);
+    else conversaVazia();
   }
-  let euMesmo = null;
+
+  function renderizarConversas() {
+    const target = $('#listaMensagens'); if (!target) return;
+    const termo = ($('#buscaConversas')?.value || '').trim().toLocaleLowerCase('pt-BR');
+    const lista = conversasEmCache.filter(({ultima: m, naoLidas}) => (filtroConversas !== 'naolidas' || naoLidas.length)
+      && (!termo || `${m.NomeRemetente || ''} ${m.TituloVaga || ''}`.toLocaleLowerCase('pt-BR').includes(termo)));
+    if (!conversasEmCache.length) {
+      target.innerHTML = `<div class="empty empty--c">${UI ? UI.ic('chat') : ''}<p>Nenhuma mensagem recebida ainda. As conversas sobre candidaturas aparecem aqui.</p></div>`;
+      return;
+    }
+    target.innerHTML = lista.length ? lista.map(({ultima: m, naoLidas}) => {
+      const nome = m.NomeRemetente || 'Mensagem recebida';
+      const aberta = CAIXA_LADO_A_LADO.matches && conversaAberta?.usuario === m.ID_Remetente;
+      return `<button type="button" class="conv${naoLidas.length ? ' unread' : ''}" data-responder="${esc(m.ID_Remetente)}" data-contexto="${esc(m.ID_Candidaturas || '')}" data-msg="${esc(m.ID_Mensagens)}" data-msgs="${esc(naoLidas.join(','))}"${aberta ? ' aria-current="true"' : ''}>${avatar(nome)}<span class="conv__m"><span class="conv__top"><b>${esc(nome)}</b><time>${esc(quandoCurto(m.EnviadaEm))}</time></span>${m.TituloVaga ? `<span class="conv__ctx">${esc(m.TituloVaga)}</span>` : ''}<span class="conv__p">${esc(m.Conteudo)}</span></span>${naoLidas.length ? `<span class="unr">${naoLidas.length}<span class="sr"> não ${naoLidas.length === 1 ? 'lida' : 'lidas'}</span></span>` : ''}</button>`;
+    }).join('') : `<p class="meta convs__vazio">${termo ? 'Nenhuma conversa encontrada.' : 'Nenhuma conversa não lida.'}</p>`;
+  }
+
+  function conversaVazia() {
+    const alvo = $('#chatConversa'); if (!alvo) return;
+    alvo.setAttribute('aria-label', 'Conversa');
+    alvo.innerHTML = `<div class="empty empty--c chat__vazio">${UI ? UI.ic('chat') : ''}<p>${conversasEmCache.length ? 'Escolha uma conversa para ler as mensagens.' : 'Nada por aqui ainda.'}</p></div>`;
+  }
+
+  // Bolhas da conversa com o dia entre elas (como no protótipo).
+  function bolhasHtml(records, eu, nomeOutro) {
+    let diaAnterior = '';
+    return records.map(m => {
+      const data = TalentixFormato.paraData(m.EnviadaEm);
+      const minha = m.ID_Remetente === eu;
+      const quem = minha ? 'Você' : (m.NomeRemetente || nomeOutro || 'Usuário');
+      let separador = '';
+      if (data && diaDe(data) !== diaAnterior) { diaAnterior = diaDe(data); separador = `<p class="day">${esc(rotuloDoDia(data))}</p>`; }
+      return `${separador}<div class="bub${minha ? ' eu' : ''}"><span class="sr">${esc(quem)}: </span><span class="bub__t">${esc(m.Conteudo)}</span><time>${data ? esc(horaCurta(data)) : ''}${minha ? ' · enviada' : ''}</time></div>`;
+    }).join('') || '<p class="meta chat__inicio">Inicie a conversa.</p>';
+  }
+
+  async function abrirConversaNaCaixa(usuario, contexto, focar = true) {
+    const alvo = $('#chatConversa'); if (!alvo) return;
+    const [records, eu] = await Promise.all([api(`/mensagens/conversas/${encodeURIComponent(usuario)}`), quemSouEu()]);
+    conversaAberta = {usuario, contexto: contexto || ''};
+    const grupo = conversasEmCache.find(g => g.ultima.ID_Remetente === usuario);
+    const nome = grupo?.ultima.NomeRemetente || records.find(m => m.ID_Remetente === usuario)?.NomeRemetente || 'Conversa';
+    const vaga = grupo?.ultima.TituloVaga || '';
+    alvo.setAttribute('aria-label', `Conversa com ${nome}`);
+    alvo.innerHTML = `<div class="chat__h">${avatar(nome)}<div class="m"><b>${esc(nome)}</b>${vaga ? `<div class="chat__ctx">${esc(vaga)}</div>` : ''}</div></div>
+      <div class="msgs" id="msgsConversa" tabindex="0" aria-label="Mensagens da conversa">${bolhasHtml(records, eu, nome)}</div>
+      <form class="compose" id="formChat"><label class="sr" for="chatTexto">Escreva uma mensagem</label><textarea id="chatTexto" rows="1" maxlength="10000" required placeholder="Escreva uma mensagem"></textarea><button type="submit" class="btn btn-p" aria-label="Enviar mensagem">${UI ? UI.ic('send') : 'Enviar'}</button></form>`;
+    document.querySelectorAll('#listaMensagens .conv').forEach(b => b.toggleAttribute('aria-current', b.dataset.responder === usuario));
+    document.querySelectorAll('#listaMensagens .conv[aria-current]').forEach(b => b.setAttribute('aria-current', 'true'));
+    const msgs = $('#msgsConversa'); msgs.scrollTop = msgs.scrollHeight;
+    if (focar) $('#chatTexto').focus();
+  }
+
+  // Conversa por cima da página (celular e "Mensagem à empresa"/"Conversar" de outras telas).
   async function conversation(user, context) {
     $('#msgDestinatario').value = user; $('#msgContexto').value = context || '';
-    const records = await api(`/mensagens/conversas/${encodeURIComponent(user)}`);
-    if (!euMesmo) euMesmo = await api('/auth/me').then(eu => eu.ID_Usuarios).catch(() => '');
+    const [records, eu] = await Promise.all([api(`/mensagens/conversas/${encodeURIComponent(user)}`), quemSouEu()]);
     const outro = records.find(m => m.ID_Remetente === user)?.NomeRemetente;
     if ($('#modalMensagemTitulo')) $('#modalMensagemTitulo').textContent = outro ? `Conversa com ${outro}` : 'Conversa';
-    $('#conversa').innerHTML = records.map(m => { const minha = m.ID_Remetente === euMesmo; return `<div class="bolha${minha ? ' bolha--minha' : ''}"><p class="bolha__quem">${esc(minha ? 'Você' : (m.NomeRemetente || 'Usuário'))} · ${esc(TalentixFormato.dataHora(m.EnviadaEm))}</p><p class="bolha__texto">${esc(m.Conteudo)}</p></div>`; }).join('') || '<p class="empty-state">Inicie a conversa.</p>';
+    $('#conversa').innerHTML = records.map(m => { const minha = m.ID_Remetente === eu; return `<div class="bolha${minha ? ' bolha--minha' : ''}"><p class="bolha__quem">${esc(minha ? 'Você' : (m.NomeRemetente || 'Usuário'))} · ${esc(TalentixFormato.dataHora(m.EnviadaEm))}</p><p class="bolha__texto">${esc(m.Conteudo)}</p></div>`; }).join('') || '<p class="empty-state">Inicie a conversa.</p>';
     $('#conversa').scrollTop = $('#conversa').scrollHeight;
     $('#modalMensagem').showModal(); $('#msgConteudo').focus();
   }
@@ -98,10 +180,39 @@ window.Talentix = (() => {
       try {
         const ids = (button.dataset.msgs || '').split(',').filter(Boolean);
         await Promise.all(ids.map(id => api(`/mensagens/${id}/marcar-lida`, {method:'PATCH'})));
-        await conversation(button.dataset.responder, button.dataset.contexto);
-        if (ids.length) { button.classList.remove('conversa-linha--nova'); button.querySelector('.conversa-linha__conta')?.remove(); button.dataset.msgs = ''; }
+        if (ids.length) {
+          const grupo = conversasEmCache.find(g => g.ultima.ID_Remetente === button.dataset.responder);
+          if (grupo) grupo.naoLidas = [];
+          contador('mensagens', conversasEmCache.filter(g => g.naoLidas.length).length, 'conversas com mensagens novas');
+          button.classList.remove('unread'); button.querySelector('.unr')?.remove(); button.dataset.msgs = '';
+        }
+        if ($('#chatConversa') && CAIXA_LADO_A_LADO.matches) await abrirConversaNaCaixa(button.dataset.responder, button.dataset.contexto);
+        else await conversation(button.dataset.responder, button.dataset.contexto);
       } catch(error) { toast(error.message, true); }
     });
+    $('#buscaConversas')?.addEventListener('input', renderizarConversas);
+    document.querySelectorAll('[data-filtro-conversas]').forEach(botao => botao.addEventListener('click', () => {
+      filtroConversas = botao.dataset.filtroConversas;
+      document.querySelectorAll('[data-filtro-conversas]').forEach(b => b.setAttribute('aria-pressed', String(b === botao)));
+      renderizarConversas();
+    }));
+    $('#chatConversa')?.addEventListener('submit', async event => {
+      if (event.target.id !== 'formChat' || !conversaAberta) return;
+      event.preventDefault();
+      const texto = $('#chatTexto'), button = event.submitter || event.target.querySelector('button[type="submit"]');
+      if (!texto.value.trim()) return;
+      button.disabled = true;
+      try {
+        await api('/mensagens', {method:'POST', body:JSON.stringify({id_destinatario:conversaAberta.usuario, id_candidatura:conversaAberta.contexto || null, conteudo:texto.value.trim()})});
+        await abrirConversaNaCaixa(conversaAberta.usuario, conversaAberta.contexto);
+        toast('Mensagem enviada.');
+      } catch(error) { toast(error.message, true); button.disabled = false; }
+    });
+    // Enter envia; Shift+Enter quebra a linha.
+    $('#chatConversa')?.addEventListener('keydown', event => {
+      if (event.target.id === 'chatTexto' && event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); $('#formChat').requestSubmit(); }
+    });
+    CAIXA_LADO_A_LADO.addEventListener('change', () => { if ($('#chatConversa') && conversasEmCache.length) { renderizarConversas(); if (CAIXA_LADO_A_LADO.matches && conversaAberta) abrirConversaNaCaixa(conversaAberta.usuario, conversaAberta.contexto, false).catch(() => {}); } });
     $('#fecharMensagem')?.addEventListener('click', () => $('#modalMensagem').close());
     $('#formMensagem')?.addEventListener('submit', async event => {
       event.preventDefault(); const button = event.submitter; button.disabled = true;
