@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png">
     <title>Meu painel — Talentix</title>
-    <link rel="stylesheet" href="../css/painel.css?v=20261225"><link rel="stylesheet" href="../css/componentes.css?v=20261225">
-    <link rel="stylesheet" href="../css/perfil-profissional.css?v=20261225">
-    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261225">
-  <link rel="stylesheet" href="../css/identidade.css?v=20261225">
+    <link rel="stylesheet" href="../css/painel.css?v=20261226"><link rel="stylesheet" href="../css/componentes.css?v=20261226">
+    <link rel="stylesheet" href="../css/perfil-profissional.css?v=20261226">
+    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261226">
+  <link rel="stylesheet" href="../css/identidade.css?v=20261226">
   </head>
 
   <body class="candidate-dashboard">
@@ -57,13 +57,12 @@
               <p class="content__sub" id="inicioResumo">Acompanhe seus processos e os próximos passos.</p>
             </div>
           </header>
-          <form class="home-busca" id="inicioBusca" role="search" aria-label="Buscar vagas pelo início">
-            <label class="visually-hidden" for="inicioBuscaTermo">Buscar vagas</label>
-            <input type="search" id="inicioBuscaTermo" maxlength="200" placeholder="Cargo, empresa ou palavra-chave">
+          <form class="hero-search" id="inicioBusca" role="search" aria-label="Buscar vagas pelo início">
+            <div class="gsearch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><label class="visually-hidden" for="inicioBuscaTermo">Buscar vagas</label><input type="search" id="inicioBuscaTermo" maxlength="200" placeholder="Cargo, empresa ou palavra-chave"></div>
             <button type="submit" class="btn btn-primary">Buscar vagas</button>
           </form>
           <div class="metric-grid" id="inicioMetricas" hidden></div>
-          <div class="home-grid home-grid--duas" id="inicioCandidato"><p class="empty-state">Carregando…</p></div>
+          <div class="home home--inicio" id="inicioCandidato"><p class="empty-state">Carregando…</p></div>
         </section>
 
         <section class="tab-panel" id="tab-perfil">
@@ -349,46 +348,49 @@
               <p class="content__sub">Explore as vagas publicadas e candidate-se direto pelo Talentix.</p>
             </div>
           </header>
-          <div class="card job-search-card">
-            <form id="formFiltroVagas" class="job-search-form">
-              <div class="job-search-bar">
-                <label class="visually-hidden" for="fvTitulo">Cargo ou palavra-chave</label>
-                <input type="search" id="fvTitulo" aria-label="Cargo ou palavra-chave" placeholder="Cargo ou palavra-chave" maxlength="200" list="cargosSugeridos"><datalist id="cargosSugeridos"></datalist>
-                <button type="submit" class="btn btn-primary">Buscar vagas</button>
-              </div>
-              <div class="job-quick-filters">
-                <select id="fvModalidade" aria-label="Modalidade"><option value="">Todas as modalidades</option><option value="Remoto">Remoto</option><option value="Híbrido">Híbrido</option><option value="Presencial">Presencial</option></select>
-                <select id="fvNivel" aria-label="Nível de experiência"><option value="">Todos os níveis</option><option value="Estágio">Estágio</option><option value="Júnior">Júnior</option><option value="Pleno">Pleno</option><option value="Sênior">Sênior</option></select>
-                <select id="fvOrdenar" aria-label="Ordenar resultados"><option value="relevancia">Mais relevantes e compatíveis</option><option value="data">Mais recentes</option><option value="salario">Maior salário</option></select>
-                <button type="button" class="btn btn-secondary btn-small" id="btnFiltrosVagas" aria-expanded="false" aria-controls="painelFiltrosVagas opcoesBuscaSalva">Mais filtros e buscas salvas</button>
-              </div>
-              <div id="painelFiltrosVagas" class="job-search-options" hidden>
-                <h2 class="section-subtitle">Refinar resultados</h2>
-                <div class="job-filter-grid">
-                  <input type="text" id="fvCargo" aria-label="Cargo específico" placeholder="Filtrar por cargo" maxlength="200">
-                  <input type="text" id="fvLocalizacao" aria-label="Localização" placeholder="Localização">
-                  <input id="fvSalarioMin" type="number" min="0" max="99999999" step="0.01" aria-label="Salário mínimo" placeholder="Salário mínimo">
-                  <input id="fvSalarioMax" type="number" min="0" max="99999999" step="0.01" aria-label="Salário máximo" placeholder="Salário máximo">
-                  <input id="fvContrato" maxlength="50" aria-label="Tipo de contrato" placeholder="Tipo de contrato (CLT, PJ…) ">
-                  <input id="fvEmpresa" maxlength="200" aria-label="Empresa" placeholder="Empresa">
-                  <select id="fvDias" aria-label="Data de publicação"><option value="">Qualquer data</option><option value="1">Últimas 24 horas</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
-                  <input id="fvHabilidades" maxlength="500" aria-label="Habilidades exigidas" placeholder="Habilidades (Python, SQL…) ">
-                  <input id="fvArea" maxlength="100" aria-label="Área profissional" placeholder="Área profissional">
-                </div>
-                <button type="submit" class="btn btn-secondary">Aplicar filtros</button>
-              </div>
-            </form>
-            <div id="opcoesBuscaSalva" class="saved-search-options" hidden>
-              <form id="formSalvarBusca" class="filter-bar"><input id="nomeBusca" maxlength="100" required aria-label="Nome da busca salva" placeholder="Nome da busca"><label><input id="alertaBusca" type="checkbox"> Receber alertas de novas vagas</label><button type="submit" class="btn btn-secondary">Salvar busca</button></form>
-              <div id="buscasSalvas" class="list"></div>
-              <details><summary>Histórico de pesquisas</summary><div id="historicoBuscas"></div></details>
+          <form id="formFiltroVagas" class="job-search-form">
+            <div class="searchbar">
+              <div class="gsearch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><label class="visually-hidden" for="fvTitulo">Cargo ou palavra-chave</label><input type="search" id="fvTitulo" placeholder="Cargo, empresa ou palavra-chave" maxlength="200" list="cargosSugeridos"></div><datalist id="cargosSugeridos"></datalist>
+              <button type="submit" class="btn btn-primary">Buscar</button>
             </div>
+            <div class="filters">
+              <div class="fsel"><select id="fvModalidade" aria-label="Modalidade"><option value="">Modalidade</option><option value="Remoto">Remoto</option><option value="Híbrido">Híbrido</option><option value="Presencial">Presencial</option></select><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="fsel"><select id="fvNivel" aria-label="Nível de experiência"><option value="">Nível</option><option value="Estágio">Estágio</option><option value="Júnior">Júnior</option><option value="Pleno">Pleno</option><option value="Sênior">Sênior</option></select><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></div>
+              <div class="fsel"><select id="fvOrdenar" aria-label="Ordenar resultados"><option value="relevancia">Mais relevantes</option><option value="data">Mais recentes</option><option value="salario">Maior salário</option></select><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></div>
+              <button type="button" class="fbtn" id="btnFiltrosVagas" aria-expanded="false" aria-controls="painelFiltrosVagas opcoesBuscaSalva"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Mais filtros e buscas salvas</button>
+            </div>
+            <div id="painelFiltrosVagas" class="card job-search-options" hidden>
+              <h2 class="h3">Refinar resultados</h2>
+              <div class="job-filter-grid">
+                <input type="text" id="fvCargo" aria-label="Cargo específico" placeholder="Filtrar por cargo" maxlength="200">
+                <input type="text" id="fvLocalizacao" aria-label="Localização" placeholder="Localização">
+                <input id="fvSalarioMin" type="number" min="0" max="99999999" step="0.01" aria-label="Salário mínimo" placeholder="Salário mínimo">
+                <input id="fvSalarioMax" type="number" min="0" max="99999999" step="0.01" aria-label="Salário máximo" placeholder="Salário máximo">
+                <input id="fvContrato" maxlength="50" aria-label="Tipo de contrato" placeholder="Tipo de contrato (CLT, PJ…) ">
+                <input id="fvEmpresa" maxlength="200" aria-label="Empresa" placeholder="Empresa">
+                <select id="fvDias" aria-label="Data de publicação"><option value="">Qualquer data</option><option value="1">Últimas 24 horas</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
+                <input id="fvHabilidades" maxlength="500" aria-label="Habilidades exigidas" placeholder="Habilidades (Python, SQL…) ">
+                <input id="fvArea" maxlength="100" aria-label="Área profissional" placeholder="Área profissional">
+              </div>
+              <button type="submit" class="btn btn-secondary">Aplicar filtros</button>
+            </div>
+          </form>
+          <div id="opcoesBuscaSalva" class="card saved-search-options" hidden>
+            <h2 class="h3">Buscas salvas</h2>
+            <form id="formSalvarBusca" class="filter-bar"><input id="nomeBusca" maxlength="100" required aria-label="Nome da busca salva" placeholder="Nome da busca"><label class="chk"><input id="alertaBusca" type="checkbox"> Receber alertas de novas vagas</label><button type="submit" class="btn btn-secondary">Salvar esta busca</button></form>
+            <div id="buscasSalvas" class="list"></div>
+            <details><summary>Histórico de pesquisas</summary><div id="historicoBuscas"></div></details>
           </div>
-          <p id="resumoBusca" role="status"></p>
-          <div class="list" id="listaVagas">
-            <p class="empty-state">Buscando vagas…</p>
+          <div class="split" id="vagasSplit">
+            <div class="jobs-col">
+              <div class="rhead"><span id="resumoBusca" role="status"></span></div>
+              <div class="jobs" id="listaVagas">
+                <p class="empty-state">Buscando vagas…</p>
+              </div>
+              <nav class="pager" aria-label="Páginas de vagas"><button id="paginaAnterior" type="button" class="btn btn-secondary btn-small" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><span id="paginaAtual"></span><button id="paginaProxima" type="button" class="btn btn-secondary btn-small" disabled>Próxima<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button></nav>
+            </div>
+            <aside class="detail-col" id="vagaDetalhe" aria-label="Detalhe da vaga"></aside>
           </div>
-          <nav aria-label="Páginas de vagas"><button id="paginaAnterior" type="button" class="btn btn-secondary" disabled>Anterior</button><span id="paginaAtual"></span><button id="paginaProxima" type="button" class="btn btn-secondary" disabled>Próxima</button></nav>
         </section>
 
         <!-- ---------- MINHAS CANDIDATURAS ---------- -->
@@ -537,7 +539,7 @@
       <div class="dialog-header"><h2 id="tituloNomeCurriculo">Nome da versão</h2><button type="button" data-fechar-dialogo="modalNomeCurriculo" aria-label="Fechar edição do currículo">×</button></div>
       <form id="formNomeCurriculo"><input type="hidden" id="nomeCurriculoId"><div class="field"><label for="nomeCurriculoTexto">Nome do currículo</label><input id="nomeCurriculoTexto" maxlength="150" required></div><p id="nomeCurriculoErro" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="btn btn-secondary" data-fechar-dialogo="modalNomeCurriculo">Cancelar</button><button class="btn btn-primary" type="submit">Salvar nome</button></div></form>
     </dialog>
-    <script src="../js/config.js?v=20261225"></script> <script src="../js/componentes.js?v=20261225"></script><script src="../js/painel-comum.js?v=20261225"></script> <script src="../js/dashboard-candidato.js?v=20261225"></script> <script src="../js/perfil-profissional.js?v=20261225"></script> <script src="../js/perfil-secoes.js?v=20261225"></script> <script src="../js/perfil-capa.js?v=20261225"></script> <script src="../js/curriculo-versoes.js?v=20261225"></script> <script src="../js/seguranca-conta.js?v=20261225"></script> <script src="../js/ats-consentimentos.js?v=20261225"></script><script src="../js/acessibilidade.js?v=20261225"></script>
-  <script src="../js/ajudante.js?v=20261225"></script>
+    <script src="../js/config.js?v=20261226"></script> <script src="../js/componentes.js?v=20261226"></script><script src="../js/painel-comum.js?v=20261226"></script> <script src="../js/dashboard-candidato.js?v=20261226"></script> <script src="../js/perfil-profissional.js?v=20261226"></script> <script src="../js/perfil-secoes.js?v=20261226"></script> <script src="../js/perfil-capa.js?v=20261226"></script> <script src="../js/curriculo-versoes.js?v=20261226"></script> <script src="../js/seguranca-conta.js?v=20261226"></script> <script src="../js/ats-consentimentos.js?v=20261226"></script><script src="../js/acessibilidade.js?v=20261226"></script>
+  <script src="../js/ajudante.js?v=20261226"></script>
   </body>
 </html>

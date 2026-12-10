@@ -148,7 +148,7 @@ async function test(name,fn) {
       await candidate.locator('#listaCurriculos').filter({hasText:'Currículo para esta oportunidade'}).waitFor();
     });
     await test('candidato seleciona e anexa curriculo ao se candidatar',async()=> {
-      await tab(candidate,'vagas');await candidate.locator('#fvTitulo').fill('Vaga navegador '+nonce);await candidate.locator('#formFiltroVagas button[type="submit"]').first().click();await candidate.locator(`[data-candidatar="${jobId}"]`).waitFor();await candidate.locator(`[data-candidatar="${jobId}"]`).click();
+      await tab(candidate,'vagas');await candidate.locator('#fvTitulo').fill('Vaga navegador '+nonce);await candidate.locator('#formFiltroVagas button[type="submit"]').first().click();await candidate.locator(`[data-ver-vaga="${jobId}"]`).click();await candidate.locator(`[data-candidatar="${jobId}"]`).click();
       await candidate.locator('#modalCandidatura[open]').waitFor();await audit(candidate,'candidatura-dialog');assert.equal(await candidate.locator('#candidaturaCurriculo').inputValue(),cvUrl);await candidate.locator('#candidaturaCarta').fill('Estou interessado nesta oportunidade.');await candidate.locator('#candidaturaPerguntas input[value="Sim"]').check();
       const application=await submit(candidate,'#formCandidatura button[type="submit"]','/candidaturas');assert.equal(application.CurriculoUrl,cvUrl);applicationId=application.ID_Candidaturas;
     });

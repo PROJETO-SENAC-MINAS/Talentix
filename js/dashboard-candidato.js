@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const $ = (s) => document.querySelector(s);
   const $all = (s) => document.querySelectorAll(s);
+  const UI = window.TalentixUI; // ícones, selos e logos do protótipo (js/componentes.js)
 
   let sessao = null;      // { id_usuario, tipo_usuario }
   let idCandidato = null; // ID_Candidatos do usuário logado
@@ -190,37 +191,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const principal = [];
     if (e) {
-      principal.push(`<section class="home-proximo" aria-labelledby="inicioProximoTitulo"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div><h2 id="inicioProximoTitulo">Próximo passo: entrevista com ${escapeHtml(e.NomeEmpresa)}</h2><p>${escapeHtml(TalentixFormato.dataHora(e.DataHora))} · ${escapeHtml(e.TituloVaga)}${e.LocalOuLink ? ' · ' + escapeHtml(e.LocalOuLink) : ''}</p>${typeof TalentixAgenda !== 'undefined' ? `<div class="home-proximo__acoes">${TalentixAgenda.botao(e)}</div>` : ''}</div></section>`);
+      principal.push(`<section class="next" aria-labelledby="inicioProximoTitulo">${UI.ic('calendar')}<div><h2 id="inicioProximoTitulo">Próximo passo: entrevista com ${escapeHtml(e.NomeEmpresa)}</h2><p>${escapeHtml(TalentixFormato.dataHora(e.DataHora))} · ${escapeHtml(e.TituloVaga)}${e.LocalOuLink ? ' · ' + escapeHtml(e.LocalOuLink) : ''}</p><div class="btn-row"><button type="button" class="btn btn-p btn-sm" data-ir-aba="candidaturas">Ver detalhes</button>${typeof TalentixAgenda !== 'undefined' ? TalentixAgenda.botao(e) : ''}</div></div></section>`);
     }
     // Primeiros passos: some sozinho quando tudo estiver feito.
     const passos = [
-      ['Complete seu perfil (pelo menos 80%)', 'Título, cidade e um resumo curto já ajudam as empresas a encontrar você.', completude >= 80, 'perfil'],
-      ['Envie seu currículo', 'Envie um arquivo ou importe os dados dele para o perfil.', (curriculos || []).length > 0, 'perfil'],
-      ['Candidate-se à primeira vaga', 'Veja as vagas e salve as que interessarem.', (metricas.total_candidaturas ?? 0) > 0, 'vagas'],
+      ['Complete seu perfil (pelo menos 80%)', 'Título, cidade e um resumo curto já ajudam as empresas a encontrar você.', completude >= 80, 'perfil', 'Ir para o perfil'],
+      ['Envie seu currículo', 'Envie um arquivo ou importe os dados dele para o perfil.', (curriculos || []).length > 0, 'perfil', 'Enviar currículo'],
+      ['Candidate-se à primeira vaga', 'Veja as vagas e salve as que interessarem.', (metricas.total_candidaturas ?? 0) > 0, 'vagas', 'Ver vagas'],
     ];
     const feitos = passos.filter(p => p[2]).length;
     if (feitos < passos.length) {
-      principal.push(secaoInicio('Comece por aqui', `<ol class="home-road">${passos.map(([texto, ajuda, ok, aba], i) => `<li class="${ok ? 'feito' : ''}"><span class="home-road__n" aria-hidden="true">${ok ? '✓' : i + 1}</span><div><p class="home-item__title">${escapeHtml(texto)}${ok ? '<span class="visually-hidden"> (concluído)</span>' : ''}</p><p class="home-item__meta">${ok ? 'Feito.' : escapeHtml(ajuda)}</p>${ok ? '' : `<button type="button" class="btn-link" data-ir-aba="${aba}">${aba === 'vagas' ? 'Ver vagas' : 'Ir para o perfil'}</button>`}</div></li>`).join('')}</ol>`, `<span class="home-item__meta">${feitos} de ${passos.length}</span>`));
+      principal.push(secaoInicio('Comece por aqui', `<ol class="road">${passos.map(([texto, ajuda, ok, aba, botao], i) => `<li class="${ok ? 'ok' : ''}"><span class="n" aria-hidden="true">${ok ? UI.ic('check') : i + 1}</span><div><b>${escapeHtml(texto)}${ok ? '<span class="visually-hidden"> (concluído)</span>' : ''}</b><span class="meta">${ok ? 'Feito.' : escapeHtml(ajuda)}</span>${ok ? '' : `<div class="road__acao"><button type="button" class="btn btn-t btn-sm" data-ir-aba="${aba}">${botao}</button></div>`}</div></li>`).join('')}</ol>`, `<span class="meta">${feitos} de ${passos.length}</span>`));
     }
     principal.push(secaoInicio('Suas candidaturas', ativas.length
-      ? ativas.map(c => `<article class="home-item"><div><p class="home-item__title">${escapeHtml(c.TituloVaga)}</p><p class="home-item__meta">${escapeHtml(c.NomeEmpresa)} · enviada em ${escapeHtml(TalentixFormato.data(c.CriadaEm))}</p></div><span class="badge status-${Number(c.ID_Status_Candidatura)}">${escapeHtml(c.StatusDescricao)}</span></article>`).join('')
-      : '<p class="empty-state">Nenhuma candidatura em andamento. Que tal procurar uma vaga?</p>', '<button type="button" class="btn-link" data-ir-aba="candidaturas">Ver todas</button>'));
+      ? ativas.slice(0, 3).map(c => `<button type="button" class="lrow" data-ir-aba="candidaturas">${UI.logo(c.NomeEmpresa, c.LogoEmpresa, true)}<span class="lrow__m"><span class="lrow__t">${escapeHtml(c.TituloVaga)}</span><span class="lrow__s">${escapeHtml(c.NomeEmpresa)} · enviada em ${escapeHtml(TalentixFormato.data(c.CriadaEm))}</span></span>${UI.selo(c.ID_Status_Candidatura, c.StatusDescricao)}</button>`).join('')
+      : vazioInicio('Nenhuma candidatura em andamento.', 'Quando você se candidatar, o andamento aparece aqui.'), '<button type="button" class="btn btn-t" data-ir-aba="candidaturas">Ver todas</button>'));
     const sugeridas = inicio.vagas_recomendadas || [];
     principal.push(secaoInicio('Vagas recomendadas', sugeridas.length
-      ? sugeridas.map(v => `<article class="home-item"><div><p class="home-item__title">${escapeHtml(v.Titulo)}</p><p class="home-item__meta">${escapeHtml(v.NomeEmpresa)} · ${escapeHtml(v.Modalidade || '')}</p></div><span class="home-match">${escapeHtml(v.Score)}%<span class="visually-hidden"> de compatibilidade estimada</span></span><button type="button" class="btn btn-secondary btn-small" data-inicio-vaga="${escapeHtml(v.ID_Vagas)}">Ver vaga</button></article>`).join('') + '<p class="home-item__meta home-legal">A compatibilidade é uma estimativa a partir das competências do seu perfil. Ela orienta, mas não decide nada.</p>'
-      : '<p class="empty-state">As sugestões aparecem depois que seu perfil e suas habilidades são analisados.</p>', '<button type="button" class="btn-link" data-ir-aba="vagas">Ver mais vagas</button>'));
+      ? sugeridas.map(v => `<button type="button" class="lrow" data-inicio-vaga="${escapeHtml(v.ID_Vagas)}">${UI.logo(v.NomeEmpresa, v.LogoEmpresa, true)}<span class="lrow__m"><span class="lrow__t">${escapeHtml(v.Titulo)}</span><span class="lrow__s">${escapeHtml([v.NomeEmpresa, v.Localizacao, v.Modalidade].filter(Boolean).join(' · '))}</span></span><span class="match">${UI.ic('target')}<b>${escapeHtml(v.Score)}%</b><span class="visually-hidden"> de compatibilidade estimada</span></span></button>`).join('') + '<p class="legal">A compatibilidade é uma estimativa a partir das competências do seu perfil. Ela orienta, mas não decide nada.</p>'
+      : vazioInicio('As sugestões aparecem depois que seu perfil e suas habilidades são analisados.'), '<button type="button" class="btn btn-t" data-ir-aba="vagas">Ver mais vagas</button>'));
 
     const titulo = ($('#pTituloProfissional')?.value || '').trim();
+    // O que falta no perfil: os dois itens de maior peso que a API aponta como vazios.
+    const faltantes = [...(profissional?.faltantes || [])].sort((a, b) => b.peso - a.peso).slice(0, 2);
+    const conversas = await api('/mensagens').catch(() => []);
+    const porPessoa = new Map();
+    conversas.forEach(m => { if (!porPessoa.has(m.ID_Remetente)) porPessoa.set(m.ID_Remetente, {ultima: m, novas: 0}); if (!m.Lida) porPessoa.get(m.ID_Remetente).novas++; });
+    const recentes = [...porPessoa.values()].slice(0, 2);
     const lateral = [
-      `<section class="card home-card home-perfil"><div class="home-perfil__pessoa"><span class="topo-pessoa__avatar" aria-hidden="true">${escapeHtml(($('#userAvatar').textContent || nome.charAt(0) || '·').trim())}</span><div><p class="home-item__title">${escapeHtml(nomeCompleto || 'Seu perfil')}</p><p class="home-item__meta">${escapeHtml(titulo || 'Título profissional não informado')}</p></div></div><p class="home-perfil__pct">Seu perfil está <strong>${escapeHtml(completude)}%</strong> completo.</p><div class="home-progress" aria-hidden="true"><span style="width:${Math.min(100, Number(completude) || 0)}%"></span></div><button type="button" class="btn btn-secondary home-perfil__botao" data-ir-aba="perfil">Ver meu perfil</button></section>`,
-      secaoInicio('Vagas favoritas', `<p class="home-item__meta">${escapeHtml(TalentixFormato.plural(metricas.vagas_favoritadas ?? 0, 'vaga salva', 'vagas salvas'))} para ver depois.</p>`, '<button type="button" class="btn-link" data-ir-aba="vagas">Abrir</button>'),
-      secaoInicio('Para se desenvolver', '<p class="home-item__meta">Cursos e competências sugeridos a partir das vagas que combinam com você.</p>', '<button type="button" class="btn-link" data-ir-aba="recomendacoes">Ver sugestões</button>'),
+      `<section class="card"><div class="row">${UI.av(nomeCompleto || nome, 'm')}<div><b>${escapeHtml(nomeCompleto || 'Seu perfil')}</b><div class="meta">${escapeHtml(titulo || 'Título profissional não informado')}</div></div></div><p class="comp__n">Seu perfil está <b>${escapeHtml(completude)}%</b> completo.</p><div class="meter" aria-hidden="true"><span style="width:${Math.min(100, Number(completude) || 0)}%"></span></div>${faltantes.length ? `<ul class="sug">${faltantes.map(f => `<li><span>Adicione: ${escapeHtml(f.campo.toLowerCase())}</span><button type="button" class="btn btn-t btn-sm" data-ir-aba="perfil">Adicionar</button></li>`).join('')}</ul>` : ''}<button type="button" class="btn btn-o home-perfil__botao" data-ir-aba="perfil">Ver meu perfil</button></section>`,
+      secaoInicio('Mensagens recentes', recentes.length
+        ? recentes.map(({ultima: m, novas}) => `<button type="button" class="lrow" data-ir-aba="mensagens">${UI.av(m.NomeRemetente || '?', 's')}<span class="lrow__m"><span class="lrow__t">${escapeHtml(m.NomeRemetente || 'Mensagem recebida')}${novas ? ` <span class="unr unr--linha">${novas}<span class="visually-hidden"> não ${novas === 1 ? 'lida' : 'lidas'}</span></span>` : ''}</span><span class="lrow__s lrow__s--corta">${escapeHtml(m.Conteudo)}</span></span></button>`).join('')
+        : '<p class="meta">Nenhuma mensagem ainda. As conversas com as empresas aparecem aqui.</p>', '<button type="button" class="btn btn-t btn-sm" data-ir-aba="mensagens">Abrir</button>', true),
+      `<section class="card"><h2 class="h3">Para se desenvolver</h2><p class="meta home-dev">Cursos e competências sugeridos a partir das vagas que combinam com você. ${escapeHtml(TalentixFormato.plural(metricas.vagas_favoritadas ?? 0, 'vaga salva', 'vagas salvas'))} para ver depois.</p><button type="button" class="btn btn-s btn-sm" data-ir-aba="recomendacoes">Ver cursos sugeridos</button></section>`,
     ];
-    $('#inicioCandidato').innerHTML = `<div class="home-coluna">${principal.join('')}</div><aside class="home-coluna home-coluna--lado" aria-label="Seu perfil e atalhos">${lateral.join('')}</aside>`;
+    $('#inicioCandidato').innerHTML = `<div class="stack">${principal.join('')}</div><aside class="home__side" aria-label="Seu perfil e atalhos">${lateral.join('')}</aside>`;
   }
-  function secaoInicio(titulo, corpo, acao = '') {
-    return `<section class="card home-card"><div class="home-card__head"><h2 class="home-card__title">${escapeHtml(titulo)}</h2>${acao}</div>${corpo}</section>`;
+  function secaoInicio(titulo, corpo, acao = '', pequeno = false) {
+    return `<section class="card"><div class="ch"><h2 class="${pequeno ? 'h3' : 'h2'}">${escapeHtml(titulo)}</h2>${acao}</div>${corpo}</section>`;
   }
+  const vazioInicio = (titulo, texto = '') => `<div class="empty"><p><b>${escapeHtml(titulo)}</b>${texto ? ' ' + escapeHtml(texto) : ''}</p></div>`;
   $('#inicioBusca')?.addEventListener('submit', (event) => {
     event.preventDefault();
     document.querySelector('.nav-item[data-tab="vagas"]')?.click();
@@ -1101,6 +1111,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let listaVagasCarregada = false;
   let vagasEmCache = [];
   let idsVagasCandidatadas = new Set();
+  let candidaturaPorVaga = new Map(); // ID_Vagas -> candidatura (para mostrar o status no cartão)
+  let favoritosIds = new Set();
+  let vagaSelecionada = '';
+  // Lista e detalhe lado a lado a partir de 1024 px; abaixo disso o detalhe abre por cima (#modalVaga).
+  const LADO_A_LADO = window.matchMedia('(min-width: 1024px)');
   let paginaBusca = 1;
   let geracaoBusca = 0;
   const camposBusca = {palavra_chave:'fvTitulo',cargo:'fvCargo',localizacao:'fvLocalizacao',modalidade:'fvModalidade',nivel:'fvNivel',salario_min:'fvSalarioMin',salario_max:'fvSalarioMax',tipo_contrato:'fvContrato',empresa:'fvEmpresa',dias:'fvDias',habilidades:'fvHabilidades',area:'fvArea',ordenar:'fvOrdenar'};
@@ -1135,20 +1150,24 @@ document.addEventListener('DOMContentLoaded', () => {
     paginaBusca = pagina;
 
     try {
-      const [resultado, minhasCandidaturas] = await Promise.all([
+      const [resultado, minhasCandidaturas, favoritos] = await Promise.all([
         api(`/vagas/busca?${params.toString()}`),
         api(`/candidaturas?id_candidato=${idCandidato}`).catch(() => []),
+        api('/favoritos').catch(() => []),
       ]);
       if(geracao !== geracaoBusca) return;
       const ultimaPagina = Math.max(1, Math.ceil(resultado.total / resultado.por_pagina));
       if (pagina > ultimaPagina) return carregarVagas(filtros, ultimaPagina);
       const vagas = resultado.resultados;
-      $('#resumoBusca').textContent = `${TalentixFormato.plural(resultado.total,'vaga encontrada','vagas encontradas')}. Compatibilidade calculada pelas habilidades e níveis cadastrados.`;
+      $('#resumoBusca').textContent = TalentixFormato.plural(resultado.total,'vaga encontrada','vagas encontradas');
       $('#paginaAtual').textContent = ` Página ${pagina} de ${Math.max(1,Math.ceil(resultado.total/resultado.por_pagina))} `;
       $('#paginaAnterior').disabled = pagina <= 1;
       $('#paginaProxima').disabled = pagina * resultado.por_pagina >= resultado.total;
       vagasEmCache = vagas;
-      idsVagasCandidatadas = new Set(minhasCandidaturas.map((c) => c.ID_Vagas));
+      const ativas = minhasCandidaturas.filter(c => Number(c.ID_Status_Candidatura) !== 7);
+      idsVagasCandidatadas = new Set(ativas.map((c) => c.ID_Vagas));
+      candidaturaPorVaga = new Map(ativas.map(c => [c.ID_Vagas, c]));
+      favoritosIds = new Set(favoritos.map(f => f.ID_Vagas));
       listaVagasCarregada = true;
 
       renderizarVagas(vagas);
@@ -1179,83 +1198,49 @@ document.addEventListener('DOMContentLoaded', () => {
     return (v.habilidades || []).map(h => ({nome: h.Nome || h.NomeHabilidade, atende: Boolean(h.Atende)})).filter(h => h.nome);
   }
 
-  // Compatibilidade com explicação: quais habilidades pedidas o candidato já tem.
+  function publicadaCurto(v) {
+    const texto = publicadaHa(v);
+    return texto.replace(/^Publicada /, '').replace(/^hoje$/, 'hoje');
+  }
+
+  // Compatibilidade explicada (protótipo): número, barra, o que já combina e o que falta no perfil.
   function compatibilidadeHtml(v) {
-    if (v.compatibilidade == null) return '';
     const habilidades = habilidadesDaVaga(v);
-    const atendidas = habilidades.filter(h => h.atende).length;
+    if (v.compatibilidade == null) {
+      return habilidades.length ? `<section><h3>Habilidades pedidas</h3><ul class="tags">${habilidades.map(h => `<li class="tag">${escapeHtml(h.nome)}</li>`).join('')}</ul></section>` : '';
+    }
     const valor = Math.max(0, Math.min(100, Number(v.compatibilidade)));
-    return `<div class="job-match">
-        <p class="job-match__valor"><strong>${valor}% compatível</strong> · você tem ${atendidas} de ${TalentixFormato.plural(habilidades.length, 'habilidade pedida', 'habilidades pedidas')}</p>
-        <span class="job-match__barra" aria-hidden="true"><span style="width:${valor}%"></span></span>
-      </div>`;
+    const tem = habilidades.filter(h => h.atende), falta = habilidades.filter(h => !h.atende);
+    return `<section class="fit" aria-label="Compatibilidade estimada"><div class="fit__n"><b>${valor}%</b><span>Compatibilidade estimada</span></div><div class="meter" aria-hidden="true"><span style="width:${valor}%"></span></div>
+      ${tem.length ? `<h3 class="fit__t">Correspondem à vaga</h3><ul class="tags">${tem.map(h => `<li class="tag tag--ok">${UI.ic('check')}${escapeHtml(h.nome)}<span class="visually-hidden"> (você tem)</span></li>`).join('')}</ul>` : ''}
+      ${falta.length ? `<h3 class="fit__t">Ainda não identificadas no seu perfil</h3><ul class="tags">${falta.map(h => `<li class="tag tag--falta">${escapeHtml(h.nome)}<span class="visually-hidden"> (ainda não está no seu perfil)</span></li>`).join('')}</ul>` : ''}
+      ${!habilidades.length ? '<p class="meta">A empresa não informou as habilidades pedidas.</p>' : ''}
+      <p class="meta fit__nota">Como estimamos: comparamos as habilidades e o nível pedidos na vaga com o seu perfil. É uma orientação, não uma garantia nem uma decisão. Quem decide é a empresa.${falta.length ? ' Se você já tem alguma das que faltam, adicione na aba Meu perfil.' : ''}</p></section>`;
   }
 
-  function habilidadesHtml(v) {
-    const habilidades = habilidadesDaVaga(v);
-    if (!habilidades.length) return '<p class="list-item__meta">Habilidades não informadas pela empresa.</p>';
-    const comCompatibilidade = v.compatibilidade != null;
-    return `<ul class="job-skills" aria-label="Habilidades pedidas">${habilidades.map(h => comCompatibilidade
-      ? `<li class="${h.atende ? 'atende' : 'falta'}"><span aria-hidden="true">${h.atende ? '✓' : '+'}</span> ${escapeHtml(h.nome)}<span class="visually-hidden">${h.atende ? ' (você tem)' : ' (ainda não está no seu perfil)'}</span></li>`
-      : `<li>${escapeHtml(h.nome)}</li>`).join('')}</ul>`;
-  }
-
-  // Logo da empresa: só arquivos servidos pela própria API; sem logo, usa a inicial do nome.
-  function logoEmpresaUrl(item) {
-    return /^\/uploads\/logos\/[a-f0-9]{64}\.png$/.test(item.LogoEmpresa || '') ? API_BASE_URL + item.LogoEmpresa : '';
-  }
-
-  function empresaDaVagaHtml(vaga) {
-    const nome = vaga.NomeEmpresa || '';
-    if (!nome) return '';
-    const logo = logoEmpresaUrl(vaga);
-    const marca = logo
-      ? `<img class="job-card__logo" src="${escapeHtml(logo)}" alt="" width="32" height="32" loading="lazy">`
-      : `<span class="job-card__logo job-card__logo--inicial" aria-hidden="true">${escapeHtml(nome.trim().charAt(0).toUpperCase())}</span>`;
-    return `<p class="job-card__empresa">${marca}<span>${escapeHtml(nome)}</span></p>`;
-  }
-
-  // Mesma regra do logo, em tamanho maior, para o cartão de "Minhas candidaturas".
-  function marcaEmpresaHtml(item) {
-    const nome = (item.NomeEmpresa || '?').trim();
-    const logo = logoEmpresaUrl(item);
-    return logo
-      ? `<img class="application-card__marca" src="${escapeHtml(logo)}" alt="" width="44" height="44" loading="lazy">`
-      : `<span class="application-card__marca" aria-hidden="true">${escapeHtml(nome.charAt(0).toUpperCase())}</span>`;
-  }
+  const salvarVagaBotao = (v, comTexto) => {
+    const salva = favoritosIds.has(v.ID_Vagas);
+    return `<button type="button" class="${comTexto ? 'btn btn-secondary' : 'ebtn save'}" data-favoritar="${escapeHtml(v.ID_Vagas)}" aria-pressed="${salva}"${comTexto ? '' : ` aria-label="${salva ? 'Remover dos salvos' : 'Salvar vaga'}: ${escapeHtml(v.Titulo)}"`}>${UI.ic('bookmark')}${comTexto ? (salva ? 'Vaga salva' : 'Salvar vaga') : ''}</button>`;
+  };
 
   function renderizarVagas(vagas) {
     const container = $('#listaVagas');
     if (vagas.length === 0) {
-      container.innerHTML = '<p class="empty-state">Nenhuma vaga encontrada com esses filtros. Tente remover algum filtro ou buscar por outra palavra.</p>';
+      container.innerHTML = `<div class="card empty empty--c">${UI.ic('search')}<p><b>Nenhuma vaga encontrada com esses filtros.</b> Tente remover algum filtro ou buscar por outra palavra.</p></div>`;
+      $('#vagaDetalhe').innerHTML = '';
       return;
     }
-
+    // No computador uma vaga fica sempre aberta ao lado (a primeira, se nenhuma foi escolhida).
+    if (LADO_A_LADO.matches && !vagas.some(v => v.ID_Vagas === vagaSelecionada)) vagaSelecionada = vagas[0].ID_Vagas;
     container.innerHTML = vagas.map((v) => {
-      const jaCandidatado = idsVagasCandidatadas.has(v.ID_Vagas);
-      return `
-        <article class="list-item job-card">
-          <div class="list-item__main">
-            ${empresaDaVagaHtml(v)}
-            <h2 class="list-item__title job-card__titulo">${escapeHtml(v.Titulo)}</h2>
-            <p class="list-item__sub">${[v.Modalidade, v.Nivel, v.Localizacao].filter(Boolean).map(escapeHtml).join(' · ')}</p>
-            <p class="job-card__fatos"><span>${escapeHtml(faixaSalarialTexto(v))}</span>${publicadaHa(v) ? `<span>${escapeHtml(publicadaHa(v))}</span>` : ''}</p>
-            ${compatibilidadeHtml(v)}
-            ${habilidadesHtml(v)}
-          </div>
-          <div class="list-item__actions job-card__acoes">
-            ${jaCandidatado
-              ? '<span class="badge">Já candidatado</span>'
-              : `<button type="button" class="btn btn-primary" data-candidatar="${escapeHtml(v.ID_Vagas)}">Candidatar-se</button>`}
-            <button type="button" class="btn btn-secondary" data-ver-vaga="${escapeHtml(v.ID_Vagas)}">Ver detalhes</button>
-            <span class="job-card__extras">
-              <button type="button" class="btn-link" data-favoritar="${escapeHtml(v.ID_Vagas)}" aria-label="Favoritar ${escapeHtml(v.Titulo)}">Favoritar</button>
-              <button type="button" class="btn-link" data-compartilhar="${escapeHtml(v.ID_Vagas)}" aria-label="Compartilhar ${escapeHtml(v.Titulo)}">Compartilhar</button>
-            </span>
-          </div>
-        </article>
-      `;
+      const candidatura = candidaturaPorVaga.get(v.ID_Vagas);
+      const local = [v.Localizacao, v.Modalidade, v.TipoContrato || v.Nivel].filter(Boolean).map(escapeHtml).join(' · ');
+      const sinal = candidatura
+        ? UI.selo(candidatura.ID_Status_Candidatura, candidatura.StatusDescricao)
+        : v.compatibilidade != null ? `<span class="match">${UI.ic('target')}<b>${Math.round(Number(v.compatibilidade))}%</b> compatível</span>` : '';
+      return `<div class="job" data-vaga-cartao="${escapeHtml(v.ID_Vagas)}"${LADO_A_LADO.matches && v.ID_Vagas === vagaSelecionada ? ' aria-current="true"' : ''}>${UI.logo(v.NomeEmpresa, v.LogoEmpresa)}<div class="job__m"><h2 class="job__t"><button type="button" class="job__lnk" data-ver-vaga="${escapeHtml(v.ID_Vagas)}">${escapeHtml(v.Titulo)}</button></h2><p class="job__e">${escapeHtml(v.NomeEmpresa || '')}</p>${local ? `<p class="job__x">${local}</p>` : ''}<p class="job__x">${escapeHtml(faixaSalarialTexto(v))}</p><div class="job__b">${sinal}<span class="meta">${escapeHtml(publicadaCurto(v))}</span></div></div>${salvarVagaBotao(v)}</div>`;
     }).join('');
+    if (LADO_A_LADO.matches) abrirDetalheVaga(vagaSelecionada, false);
   }
 
   $('#formFiltroVagas')?.addEventListener('submit', (e) => {
@@ -1304,21 +1289,37 @@ document.addEventListener('DOMContentLoaded', () => {
       const url = new URL(location.href); url.search = new URLSearchParams({vaga:alvo.dataset.compartilhar}).toString();
       try {if(navigator.share) await navigator.share({title:'Vaga no Talentix',url:url.href}); else {await navigator.clipboard.writeText(url.href); mostrarToast('Link da vaga copiado.');}} catch(error) {if(error.name!=='AbortError')mostrarToast('Não foi possível copiar. Use o endereço da página.','error');}
     }
-    if (alvo.dataset.favoritar) { try { await api('/favoritos', {method:'POST',body:JSON.stringify({id_vaga:alvo.dataset.favoritar})}); mostrarToast('Vaga adicionada aos favoritos.'); } catch(error) { mostrarToast(error.message,'error'); } }
+    if (alvo.dataset.favoritar) {
+      const id = alvo.dataset.favoritar, salva = favoritosIds.has(id);
+      try {
+        if (salva) await api(`/favoritos/${encodeURIComponent(id)}`, {method:'DELETE'});
+        else await api('/favoritos', {method:'POST',body:JSON.stringify({id_vaga:id})});
+        if (salva) favoritosIds.delete(id); else favoritosIds.add(id);
+        mostrarToast(salva ? 'Vaga removida das salvas.' : 'Vaga salva. Ela aparece em Desenvolvimento, em Vagas favoritas.');
+        if (listaVagasCarregada) renderizarVagas(vagasEmCache);
+        if (modalVaga.open) abrirDetalheVaga(id);
+      } catch(error) { mostrarToast(error.message,'error'); }
+    }
   }
 
+  // Clique no cartão inteiro abre a vaga; o botão de salvar só salva.
   $('#listaVagas')?.addEventListener('click', async (e) => {
-    const idVer = e.target.getAttribute('data-ver-vaga');
-    const idCandidatar = e.target.getAttribute('data-candidatar');
-    await acoesSecundariasVaga(e.target);
-
-    if (idVer) {
-      abrirDetalheVaga(idVer);
-    }
-
-    if (idCandidatar) {
-      await candidatarSe(idCandidatar, e.target);
-    }
+    const salvar = e.target.closest('[data-favoritar]');
+    if (salvar) { await acoesSecundariasVaga(salvar); return; }
+    const cartao = e.target.closest('[data-vaga-cartao]');
+    if (cartao) abrirDetalheVaga(cartao.dataset.vagaCartao);
+  });
+  $('#vagaDetalhe')?.addEventListener('click', async (e) => {
+    const alvo = e.target.closest('button');
+    if (!alvo) return;
+    if (alvo.hasAttribute('data-acompanhar-vaga')) { document.querySelector('.nav-item[data-tab="candidaturas"]')?.click(); return; }
+    await acoesSecundariasVaga(alvo);
+    if (alvo.dataset.candidatar) await candidatarSe(alvo.dataset.candidatar, alvo);
+  });
+  // Ao mudar de largura (girar o tablet, redimensionar), a lista se arruma de novo.
+  LADO_A_LADO.addEventListener('change', () => {
+    if (LADO_A_LADO.matches && modalVaga.open) fecharModalVaga();
+    if (listaVagasCarregada) renderizarVagas(vagasEmCache);
   });
 
   async function candidatarSe(idVaga) {
@@ -1365,7 +1366,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const idVaga = $('#candidaturaVaga').value;
       await api('/candidaturas', {method:'POST', body:JSON.stringify({id_vaga:idVaga, curriculo_url:$('#candidaturaCurriculo').value, carta_apresentacao:$('#candidaturaCarta').value.trim() || null, respostas:respostasTriagem()})});
-      idsVagasCandidatadas.add(idVaga); renderizarVagas(vagasEmCache);
+      idsVagasCandidatadas.add(idVaga); await carregarVagas(null, paginaBusca);
       $('#modalCandidatura').close(); mostrarToast('Candidatura enviada com o currículo selecionado.');
     } catch (error) { mostrarToast(error.message, 'error'); } finally { button.disabled = false; }
   });
@@ -1373,32 +1374,45 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- Modal de detalhe da vaga ---------- */
 
   const modalVaga = $('#modalVaga');
-  function abrirDetalheVaga(idVaga) {
+  function detalheVagaHtml(vaga, idTitulo) {
+    const candidatura = candidaturaPorVaga.get(vaga.ID_Vagas);
+    const empresa = vaga.NomeEmpresa || '';
+    const sobreEmpresa = [vaga.SetorEmpresa, vaga.PorteEmpresa].filter(Boolean).map(escapeHtml).join(' · ');
+    const fatos = [
+      ['pin', vaga.Localizacao], ['briefcase', vaga.Modalidade], ['file', [vaga.TipoContrato, vaga.Nivel].filter(Boolean).join(' · ')],
+      ['money', faixaSalarialTexto(vaga)], ['clock', publicadaHa(vaga)], ['tag', vaga.AreaProfissional],
+    ].filter(([, texto]) => texto);
+    const acoes = candidatura
+      ? `${UI.selo(candidatura.ID_Status_Candidatura, candidatura.StatusDescricao)}<button type="button" class="btn btn-s" data-acompanhar-vaga>Acompanhar candidatura</button>`
+      : `<button type="button" class="btn btn-primary" data-candidatar="${escapeHtml(vaga.ID_Vagas)}">Candidate-se à vaga</button>`;
+    return `<div class="detail__h">
+        ${empresa ? `<div class="row">${UI.logo(empresa, vaga.LogoEmpresa)}<div><b>${escapeHtml(empresa)}</b>${sobreEmpresa ? `<div class="meta">${sobreEmpresa}</div>` : ''}</div></div>` : ''}
+        <h2 id="${idTitulo}">${escapeHtml(vaga.Titulo)}</h2>
+        <div class="facts">${fatos.map(([icone, texto]) => `<span>${UI.ic(icone)}${escapeHtml(texto)}</span>`).join('')}</div>
+        <div class="btn-row detail__acoes">${acoes}${salvarVagaBotao(vaga, true)}<button type="button" class="btn btn-t" data-compartilhar="${escapeHtml(vaga.ID_Vagas)}">${UI.ic('link')}Compartilhar</button></div>
+      </div>
+      <div class="detail__b">
+        ${compatibilidadeHtml(vaga)}
+        <section><h3>Sobre a vaga</h3><p class="job-detail__descricao">${escapeHtml(vaga.Descricao || 'A empresa não incluiu uma descrição.')}</p></section>
+        ${empresa && vaga.DescricaoEmpresa ? `<section><h3>Sobre a empresa</h3><div class="row">${UI.logo(empresa, vaga.LogoEmpresa, true)}<div><b>${escapeHtml(empresa)}</b>${vaga.SetorEmpresa ? `<div class="meta">${escapeHtml(vaga.SetorEmpresa)}</div>` : ''}</div></div><p class="meta detail__empresa">${escapeHtml(vaga.DescricaoEmpresa)}</p></section>` : ''}
+      </div>`;
+  }
+  // Computador: o detalhe fica ao lado da lista. Tablet e celular: abre por cima (#modalVaga).
+  function abrirDetalheVaga(idVaga, focar = true) {
     const vaga = vagasEmCache.find((v) => v.ID_Vagas === idVaga);
     if (!vaga) return;
-
-    const jaCandidatado = idsVagasCandidatadas.has(idVaga);
-    const etiquetas = [vaga.Modalidade, vaga.Nivel, vaga.TipoContrato, vaga.Localizacao, vaga.AreaProfissional].filter(Boolean);
-
-    $('#modalVagaConteudo').innerHTML = `
-      ${empresaDaVagaHtml(vaga)}
-      <h2 id="modalVagaTitulo">${escapeHtml(vaga.Titulo)}</h2>
-      ${etiquetas.length ? `<ul class="job-tags">${etiquetas.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
-      <p class="job-card__fatos"><span>${escapeHtml(faixaSalarialTexto(vaga))}</span>${publicadaHa(vaga) ? `<span>${escapeHtml(publicadaHa(vaga))}</span>` : ''}</p>
-      ${compatibilidadeHtml(vaga)}
-      <h3 class="job-detail__secao">Habilidades pedidas</h3>
-      ${habilidadesHtml(vaga)}
-      ${vaga.compatibilidade != null && vaga.compatibilidade < 100 ? '<p class="hint">Habilidades marcadas com + ainda não estão no seu perfil. Se você já as tem, adicione-as na aba Perfil.</p>' : ''}
-      <h3 class="job-detail__secao">Sobre a vaga</h3>
-      <p class="job-detail__descricao">${escapeHtml(vaga.Descricao || 'A empresa não incluiu uma descrição.')}</p>
-      <div class="form-actions job-detail__acoes">
-        ${jaCandidatado
-          ? '<span class="badge">Você já se candidatou a esta vaga</span>'
-          : `<button type="button" class="btn btn-primary" data-candidatar="${escapeHtml(vaga.ID_Vagas)}">Candidatar-se a esta vaga</button>`}
-        <button type="button" class="btn btn-secondary" data-favoritar="${escapeHtml(vaga.ID_Vagas)}">Favoritar</button>
-        <button type="button" class="btn btn-secondary" data-compartilhar="${escapeHtml(vaga.ID_Vagas)}">Compartilhar</button>
-      </div>
-    `;
+    if (LADO_A_LADO.matches) {
+      vagaSelecionada = idVaga;
+      document.querySelectorAll('#listaVagas .job').forEach(cartao => {
+        if (cartao.dataset.vagaCartao === idVaga) cartao.setAttribute('aria-current', 'true'); else cartao.removeAttribute('aria-current');
+      });
+      $('#modalVagaConteudo').innerHTML = '';
+      $('#vagaDetalhe').innerHTML = `<article class="card detail" aria-labelledby="vagaDetalheTitulo">${detalheVagaHtml(vaga, 'vagaDetalheTitulo')}</article>`;
+      if (focar) $('#vagaDetalheTitulo').focus?.();
+      return;
+    }
+    $('#vagaDetalhe').innerHTML = '';
+    $('#modalVagaConteudo').innerHTML = `<div class="detail detail--modal">${detalheVagaHtml(vaga, 'modalVagaTitulo')}</div>`;
     modalVaga.showModal();
   }
 
@@ -1409,9 +1423,11 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#fecharModalVaga')?.addEventListener('click', fecharModalVaga);
   modalVaga?.addEventListener('click', (e) => { if (e.target === modalVaga) fecharModalVaga(); });
   $('#modalVagaConteudo')?.addEventListener('click', async (e) => {
-    await acoesSecundariasVaga(e.target);
-    const id = e.target.getAttribute('data-candidatar');
-    if (id) await candidatarSe(id, e.target);
+    const alvo = e.target.closest('button');
+    if (!alvo) return;
+    if (alvo.hasAttribute('data-acompanhar-vaga')) { fecharModalVaga(); document.querySelector('.nav-item[data-tab="candidaturas"]')?.click(); return; }
+    await acoesSecundariasVaga(alvo);
+    if (alvo.dataset.candidatar) await candidatarSe(alvo.dataset.candidatar, alvo);
   });
 
   /* ============================================================
@@ -1468,7 +1484,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="list-item application-card">
             <div class="list-item__main">
               <div class="application-card__topo">
-                ${marcaEmpresaHtml(c)}
+                ${UI.logo(c.NomeEmpresa, c.LogoEmpresa).replace('class="logo', 'class="application-card__marca logo')}
                 <div class="application-card__titulo">
                   <p class="list-item__title">${escapeHtml(c.TituloVaga)}</p>
                   <p class="list-item__sub">${[c.NomeEmpresa, c.ModalidadeVaga, c.LocalizacaoVaga].filter(Boolean).map(escapeHtml).join(' · ')}</p>

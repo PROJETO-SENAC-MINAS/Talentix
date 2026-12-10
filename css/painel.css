@@ -1,4 +1,4 @@
-@import url('dashboard-candidato.css?v=20261225');
+@import url('dashboard-candidato.css?v=20261226');
 
 .content{min-width:0;max-width:none;width:100%}.content__header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px}.content__header h1{margin-bottom:6px}.content__header p{margin:0;color:var(--text-muted)}
 .panel-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:20px 0 28px}.metric{min-height:126px;display:flex;flex-direction:column;justify-content:center}.metric span{font-weight:500}.metric strong{display:block;font-family:var(--font-display);font-weight:600;font-size:36px;line-height:1.1;color:var(--text);margin:8px 0 0}
@@ -180,29 +180,7 @@ html[data-theme="dark"] .week-chart__bar--b,html[data-theme="dark"] .week-chart_
 .profile-index a{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--text);font-size:13px;font-weight:500;text-decoration:none}
 .profile-index a:hover,.profile-index a:focus-visible{border-color:var(--accent);color:var(--accent-dark)}
 #tab-perfil [id^="secao"]{scroll-margin-top:20px}
-.job-quick-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.job-quick-filters select{min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);color:var(--text);max-width:100%}
-.job-card{align-items:flex-start}
-.job-card__empresa{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--accent-dark)}
-.job-card__logo{flex:none;width:32px;height:32px;border-radius:8px;object-fit:contain;background:var(--panel);border:1px solid var(--border)}
-.job-card__logo--inicial{display:inline-grid;place-items:center;background:var(--accent-soft);border-color:transparent;color:var(--accent-dark);font:700 14px/1 var(--font-display)}
-.job-card__titulo{font-size:16px;margin:0 0 4px}
-.job-card__fatos{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:var(--text)}
-.job-card__fatos span + span{color:var(--text-muted)}
-.job-card__acoes{flex-direction:column;align-items:stretch;min-width:170px}
-.job-card__extras{display:flex;justify-content:center;gap:14px}
-.job-card__extras .btn-link{min-height:36px;font-size:13px}
-.job-match{margin:10px 0 0;max-width:420px}
-.job-match__valor{margin:0 0 6px;font-size:13px}
-.job-match__barra{display:block;height:6px;border-radius:999px;background:var(--border);overflow:hidden}
-.job-match__barra span{display:block;height:100%;background:var(--accent)}
-.job-skills,.job-tags{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}
-.job-skills li,.job-tags li{padding:4px 10px;border-radius:999px;font-size:12.5px;background:var(--bg);border:1px solid var(--border)}
-.job-skills li.atende{background:var(--status-aprovada-bg);border-color:transparent;color:var(--status-aprovada)}
-.job-skills li.falta{border-style:dashed;color:var(--text-muted)}
-#modalVagaConteudo .job-detail__secao{font-family:var(--font-body);font-size:16px;font-weight:600;margin:22px 0 4px}
 .job-detail__descricao{white-space:pre-line;margin:6px 0 0}
-#modalVagaConteudo .job-detail__acoes{margin-top:22px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
 .app-steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 6px;padding:0;max-width:560px;min-width:min(100%,360px)}
 .app-steps__item{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;color:var(--text-muted)}
 .app-steps__item::before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--border)}
@@ -216,8 +194,6 @@ html[data-theme="dark"] .week-chart__bar--b,html[data-theme="dark"] .week-chart_
 .app-steps__nome{overflow-wrap:break-word;word-break:normal;hyphens:none}
 .app-steps__data{font-size:11px;font-weight:400;color:var(--text-muted);font-variant-numeric:tabular-nums}
 @media (max-width:650px){
-  .job-card{flex-direction:column}
-  .job-card__acoes{width:100%;min-width:0}
   .app-steps{font-size:11px}
 }
 
@@ -392,7 +368,8 @@ fieldset.triage-question label{display:inline-flex;align-items:center;gap:6px;ma
   /* Barra de abas embaixo, clara como no protótipo */
   .app .sidebar__menu{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;gap:0;padding:0 0 env(safe-area-inset-bottom);background:var(--superficie);border-top:1px solid var(--borda)}
   .app .sidebar__menu .sidebar__nav{flex:4 1 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;min-width:0;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
-  .app .sidebar__menu :is(.nav-item,.nav-mais){position:relative;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:auto;min-width:0;min-height:60px;padding:6px 1px;border-radius:0;background:none;color:var(--texto-secundario);font-size:11.5px;font-weight:500;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:break-word;hyphens:auto}
+  /* Sem transição de cor: ao sair do alto contraste a barra volta direto às cores normais. */
+  .app .sidebar__menu :is(.nav-item,.nav-mais){transition:none;position:relative;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:auto;min-width:0;min-height:60px;padding:6px 1px;border-radius:0;background:none;color:var(--texto-secundario);font-size:11.5px;font-weight:500;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:break-word;hyphens:auto}
   .app .sidebar__menu .nav-item.active{background:none;color:var(--accent-dark);font-weight:600}
   .app .sidebar__menu .nav-item.active::before{display:none}
   .app .sidebar__menu .nav-item.active .nav-icon{stroke-width:2.2}
@@ -477,10 +454,6 @@ body[data-painel] .metric strong{font-size:30px;line-height:1.1;margin:6px 0 2px
 @media (max-width:1023px){#inicioEmpresa.home-grid,.home-grid--duas{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.home-tasks li{flex-wrap:wrap}.home-tasks .btn{margin-left:32px}}
 
-.home-busca{display:flex;gap:10px;margin:0 0 24px;max-width:760px}
-.home-busca input{flex:1;min-width:0;min-height:48px;padding:0 18px;border:1px solid var(--borda-controle);border-radius:999px;background:var(--superficie);font:inherit;color:var(--texto-principal)}
-.home-busca input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.home-busca .btn{border-radius:999px;min-height:48px}
 .home-proximo{display:flex;gap:14px;align-items:flex-start;padding:20px 22px;border-radius:var(--raio-card);background:var(--painel-escuro);color:var(--painel-texto)}
 .home-proximo .nav-icon{width:24px;height:24px;color:var(--painel-acento);margin-top:2px}
 .home-proximo h2{margin:0 0 4px;font-size:18px;color:inherit}
@@ -498,7 +471,6 @@ body[data-painel] .metric strong{font-size:30px;line-height:1.1;margin:6px 0 2px
 .home-perfil .topo-pessoa__avatar{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:var(--painel-escuro);color:var(--painel-texto);font-size:18px;font-weight:700}
 .home-perfil__pct{margin:16px 0 8px}
 .home-perfil__botao{width:100%;margin-top:14px}
-@media (max-width:520px){.home-busca{flex-direction:column}.home-busca .btn{width:100%}}
 .home-proximo .btn-secondary{background:var(--superficie);border-color:var(--superficie);color:var(--texto-principal)}
 .home-proximo .btn-secondary:hover{background:var(--fundo-principal)}
 
@@ -548,12 +520,6 @@ body[data-painel] .metric strong{font-size:30px;line-height:1.1;margin:6px 0 2px
 .segmentos a.segmentos__item:hover{color:var(--texto-principal)}
 
 /* Vagas do candidato (protótipo 2026): busca sem caixa, filtros em pílulas e cartões compactos. */
-.candidate-dashboard .job-search-card{padding:0;border:0;background:none;box-shadow:none}
-.candidate-dashboard .job-search-bar input{min-height:48px;padding:0 18px;border:1px solid var(--borda-controle);border-radius:999px;background:var(--superficie)}
-.candidate-dashboard .job-search-bar .btn-primary{min-height:48px;border-radius:999px}
-.candidate-dashboard .job-quick-filters select{min-height:40px;padding:0 36px 0 14px;border:1px solid var(--borda-controle);border-radius:999px;background-color:var(--superficie);font-size:14px;width:auto}
-.candidate-dashboard .job-quick-filters .btn{min-height:40px;border-radius:999px;border:1px solid var(--borda-controle);background:var(--superficie);color:var(--texto-principal);font-weight:600}
-.candidate-dashboard .job-card__acoes .btn{min-height:40px;padding:0 16px;font-size:14px}
 .candidate-dashboard #tab-vagas .list-item{transition:border-color .15s}
 .candidate-dashboard #tab-vagas .list-item:hover{border-color:var(--accent)}
 

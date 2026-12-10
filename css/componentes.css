@@ -25,6 +25,52 @@ html[data-a11y-contrast="high"]{--soft:#fff;--sh:none}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* Peças básicas que no protótipo ficavam na casca: campo de busca redondo, avatar, logo com imagem. */
+.gsearch{flex:1;max-width:520px;position:relative}
+.gsearch .ic{position:absolute;left:12px;top:12px;color:var(--ink2);pointer-events:none}
+.gsearch input{width:100%;height:44px;min-height:44px;border:1px solid var(--line);background:var(--sf);border-radius:999px;padding:0 16px 0 40px;font-size:15px;color:var(--ink)}
+.gsearch input:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px var(--pri-s)}
+.av{display:inline-grid;place-items:center;flex:none;border-radius:999px;background:var(--marinho);color:var(--creme);font-weight:600;letter-spacing:.02em}
+.av--s{width:32px;height:32px;font-size:12.5px}
+.av--m{width:44px;height:44px;font-size:15px}
+.av--l{width:120px;height:120px;font-size:38px;font-family:var(--disp)}
+.logo--img{object-fit:cover;background:var(--el);border:1px solid var(--line)}
+.legal{font-size:12px;color:var(--ink2);margin:12px 0 0}
+/* Linhas e cartões do início (o protótipo usava estilo inline nestes pontos). */
+.lrow__t,.lrow__s{display:block}
+.lrow__s--corta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unr--linha{display:inline-grid;vertical-align:1px}
+.road__acao{margin-top:4px}
+.home--inicio{margin-top:28px}
+.stack>.card,.home__side>.card,.cards2>.card,.kpis>.card{margin-bottom:0}
+/* Vagas: lista e detalhe lado a lado no computador (o detalhe acompanha a rolagem). */
+.split{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
+.split .detail{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;margin:0}
+.detail__acoes{margin-top:18px}
+.detail__empresa{margin-top:10px}
+.fit__t{margin:16px 0 8px;font-size:15px}
+.fit__nota{margin:14px 0 0}
+.job .ebtn.save[aria-pressed="true"] .ic{fill:currentColor;color:var(--pri-d)}
+.btn[data-favoritar][aria-pressed="true"] .ic{fill:currentColor}
+.detail--modal{position:static;overflow:visible}
+.detail--modal .detail__h,.detail--modal .detail__b{padding-left:0;padding-right:0}
+.detail--modal .detail__h{padding-top:0}
+.job-search-options,.saved-search-options{margin-top:14px}
+@media (max-width:1023px){.split{grid-template-columns:minmax(0,1fr)}.split>.detail-col{display:none}}
+@media (max-width:767px){.content__header h1,.content > h1{font-size:26px}.searchbar .gsearch{flex-basis:200px}.hero-search .gsearch{min-width:0}}
+.home .comp__n{margin:16px 0 8px}
+.home-perfil__botao{width:100%;margin-top:14px}
+.home-dev{margin:6px 0 10px}
+.welcome{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.welcome__hi{background:var(--marinho);color:var(--creme);border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.welcome__hi h1{font:600 36px/1.1 var(--disp);margin:0;letter-spacing:-.01em}
+.welcome__hi p{margin:0;color:#D9D3C7;font-size:16px;max-width:42ch}
+.welcome__hi .btn-row{margin-top:8px}
+.welcome__hi .btn-o{background:transparent;color:var(--creme);border-color:rgba(241,237,227,.4)}
+.welcome__hi svg.deco{position:absolute;right:-30px;bottom:-40px;width:220px;height:220px;opacity:.08}
+@media (max-width:899px){.welcome{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){.welcome__hi{padding:24px 20px}.welcome__hi h1{font-size:30px}}
+
 /* ---------- Tipos e cabeçalhos de página ---------- */
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .ph h1{font:600 30px/1.15 var(--disp);margin:0;letter-spacing:-.01em;text-wrap:balance}

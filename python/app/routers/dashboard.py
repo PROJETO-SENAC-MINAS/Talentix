@@ -122,7 +122,7 @@ async def inicio_candidato(sessao: dict = Depends(usuario_atual)):
     agora = _agora()
     candidaturas = await fetch_all(
         """SELECT c.ID_Candidaturas, c.ID_Status_Candidatura, sc.Descricao AS StatusDescricao, c.CriadaEm,
-                  v.Titulo AS TituloVaga, e.NomeFantasia AS NomeEmpresa
+                  v.Titulo AS TituloVaga, e.NomeFantasia AS NomeEmpresa, e.LogoUrl AS LogoEmpresa
            FROM Candidaturas c
            JOIN Status_Candidatura sc ON sc.ID_Status_Candidatura = c.ID_Status_Candidatura
            JOIN Vagas v ON v.ID_Vagas = c.ID_Vagas
@@ -143,7 +143,7 @@ async def inicio_candidato(sessao: dict = Depends(usuario_atual)):
         (id_c, agora),
     )
     recomendadas = await fetch_all(
-        """SELECT r.ID_Vagas, r.Score, v.Titulo, v.Modalidade, v.Localizacao, e.NomeFantasia AS NomeEmpresa
+        """SELECT r.ID_Vagas, r.Score, v.Titulo, v.Modalidade, v.Localizacao, e.NomeFantasia AS NomeEmpresa, e.LogoUrl AS LogoEmpresa
            FROM Recomendacoes_Vaga r
            JOIN Vagas v ON v.ID_Vagas = r.ID_Vagas AND v.Ativo=1 AND v.ID_Status_Vaga=2
            JOIN Empresas e ON e.ID_Empresas = v.ID_Empresas AND e.Ativo=1
