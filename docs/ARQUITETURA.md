@@ -115,6 +115,14 @@ FastAPI com schemas Pydantic e SQL.
   (`js/central.js`) e visão geral do admin com filas e últimas ações (`/admin/auditoria`).
   `?aba=` abre uma aba pelo endereço. Leituras ganharam só colunas novas no SELECT
   (`LogoEmpresa` em `/candidaturas`; `NomeCandidato` e `NomeEmpresa` em `/agenda`).
+- Segunda rodada do visual do protótipo (10/12/2026), em todos os perfis: ícones, selos e
+  botões de `js/componentes.js` e `css/componentes.css`; empresa e RH com números, tabela de
+  vagas com menu "⋯", lista de candidatos em tabela, agenda com selos, equipe em tabela e
+  perfil da empresa com capa e troca de logo (`POST /uploads/logo-empresa/{id}`, rota que já
+  existia); administração com selos e logos nas tabelas, denúncias e contato em lista e catálogo
+  em duas partes. Leitura nova só no SELECT de `/dashboard/empresa/{id}` (candidaturas novas
+  por vaga). O que o protótipo mostrava sem dado real (tempo médio,
+  responsável por vaga, vagas salvas) ficou de fora.
 - Funções que o backend ainda guarda em dois lugares foram unificadas só na tela (lote 6):
   a aba "Equipe" do painel da empresa reúne quem conduz entrevistas (tabela `Recrutadores`) e
   leva às permissões e convites da central (`Org_Membros`); no processo, a seção "Etapas que o

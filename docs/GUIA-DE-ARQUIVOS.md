@@ -70,6 +70,7 @@ Talentix/
 | `central.css` | Central de processos. |
 | `publico.css` | Páginas públicas geradas pela API (vagas e empresas) e tela offline. |
 | `acessibilidade.css` | Alto contraste, texto ampliado, foco visível e link "pular para o conteúdo". |
+| `componentes.css` | Componentes do sistema de design do protótipo 2026, usados por todos os painéis: números (`.kpi`), listas (`.lrow`, `.tasks`, `.adm-lista`), tabelas (`.tbl`), selos de situação (`.st`), botões (`.btn-p`, `.btn-o`, `.btn-s`, `.btn-t`, `.ebtn`), menu "⋯" das linhas, capa de perfil e layouts em duas colunas (`.home`). |
 | `identidade.css` | Marca d'água (o T do Talentix em ladrilho no fundo de todas as páginas, some no alto contraste) e o desenho do Tix, o ajudante. Carregado em todas as páginas. |
 
 ## `js/`: comportamento das páginas
@@ -79,6 +80,7 @@ Talentix/
 | `config.js` | Endereço da API e utilitários compartilhados: chamadas à API com CSRF, formatação de datas, campo de arquivo em português (com arrastar e soltar) e geração do arquivo `.ics` da agenda. |
 | `painel-comum.js` | Funções dos painéis: abas, menu, sair, avisos (toasts) e escape de HTML. `montarMenuCelular` monta a barra de baixo do celular (4 primeiras abas + "Mais" com as demais e os atalhos). |
 | `acessibilidade.js` | Botão "Acessibilidade" com alto contraste e texto ampliado; respeita a preferência do sistema por menos movimento. |
+| `componentes.js` | `window.TalentixUI`: ícones (`ic`), selos (`selo` para a situação da candidatura, `seloTom` para os demais), logo da empresa (`logo`) e avatar com iniciais (`av`). Só monta HTML; não chama a API. |
 | `perfil-secoes.js` | Perfil do candidato em modo de leitura: os formulários grandes (dados do perfil, projetos, experiências, formação) abrem por seção, e os dados principais aparecem num resumo. Só abre e fecha; o salvamento continua em `dashboard-candidato.js` e `perfil-profissional.js`. |
 | `perfil-capa.js` | Perfil do candidato no layout do protótipo: cartão de capa (foto, nome, título, cidade, links, "Sobre") montado com os campos já carregados, coluna lateral com completude e índice das seções. Não chama a API. |
 | `ajudante.js` | Tix, o ajudante: o T em 3D, com olhos, no canto da tela. Dá uma dica na primeira visita a cada página ou aba, responde às dúvidas comuns da tela e avisa quais campos faltam quando um formulário dá erro. Conteúdo fixo, escrito à mão (sem IA). Liga e desliga no menu "Acessibilidade". |
@@ -90,7 +92,7 @@ Talentix/
 | `curriculo-versoes.js` | Prévia do perfil salvo, histórico de versões do currículo e nome de cada versão. |
 | `ats-consentimentos.js` | Cartão em que o candidato escolhe quais empresas podem guardá-lo no banco de talentos. |
 | `dashboard-empresa.js` | Painéis da empresa e do recrutador: vagas, perguntas de triagem, processos, relatórios e equipe. |
-| `dashboard-admin.js` | Administração: métricas, usuários (com menu "⋯"), empresas, denúncias, contatos e catálogos. |
+| `dashboard-admin.js` | Administração: visão geral (números, filas, últimas ações), usuários e empresas (com menu "⋯"), denúncias e contato em lista, catálogo de cursos e idiomas. |
 | `dashboard-conta.js` | Página "Minha conta" do administrador em modo usuário. |
 | `ats.js` | ATS: pipeline, mover candidatos (arrastando ou pelo teclado), scorecards, pools e comparação. |
 | `central.js` | Central de processos: agenda, mensagens, equipe e automações. |
