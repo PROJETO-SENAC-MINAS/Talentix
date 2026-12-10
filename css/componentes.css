@@ -668,3 +668,30 @@ html[data-tix="on"] .compose{padding-right:96px}
 #listaCandidaturasEmpresa td small{display:block}
 #listaCandidaturasEmpresa .tbl td .row{gap:10px}
 #listaCandidaturasEmpresa .btn .ic{width:16px;height:16px}
+/* Equipe da empresa: tabela, formulário em linha e atalho para os papéis na central. */
+#listaRecrutadores td small{display:block}
+#listaRecrutadores .tbl td .row{gap:10px}
+.equipe-adicionar,.equipe-permissoes{margin-top:20px}
+.equipe-form{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.equipe-form .field{flex:1 1 220px;margin:0}
+.equipe-form .field:first-child{flex-grow:2}
+.equipe-form .btn{flex:none}
+.equipe-adicionar>.meta{margin:10px 0 0}
+.equipe-permissoes>.meta{margin:0 0 14px}
+.equipe-remover{color:var(--err)}
+.equipe-remover .ic{width:16px;height:16px}
+/* Perfil da empresa: logo quadrado na capa, fatos com ícones e dados cadastrais. */
+.perfil-capa__avatar--logo{border-radius:24px;background:var(--sf);padding:0}
+.perfil-capa__avatar--logo .logo{width:100%;height:100%;border-radius:20px;font-size:44px}
+.perfil-capa__acoes[hidden]{display:none}
+.perfil-capa__acoes .btn .ic{width:16px;height:16px}
+#empresaCapaFatos{margin:10px 0 0;color:var(--ink2)}
+#empresaCapaFatos a{color:inherit}
+.empresa-capa__selo{margin:12px 0 0}
+.empresa-sobre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.dados-lista{margin:12px 0 0;display:grid;gap:8px;font-size:14px}
+.dados-lista>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}
+.dados-lista dt{color:var(--ink2)}
+.dados-lista dd{margin:0;overflow-wrap:anywhere}
+#tab-perfil .perfil-principal>.card{margin-bottom:0}
+body[data-painel] .card.perfil-capa,.candidate-dashboard .card.perfil-capa{padding:0}

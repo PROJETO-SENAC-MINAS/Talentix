@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (tab === 'vagas') await loadJobs();
     if (tab === 'candidaturas') await loadApplications();
     if (tab === 'recrutadores') await loadRecruiters();
+    if (tab === 'perfil') await loadPerfil();
     if (tab === 'notificacoes') await Talentix.notifications();
     if (tab === 'mensagens') await Talentix.messages();
   });
@@ -333,13 +334,63 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#processoEtapas').addEventListener('click', run(async event => { if (!event.target.dataset.etapa) return; await api(`/etapas/${event.target.dataset.etapa}/${event.target.dataset.etapaAcao}`, {method:'PATCH'}); await openProcess(current.ID_Candidaturas, false); }));
   $('#formEntrevista').addEventListener('submit', run(async event => { event.preventDefault(); await api(`/candidaturas/${current.ID_Candidaturas}/entrevistas`, {method:'POST',body:JSON.stringify({id_recrutador:$('#entrevistaRecrutador').value,data_hora:$('#entrevistaData').value,tipo:'Entrevista',local_ou_link:$('#entrevistaLocal').value || null})}); $('#formEntrevista').reset(); await openProcess(current.ID_Candidaturas, false); toast('Entrevista agendada.'); }));
   $('#processoEntrevistas').addEventListener('click', run(async event => { if (!event.target.dataset.entrevista) return; await api(`/entrevistas/${event.target.dataset.entrevista}/${event.target.dataset.entrevistaAcao}`, {method:'PATCH'}); await openProcess(current.ID_Candidaturas, false); }));
+  // Equipe (protótipo 2026): tabela com quem conduz entrevistas.
   async function loadRecruiters() {
     recruiters = await api(`/empresas/${company.ID_Empresas}/recrutadores`);
-    $('#listaRecrutadores').innerHTML = recruiters.length ? recruiters.map(r => `<article class="list-item"><div><h2 class="list-item__heading">${esc(r.NomeUsuario || 'Recrutador')}</h2><p>${esc(r.Cargo || 'Recrutador')} · ${esc(r.EmailUsuario || '')}</p></div>${user.tipo_usuario === 'empresa' ? `<button class="btn-danger-ghost" data-remover-recrutador="${esc(r.ID_Recrutadores)}">Remover vínculo</button>` : ''}</article>`).join('') : '<p class="empty-state">Nenhum recrutador vinculado.</p>';
+    if (!recruiters.length) { $('#listaRecrutadores').innerHTML = `<div class="card"><div class="empty empty--c">${UI.ic('team')}<p>Nenhum recrutador vinculado.</p></div></div>`; return; }
+    const podeRemover = user.tipo_usuario === 'empresa';
+    $('#listaRecrutadores').innerHTML = `<div class="tblw"><table class="tbl stk"><caption class="visually-hidden">Quem conduz entrevistas</caption><thead><tr><th scope="col">Pessoa</th><th scope="col">Cargo</th><th scope="col">Situação</th>${podeRemover ? '<th scope="col"><span class="visually-hidden">Ações</span></th>' : ''}</tr></thead><tbody>${recruiters.map(r => `<tr><td data-l="Pessoa"><div class="row">${UI.av(r.NomeUsuario || 'Recrutador', 's')}<span><b>${esc(r.NomeUsuario || 'Recrutador')}</b><small>${esc(r.EmailUsuario || '')}</small></span></div></td><td data-l="Cargo">${esc(r.Cargo || 'Recrutador')}</td><td data-l="Situação">${UI.seloTom('Ativo', 5, 'check')}</td>${podeRemover ? `<td class="r" data-l="Ações"><button type="button" class="btn btn-t btn-sm equipe-remover" data-remover-recrutador="${esc(r.ID_Recrutadores)}" aria-label="Remover o vínculo de ${esc(r.NomeUsuario || 'recrutador')}">${UI.ic('trash')}Remover vínculo</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   }
   $('#formRecrutador').addEventListener('submit', run(async event => { event.preventDefault(); await api(`/empresas/${company.ID_Empresas}/recrutadores`, {method:'POST',body:JSON.stringify({id_usuario_recrutador:$('#recrUsuario').value.trim(),cargo:$('#recrCargo').value || null})}); await loadRecruiters(); toast('Recrutador adicionado.'); }));
-  $('#listaRecrutadores').addEventListener('click', run(async event => { if (!event.target.dataset.removerRecrutador) return; await api(`/recrutadores/${event.target.dataset.removerRecrutador}`, {method:'DELETE'}); await loadRecruiters(); toast('Vínculo removido.'); }));
-  $('#formEmpresa').addEventListener('submit', run(async event => { event.preventDefault(); await api(`/empresas/${company.ID_Empresas}`, {method:'PUT',body:JSON.stringify({nome_fantasia:$('#empresaNome').value || null,descricao:$('#empresaDescricao').value || null,setor:$('#empresaSetor').value || null,site_url:$('#empresaSite').value || null,endereco:$('#empresaEndereco').value || null})}); toast('Perfil atualizado.'); }));
+  $('#listaRecrutadores').addEventListener('click', run(async event => { const botao = event.target.closest('[data-remover-recrutador]'); if (!botao) return; await api(`/recrutadores/${botao.dataset.removerRecrutador}`, {method:'DELETE'}); await loadRecruiters(); toast('Vínculo removido.'); }));
+  $('#formEmpresa').addEventListener('submit', run(async event => { event.preventDefault(); await api(`/empresas/${company.ID_Empresas}`, {method:'PUT',body:JSON.stringify({nome_fantasia:$('#empresaNome').value || null,descricao:$('#empresaDescricao').value || null,setor:$('#empresaSetor').value || null,site_url:$('#empresaSite').value || null,endereco:$('#empresaEndereco').value || null})}); company = await api('/empresas/me'); desenharPerfil(); toast('Perfil atualizado.'); }));
+
+  // Perfil da empresa (protótipo 2026): capa com logo, "Sobre", benefícios da página pública,
+  // vagas publicadas e dados cadastrais. Tudo vem de /empresas/me, /vagas e /publicacao/empresa.
+  let publicacaoEmpresa = null;
+  async function loadPerfil() {
+    // A configuração da página pública é do responsável pela empresa; o RH vê o perfil sem ela.
+    publicacaoEmpresa = role === 'empresa' ? await api(`/publicacao/empresa?id_empresa=${encodeURIComponent(company.ID_Empresas)}`).catch(() => null) : null;
+    desenharPerfil();
+  }
+  function desenharPerfil() {
+    const nome = company.NomeFantasia || company.RazaoSocial || 'Empresa';
+    $('#tituloEmpresa').textContent = nome;
+    const logo = $('#empresaLogo');
+    logo.innerHTML = UI.logo(nome, company.LogoUrl || '');
+    $('#empresaCapaSetor').textContent = company.Setor || 'Setor não informado';
+    const site = company.SiteUrl ? safeUrl(company.SiteUrl) : '';
+    $('#empresaCapaFatos').innerHTML = [
+      company.Endereco ? `<span>${UI.ic('pin')}${esc(company.Endereco)}</span>` : '',
+      company.Porte ? `<span>${UI.ic('team')}${esc(company.Porte)}</span>` : '',
+      site && site !== '#' ? `<span>${UI.ic('globe')}<a href="${esc(site)}" target="_blank" rel="noopener noreferrer">${esc(company.SiteUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''))}<span class="visually-hidden"> (abre em nova aba)</span></a></span>` : '',
+    ].join('');
+    $('#empresaCapaSelo').innerHTML = company.Verificada ? UI.seloTom('Verificada', 5, 'shield') : UI.seloTom('Ainda não verificada', 4, 'clock');
+    $('#empresaSobre').textContent = company.Descricao || 'Conte aos candidatos o que a empresa faz e como é trabalhar nela. Preencha a descrição em "Dados da empresa".';
+    $('#empresaSobre').classList.toggle('meta', !company.Descricao);
+    const beneficios = Array.isArray(publicacaoEmpresa?.Beneficios) ? publicacaoEmpresa.Beneficios.filter(Boolean) : [];
+    $('#empresaBeneficiosCard').hidden = !beneficios.length;
+    $('#empresaBeneficios').innerHTML = beneficios.map(b => `<li class="tag">${esc(b)}</li>`).join('');
+    const publica = publicacaoEmpresa?.Publicada && publicacaoEmpresa?.Slug;
+    $('#empresaPaginaPublica').hidden = !publica;
+    if (publica) $('#empresaPaginaPublica').href = `${API_BASE_URL}/p/empresa/${encodeURIComponent(publicacaoEmpresa.Slug)}`;
+    const publicadas = jobs.filter(v => Number(v.ID_Status_Vaga) === 2);
+    $('#empresaVagasPublicadas').innerHTML = publicadas.length
+      ? publicadas.map(v => `<div class="lrow"><span class="lrow__m"><span class="lrow__t">${esc(v.Titulo)}</span><span class="lrow__s">${esc([v.Localizacao, v.Modalidade, v.PublicadaEm ? `publicada em ${TalentixFormato.diaMesCurto(v.PublicadaEm)}` : ''].filter(Boolean).join(' · '))}</span></span></div>`).join('')
+      : '<p class="meta">Nenhuma vaga publicada agora.</p>';
+    const fatos = [['Razão social', company.RazaoSocial], ['CNPJ', company.Cnpj], ['Setor', company.Setor], ['Porte', company.Porte], ['Sede', company.Endereco], ['Site', company.SiteUrl], ['Verificação', company.Verificada ? 'Verificada pelo Talentix' : 'Ainda não verificada']];
+    $('#empresaFatos').innerHTML = fatos.map(([rotulo, valor]) => `<div><dt>${esc(rotulo)}</dt><dd>${valor ? esc(valor) : '<span class="meta">Não informado</span>'}</dd></div>`).join('');
+  }
+  $('#empresaTrocarLogo').addEventListener('click', () => $('#empresaLogoArquivo').click());
+  $('#empresaLogoArquivo').addEventListener('change', run(async event => {
+    const arquivo = event.target.files[0]; event.target.value = '';
+    if (!arquivo) return;
+    if (!/\.(png|jpe?g|webp)$/i.test(arquivo.name) || arquivo.size > 5 * 1024 * 1024) throw new Error('Escolha uma imagem PNG, JPG ou WebP com até 5 MB.');
+    const corpo = new FormData(); corpo.append('arquivo', arquivo);
+    const botao = $('#empresaTrocarLogo'); botao.disabled = true;
+    try { const info = await api(`/uploads/logo-empresa/${company.ID_Empresas}`, {method:'POST', body:corpo}); company.LogoUrl = info.url; desenharPerfil(); toast('Logo atualizado.'); }
+    finally { botao.disabled = false; }
+  }));
   try {
     user = await api('/auth/me');
     if (user.tipo_usuario !== role) { window.location.assign(user.tipo_usuario === 'recrutador' ? 'dashboard-recrutador.html' : user.tipo_usuario === 'empresa' ? 'dashboard-empresa.html' : 'login.html'); return; }

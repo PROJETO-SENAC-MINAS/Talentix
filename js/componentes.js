@@ -103,7 +103,7 @@ window.TalentixUI = (() => {
   // Logo da empresa: a imagem enviada (só caminhos da própria API) ou a inicial sobre a cor da empresa.
   function logo(nome, url = '', pequeno = false) {
     const classe = `logo${pequeno ? ' logo--s' : ''}`;
-    const seguro = /^\/uploads\/logos\/[a-f0-9]{64}\.png$/.test(url || '') ? (window.API_BASE_URL || '') + url : '';
+    const seguro = /^\/uploads\/logos\/[a-f0-9]{64}\.png$/.test(url || '') ? (typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '') + url : '';
     if (seguro) return `<img class="${classe} logo--img" src="${esc(seguro)}" alt="" loading="lazy">`;
     return `<span class="${classe}" style="--lc:${cor(nome)}" aria-hidden="true">${esc(String(nome || '?').trim().charAt(0).toUpperCase())}</span>`;
   }

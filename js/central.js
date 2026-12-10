@@ -97,23 +97,29 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const STATUS_ENTREVISTA = {1:'Agendada',2:'Realizada',3:'Reagendada',4:'Cancelada',5:'Não compareceu'};
   const fmt = (en, opcoes, ms = 0) => { try { return new Intl.DateTimeFormat('pt-BR', {...opcoes, timeZone: en.Fuso}).format(new Date(new Date(en.DataHoraUtc).getTime() + ms)); } catch { return ''; } };
+  // Entrevista no estilo do protótipo: dia, horário, pessoa, formato com ícone e selo da situação.
+  const UI = window.TalentixUI;
+  const SELO_ENTREVISTA = {1:[3, 'calendar'], 2:[5, 'check'], 3:[3, 'refresh'], 4:[7, 'slash'], 5:[6, 'x']};
+  const ICONE_TIPO = {Online:'video', Presencial:'pin', Telefone:'phone'};
   function entrevistaHtml(en) {
     const hora = {hour:'2-digit', minute:'2-digit'};
     const status = Number(en.ID_Status_Entrevista);
-    const selo = status === 3 ? 'badge badge-warning' : [1].includes(status) ? 'badge' : 'badge badge-muted';
+    const [tom, icone] = SELO_ENTREVISTA[status] || [1, 'info'];
     const quem = user.tipo_usuario === 'candidato' ? en.NomeEmpresa : en.NomeCandidato;
     const fuso = en.Fuso === 'America/Sao_Paulo' ? 'horário de Brasília' : en.Fuso;
-    const acoes = allowed('entrevistas') && [1,3].includes(status) ? ['reagendar','cancelar','realizar'].map(acao => `<button type="button" class="btn btn-secondary btn-small" data-interview="${esc(en.ID_Entrevistas)}" data-acao="${acao}">${acao === 'reagendar' ? 'Reagendar' : acao === 'cancelar' ? 'Cancelar' : 'Marcar realizada'}</button>`).join('') : '';
-    return `<article class="agenda-item"><span class="data-tile" aria-hidden="true"><b>${esc(fmt(en, {day:'2-digit'}))}</b><span>${esc(fmt(en, {month:'short'}).replace('.', ''))}</span></span>
-      <div class="agenda-item__main"><div class="agenda-item__topo"><p class="agenda-item__hora">${esc(fmt(en, hora))} às ${esc(fmt(en, hora, en.DuracaoMin * 60000))}${en.Tipo ? ' · ' + esc(en.Tipo) : ''}</p><span class="${selo}">${esc(STATUS_ENTREVISTA[status] || status)}</span></div>
-      <p>${[quem, en.Titulo].filter(Boolean).map(esc).join(' · ')}</p>
-      <p class="agenda-item__meta">${esc(en.DuracaoMin)} min, ${esc(fuso)}${en.LocalOuLink ? ' · ' + esc(en.LocalOuLink) : ''}</p>
-      ${acoes ? `<div class="list-item__actions">${acoes}</div>` : ''}</div></article>`;
+    const rotulos = {reagendar:['Reagendar', 'btn-o'], cancelar:['Cancelar', 'btn-t'], realizar:['Marcar realizada', 'btn-t']};
+    const acoes = allowed('entrevistas') && [1,3].includes(status) ? Object.entries(rotulos).map(([acao, [texto, estilo]]) => `<button type="button" class="btn ${estilo} btn-sm" data-interview="${esc(en.ID_Entrevistas)}" data-acao="${acao}">${texto}</button>`).join('') : '';
+    const formato = [en.Tipo, `${en.DuracaoMin} min, ${fuso}`, en.LocalOuLink].filter(Boolean).map(esc).join(' · ');
+    return `<article class="agenda-item"><span class="ent__d" aria-hidden="true"><b>${esc(fmt(en, {day:'2-digit'}))}</b><span>${esc(fmt(en, {month:'short'}).replace('.', ''))}</span></span>
+      <div class="agenda-item__main"><div class="agenda-item__topo"><p class="agenda-item__hora">${esc(fmt(en, hora).replace(':', 'h'))} às ${esc(fmt(en, hora, en.DuracaoMin * 60000).replace(':', 'h'))}</p>${UI.seloTom(STATUS_ENTREVISTA[status] || String(status), tom, icone)}</div>
+      <p>${quem ? `<b>${esc(quem)}</b>` : ''}${quem && en.Titulo ? ' · ' : ''}${esc(en.Titulo || '')}</p>
+      <p class="agenda-item__meta">${UI.ic(ICONE_TIPO[en.Tipo] || 'calendar')}${formato}</p>
+      ${acoes ? `<div class="btn-row agenda-item__acoes">${acoes}</div>` : ''}</div></article>`;
   }
   function mostrarFormAgenda(abrir) {
     $('#formAgenda').hidden = !abrir;
     $('#agendarEntrevista').setAttribute('aria-expanded', String(abrir));
-    $('#agendarEntrevista').textContent = abrir ? 'Fechar' : 'Agendar entrevista';
+    $('#agendarEntrevista').innerHTML = abrir ? 'Fechar' : `${window.TalentixUI.ic('plus')}Agendar entrevista`;
     if (abrir) $('#agendaProcesso').focus();
   }
   async function loadTimeline() {
