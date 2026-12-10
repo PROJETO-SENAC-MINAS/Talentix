@@ -1,4 +1,4 @@
-@import url('dashboard-candidato.css?v=20261229');
+@import url('dashboard-candidato.css?v=20261230');
 
 .content{min-width:0;max-width:none;width:100%}.content__header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px}.content__header h1{margin-bottom:6px}.content__header p{margin:0;color:var(--text-muted)}
 .panel-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:20px 0 28px}.metric{min-height:126px;display:flex;flex-direction:column;justify-content:center}.metric span{font-weight:500}.metric strong{display:block;font-family:var(--font-display);font-weight:600;font-size:36px;line-height:1.1;color:var(--text);margin:8px 0 0}
@@ -500,21 +500,8 @@ body[data-painel] .metric strong{font-size:30px;line-height:1.1;margin:6px 0 2px
 .candidate-dashboard #tab-vagas .list-item{transition:border-color .15s}
 .candidate-dashboard #tab-vagas .list-item:hover{border-color:var(--accent)}
 
-/* Vagas da empresa (protótipo 2026): linhas numa só caixa, situação e ações à direita. */
+/* Vagas da empresa: número de vagas em cada aba de situação. */
 .segmentos__conta{margin-left:4px;font-size:13px;font-weight:400;color:var(--texto-secundario)}
-.vagas-tabela{border:1px solid var(--borda);border-radius:14px;background:var(--superficie);overflow:visible}
-.vagas-tabela .vaga-linha{display:flex;align-items:center;gap:16px;margin:0;padding:14px 18px;border:0;border-top:1px solid var(--borda);border-radius:0;background:none;box-shadow:none}
-.vagas-tabela .vaga-linha:first-child{border-top:0}
-.vagas-tabela .vaga-linha .list-item__main{flex:1;min-width:0}
-.vagas-tabela .vaga-linha .list-item__heading{font-size:16px;margin:0 0 2px}
-.vagas-tabela .vaga-linha p{margin:0;font-size:14px;color:var(--text-muted)}
-.vagas-tabela .vaga-linha .list-item__actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.vagas-tabela .empty-state{margin:0;border:0}
-.status-vaga-2{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-dark,var(--accent))}
-@media (max-width:767px){.vagas-tabela .vaga-linha{flex-wrap:wrap}.vagas-tabela .vaga-linha .list-item__actions{width:100%;justify-content:flex-start}}
-.vagas-tabela .row-menu{position:relative}
-.vagas-tabela .row-menu__itens{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:200px}
-.vagas-tabela .row-menu__item{font-size:14px;padding:10px 12px}
 
 /* Mensagens (protótipo 2026): conversa em balões na janela por cima (celular e outras telas). */
 #conversa{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;padding:4px 2px 12px}

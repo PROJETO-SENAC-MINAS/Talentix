@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png">
     <title>Painel da empresa — Talentix</title>
-    <link rel="stylesheet" href="../css/painel.css?v=20261229"><link rel="stylesheet" href="../css/componentes.css?v=20261229">
-    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261229">
-  <link rel="stylesheet" href="../css/identidade.css?v=20261229">
+    <link rel="stylesheet" href="../css/painel.css?v=20261230"><link rel="stylesheet" href="../css/componentes.css?v=20261230">
+    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261230">
+  <link rel="stylesheet" href="../css/identidade.css?v=20261230">
   </head>
 
   <body data-painel="empresa">
@@ -45,10 +45,10 @@
               <h1 id="tituloInicio">Início</h1>
               <p class="content__sub" id="subtituloInicio">O que pede sua atenção hoje.</p>
             </div>
-            <button class="btn btn-primary" id="inicioCriarVaga" type="button">Criar vaga</button>
+            <button class="btn btn-primary" id="inicioCriarVaga" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Criar vaga</button>
           </header>
-          <div class="metric-grid" id="metricasEmpresa"></div>
-          <div class="home-grid" id="inicioEmpresa"></div>
+          <div class="kpis" id="metricasEmpresa"></div>
+          <div class="home" id="inicioEmpresa"></div>
         </section>
         <section class="tab-panel" id="tab-perfil">
           <header class="content__header">
@@ -93,10 +93,11 @@
               <h1>Vagas</h1>
               <p class="content__sub">Publique, acompanhe e encerre as vagas da empresa.</p>
             </div>
-            <button class="btn btn-primary" id="novaVaga" type="button">Criar vaga</button>
+            <button class="btn btn-primary" id="novaVaga" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Criar vaga</button>
           </header>
           <nav class="segmentos" id="situacoesVagas" aria-label="Vagas por situação"></nav>
-          <div class="list vagas-tabela" id="listaVagasEmpresa"></div>
+          <div class="toolbar"><div class="gsearch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><label class="visually-hidden" for="buscaVagasEmpresa">Buscar vagas pelo título</label><input id="buscaVagasEmpresa" type="search" placeholder="Buscar pelo título" maxlength="200" autocomplete="off"></div></div>
+          <div id="listaVagasEmpresa"></div>
         </section>
         <section class="tab-panel" id="tab-candidaturas">
           <header class="content__header">
@@ -111,21 +112,12 @@
             <a class="segmentos__item" href="ats.html?aba=scorecards">Avaliações</a>
             <a class="segmentos__item" href="ats.html?aba=talentos">Banco de talentos</a>
           </nav>
-          <div class="grid-2 filters-row">
-            <div class="field">
-              <label for="filtroVagaEmpresa">Vaga</label>
-              <select id="filtroVagaEmpresa">
-                <option value="">Todas as vagas</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="filtroStatusEmpresa">Status</label>
-              <select id="filtroStatusEmpresa">
-                <option value="">Todos os status</option>
-              </select>
-            </div>
+          <div class="toolbar">
+            <div class="gsearch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><label class="visually-hidden" for="buscaCandidaturasEmpresa">Buscar candidatos pelo nome</label><input id="buscaCandidaturasEmpresa" type="search" placeholder="Buscar pelo nome" maxlength="200" autocomplete="off"></div>
+            <label class="psel2"><span class="visually-hidden">Vaga</span><select id="filtroVagaEmpresa"><option value="">Todas as vagas</option></select></label>
+            <label class="psel2"><span class="visually-hidden">Status</span><select id="filtroStatusEmpresa"><option value="">Todos os status</option></select></label>
           </div>
-          <div class="list" id="listaCandidaturasEmpresa"></div>
+          <div id="listaCandidaturasEmpresa"></div>
         </section>
         <section class="tab-panel" id="tab-recrutadores">
           <header class="content__header">
@@ -306,7 +298,7 @@
         <button class="btn btn-primary" type="submit">Enviar mensagem</button>
       </form>
     </dialog>
-    <script src="../js/config.js?v=20261229"></script><script src="../js/componentes.js?v=20261229"></script><script src="../js/painel-comum.js?v=20261229"></script><script src="../js/dashboard-empresa.js?v=20261229"></script><script src="../js/seguranca-conta.js?v=20261229"></script> <script src="../js/acessibilidade.js?v=20261229"></script>
-  <script src="../js/ajudante.js?v=20261229"></script>
+    <script src="../js/config.js?v=20261230"></script><script src="../js/componentes.js?v=20261230"></script><script src="../js/painel-comum.js?v=20261230"></script><script src="../js/dashboard-empresa.js?v=20261230"></script><script src="../js/seguranca-conta.js?v=20261230"></script> <script src="../js/acessibilidade.js?v=20261230"></script>
+  <script src="../js/ajudante.js?v=20261230"></script>
   </body>
 </html>

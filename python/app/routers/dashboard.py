@@ -63,7 +63,8 @@ async def metricas_empresa(id_empresa: str, sessao: dict = Depends(usuario_atual
         (id_empresa,),
     )
     candidaturas_por_vaga = await fetch_all(
-        """SELECT v.Titulo, COUNT(c.ID_Candidaturas) AS total
+        """SELECT v.ID_Vagas, v.Titulo, COUNT(c.ID_Candidaturas) AS total,
+                  CAST(COALESCE(SUM(c.ID_Status_Candidatura = 1), 0) AS UNSIGNED) AS novas
            FROM Vagas v LEFT JOIN Candidaturas c ON c.ID_Vagas = v.ID_Vagas AND c.Ativo=1
            WHERE v.ID_Empresas=%s AND v.Ativo=1
            GROUP BY v.ID_Vagas, v.Titulo""",

@@ -42,19 +42,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (role !== 'empresa') return '';
     const equipe = await api(`/empresas/${company.ID_Empresas}/recrutadores`).catch(() => []);
     const passos = [
-      ['Completar os dados da empresa (descrição e setor)', Boolean(company.Descricao && company.Setor), 'perfil'],
-      ['Publicar a primeira vaga', vagasPublicadas > 0, 'vagas'],
-      ['Convidar alguém da equipe de recrutamento', equipe.length > 0, 'recrutadores'],
+      ['Completar os dados da empresa', 'Descrição e setor ajudam o candidato a conhecer a empresa.', Boolean(company.Descricao && company.Setor), 'perfil', 'Completar dados'],
+      ['Publicar a primeira vaga', 'A vaga aparece para os candidatos assim que é publicada.', vagasPublicadas > 0, 'vagas', 'Ver vagas'],
+      ['Convidar alguém da equipe de recrutamento', 'Recrutadores ajudam a triar e entrevistar.', equipe.length > 0, 'recrutadores', 'Ver equipe'],
     ];
-    const feitos = passos.filter(p => p[1]).length;
+    const feitos = passos.filter(p => p[2]).length;
     if (feitos === passos.length) return '';
-    return section('Primeiros passos', `<p class="home-item__meta">${feitos} de ${passos.length} concluídos</p><div class="home-progress" aria-hidden="true"><span style="width:${Math.round(feitos / passos.length * 100)}%"></span></div><ul class="checklist">${passos.map(([texto, feito, aba]) => `<li class="${feito ? 'feito' : ''}"><span aria-hidden="true">${feito ? '✓' : '○'}</span> ${feito ? `${esc(texto)} <span class="visually-hidden">(concluído)</span>` : `<button type="button" class="btn-link" data-ir-aba="${aba}">${esc(texto)}</button>`}</li>`).join('')}</ul>`);
+    const itens = passos.map(([texto, ajuda, feito, aba, botao], i) => `<li class="${feito ? 'ok' : ''}"><span class="n" aria-hidden="true">${feito ? UI.ic('check') : i + 1}</span><div><b>${esc(texto)}${feito ? '<span class="visually-hidden"> (concluído)</span>' : ''}</b><span class="meta">${feito ? 'Feito.' : esc(ajuda)}</span>${feito ? '' : `<div class="road__acao"><button type="button" class="btn btn-t btn-sm" data-ir-aba="${aba}">${esc(botao)}</button></div>`}</div></li>`).join('');
+    return section('Primeiros passos', `<ol class="road">${itens}</ol>`, `<span class="meta">${feitos} de ${passos.length}</span>`);
   }
 
-  // Início: números com contexto e listas do que pede atenção hoje.
+  // Início (layout do protótipo 2026): números, "Para fazer hoje" e listas laterais, só com dados reais.
+  const UI = window.TalentixUI;
   const plural = (...args) => TalentixFormato.plural(...args);
-  const section = (title, body, action = '') => `<section class="card home-card"><div class="home-card__head"><h2 class="home-card__title">${esc(title)}</h2>${action}</div>${body}</section>`;
-  const emptyLine = text => `<p class="empty-state">${esc(text)}</p>`;
+  const section = (title, body, action = '', pequeno = false) => `<section class="card"><div class="ch"><h2 class="${pequeno ? 'h3' : 'h2'}">${esc(title)}</h2>${action}</div>${body}</section>`;
+  const emptyLine = (titulo, texto = '') => `<div class="empty"><p><b>${esc(titulo)}</b>${texto ? ' ' + esc(texto) : ''}</p></div>`;
+  // Datas da API vêm em UTC; mostradas no horário de Brasília, como no resto do site.
+  const naHoraBR = (iso, opcoes) => { const d = TalentixFormato.paraData(iso); return d ? d.toLocaleString('pt-BR', {...opcoes, timeZone:'America/Sao_Paulo'}) : ''; };
+  const horaCurta = iso => naHoraBR(iso, {hour:'2-digit', minute:'2-digit'}).replace(':', 'h');
+  const diaTile = iso => TalentixFormato.paraData(iso) ? [naHoraBR(iso, {day:'2-digit'}), naHoraBR(iso, {weekday:'short'}).replace('.', '')] : ['–', ''];
   async function loadMetrics() {
     const [data, home] = await Promise.all([
       api(`/dashboard/empresa/${company.ID_Empresas}`),
@@ -62,42 +68,44 @@ document.addEventListener('DOMContentLoaded', async () => {
     ]);
     const summary = home?.resumo || {};
     const cards = [
-      ['Candidaturas recebidas', data.total_candidaturas_recebidas, home ? `${plural(summary.candidaturas_novas_7d ?? 0, 'nova', 'novas')} nos últimos 7 dias` : '', 'candidaturas'],
-      ['Vagas publicadas', data.vagas_publicadas, plural(data.total_vagas ?? 0, 'vaga cadastrada', 'vagas cadastradas'), 'vagas'],
-      ['Entrevistas', summary.entrevistas_7d ?? 0, 'nos próximos 7 dias', ''],
-      ['Contratações', summary.contratacoes ?? 0, 'candidaturas aprovadas', ''],
+      ['Candidaturas recebidas', data.total_candidaturas_recebidas, home ? `${plural(summary.candidaturas_novas_7d ?? 0, 'nova', 'novas')} nos últimos 7 dias` : ''],
+      ['Vagas publicadas', data.vagas_publicadas, plural(data.total_vagas ?? 0, 'vaga cadastrada', 'vagas cadastradas')],
+      ['Entrevistas', summary.entrevistas_7d ?? 0, 'nos próximos 7 dias'],
+      ['Contratações', summary.contratacoes ?? 0, 'candidaturas aprovadas'],
     ];
-    $('#metricasEmpresa').innerHTML = cards.map(([name, value, context, tab]) => `<div class="card metric"><span>${esc(name)}</span><strong>${esc(value ?? 0)}</strong>${context ? `<small>${esc(context)}</small>` : ''}${tab ? `<button type="button" class="btn-link" data-ir-aba="${tab}">Ver lista</button>` : ''}</div>`).join('');
+    $('#metricasEmpresa').innerHTML = cards.map(([name, value, context]) => `<div class="card kpi"><span>${esc(name)}</span><b>${esc(value ?? 0)}</b>${context ? `<small>${esc(context)}</small>` : ''}</div>`).join('');
     if (!home || !Array.isArray(home.candidaturas_recentes)) { $('#inicioEmpresa').innerHTML = ''; return; }
-    // "Para fazer hoje" (protótipo 2026): só itens que vêm dos dados reais da empresa.
+    // "Para fazer hoje": só itens que vêm dos dados reais da empresa.
     const nomes = lista => lista.slice(0, 2).map(e => `${e.NomeCandidato}, ${TalentixFormato.dataHora(e.DataHora)}`).join('; ');
     const todo = [
       summary.candidaturas_novas_7d > 0 && ['lista', `${plural(summary.candidaturas_novas_7d, 'candidatura nova', 'candidaturas novas')} para triar`, 'Recebidas nos últimos 7 dias.', 'Triar', 'data-ir-aba="candidaturas"'],
-      home.proximas_entrevistas.length > 0 && ['calendario', `${plural(home.proximas_entrevistas.length, 'entrevista', 'entrevistas')} nos próximos 7 dias`, nomes(home.proximas_entrevistas) + (home.proximas_entrevistas.length > 2 ? '…' : '.'), 'Ver agenda', 'data-href="central.html?aba=agenda"'],
-      home.candidatos_parados.length > 0 && ['relogio', `${plural(home.candidatos_parados.length, 'pessoa parada', 'pessoas paradas')} há mais de 7 dias`, 'Na mesma etapa do pipeline desde a última semana.', 'Abrir pipeline', 'data-href="ats.html"'],
+      home.proximas_entrevistas.length > 0 && ['calendar', `${plural(home.proximas_entrevistas.length, 'entrevista', 'entrevistas')} nos próximos 7 dias`, nomes(home.proximas_entrevistas) + (home.proximas_entrevistas.length > 2 ? '…' : '.'), 'Ver agenda', 'data-href="central.html?aba=agenda"'],
+      home.candidatos_parados.length > 0 && ['clock', `${plural(home.candidatos_parados.length, 'pessoa parada', 'pessoas paradas')} há mais de 7 dias`, 'Na mesma etapa do pipeline desde a última semana.', 'Abrir pipeline', 'data-href="ats.html"'],
       role === 'recrutador' && home.minhas_tarefas.length > 0 && ['check', `${plural(home.minhas_tarefas.length, 'tarefa pendente', 'tarefas pendentes')} para você`, home.minhas_tarefas.slice(0, 2).map(t => t.Titulo).join('; ') + '.', 'Ver tarefas', 'data-href="central.html"'],
     ].filter(Boolean);
-    const icone = nome => `<svg class="nav-icon home-tasks__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${{lista:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',check:'<path d="M5 12l5 5 9-10"/>'}[nome]}</svg>`;
     const tarefasHtml = todo.length
-      ? `<ul class="home-tasks">${todo.map(([ic, titulo, sub, acao, attrs]) => `<li>${icone(ic)}<div class="home-tasks__texto"><p class="home-item__title">${esc(titulo)}</p><p class="home-item__meta">${esc(sub)}</p></div><button type="button" class="btn btn-secondary btn-small" ${attrs}>${esc(acao)}</button></li>`).join('')}</ul>`
-      : emptyLine('Tudo em dia. Quando chegarem candidaturas ou entrevistas, elas aparecem aqui.');
-    const dia = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? ['–', ''] : [String(d.getDate()).padStart(2, '0'), d.toLocaleDateString('pt-BR', {weekday:'short'}).replace('.', '')]; };
-    const interviews = home.proximas_entrevistas.map(e => { const [n, sem] = dia(e.DataHora); return `<article class="home-item home-item--data"><span class="data-tile" aria-hidden="true"><b>${esc(n)}</b><span>${esc(sem)}</span></span><div><p class="home-item__title">${esc(e.NomeCandidato)}</p><p class="home-item__meta">${esc(TalentixFormato.dataHora(e.DataHora))} · ${esc(e.TituloVaga)}${e.LocalOuLink ? ' · ' + esc(e.LocalOuLink) : ''}</p></div><button type="button" class="btn btn-secondary btn-small" data-processo="${esc(e.ID_Candidaturas)}">Abrir</button></article>`; }).join('');
-    const recent = home.candidaturas_recentes.map(c => `<article class="home-item"><div><p class="home-item__title">${esc(c.NomeCandidato)}</p><p class="home-item__meta">${esc(c.TituloVaga)} · ${esc(TalentixFormato.data(c.CriadaEm))}</p></div><span class="badge status-${Number(c.ID_Status_Candidatura)}">${esc(c.StatusDescricao)}</span><button type="button" class="btn btn-secondary btn-small" data-processo="${esc(c.ID_Candidaturas)}">Ver processo</button></article>`).join('');
-    const stalled = home.candidatos_parados.map(c => `<article class="home-item"><div><p class="home-item__title">${esc(c.NomeCandidato)}</p><p class="home-item__meta">${esc(c.NomeEtapa)} desde ${esc(TalentixFormato.data(c.EntradaEm))} · ${esc(c.TituloVaga)}</p></div><a class="btn btn-secondary btn-small" href="ats.html?vaga=${encodeURIComponent(c.ID_Vagas)}&candidatura=${encodeURIComponent(c.ID_Candidaturas)}">Mover no ATS</a></article>`).join('');
-    const jobsBySituation = home.vagas_por_situacao.length ? `<ul class="home-chips">${home.vagas_por_situacao.map(v => `<li><strong>${esc(v.total)}</strong> ${esc(v.Descricao)}</li>`).join('')}</ul>` : emptyLine('Nenhuma vaga cadastrada ainda.');
+      ? `<ul class="tasks">${todo.map(([icone, titulo, sub, acao, attrs]) => `<li>${UI.ic(icone)}<span class="tasks__texto"><b>${esc(titulo)}</b><span class="meta">${esc(sub)}</span></span><button type="button" class="btn btn-o btn-sm" ${attrs}>${esc(acao)}</button></li>`).join('')}</ul>`
+      : emptyLine('Tudo em dia.', 'Quando chegarem candidaturas ou entrevistas, elas aparecem aqui.');
+    const interviews = home.proximas_entrevistas.map(e => {
+      const [n, sem] = diaTile(e.DataHora);
+      const sub = [horaCurta(e.DataHora), e.TituloVaga].filter(Boolean).join(' · ');
+      return `<button type="button" class="lrow" data-processo="${esc(e.ID_Candidaturas)}" aria-label="Abrir o processo de ${esc(e.NomeCandidato)}: entrevista em ${esc(TalentixFormato.dataHora(e.DataHora))}"><span class="ent__d" aria-hidden="true"><b>${esc(n)}</b><span>${esc(sem)}</span></span><span class="lrow__m"><span class="lrow__t">${esc(e.NomeCandidato)}</span><span class="lrow__s">${esc(sub)}</span></span></button>`;
+    }).join('');
+    const recent = home.candidaturas_recentes.map(c => `<div class="lrow">${UI.av(c.NomeCandidato || '?', 's')}<span class="lrow__m"><span class="lrow__t">${esc(c.NomeCandidato)}</span><span class="lrow__s">${esc(c.TituloVaga)} · ${esc(TalentixFormato.data(c.CriadaEm))}</span></span>${UI.selo(c.ID_Status_Candidatura, c.StatusDescricao)}<button type="button" class="btn btn-s btn-sm" data-processo="${esc(c.ID_Candidaturas)}" aria-label="Abrir o processo de ${esc(c.NomeCandidato)}">Abrir</button></div>`).join('');
+    const stalled = home.candidatos_parados.map(c => `<div class="lrow"><span class="lrow__m"><span class="lrow__t">${esc(c.NomeCandidato)}</span><span class="lrow__s">${esc(c.NomeEtapa)} desde ${esc(TalentixFormato.data(c.EntradaEm))} · ${esc(c.TituloVaga)}</span></span><a class="btn btn-s btn-sm" href="ats.html?vaga=${encodeURIComponent(c.ID_Vagas)}&candidatura=${encodeURIComponent(c.ID_Candidaturas)}">Mover</a></div>`).join('');
+    const jobsBySituation = home.vagas_por_situacao.length ? `<ul class="tags">${home.vagas_por_situacao.map(v => `<li class="tag"><b>${esc(v.total)}</b> ${esc(v.Descricao)}</li>`).join('')}</ul>` : '<p class="meta">Nenhuma vaga cadastrada ainda.</p>';
     const principal = [
-      section('Para fazer hoje', tarefasHtml, `<span class="home-item__meta">${plural(todo.length, 'item', 'itens')}</span>`),
-      section('Candidaturas recentes', recent || emptyLine('Nenhuma candidatura recebida ainda.'), '<button type="button" class="btn-link" data-ir-aba="candidaturas">Ver todos</button>'),
+      section('Para fazer hoje', tarefasHtml, `<span class="meta">${plural(todo.length, 'item', 'itens')}</span>`),
+      section('Candidaturas recentes', recent || emptyLine('Nenhuma candidatura recebida ainda.'), '<button type="button" class="btn btn-t" data-ir-aba="candidaturas">Ver todas</button>'),
     ];
     const lateral = [
-      section('Próximas entrevistas', interviews || emptyLine('Nenhuma entrevista nos próximos 7 dias.'), '<a class="btn-link" href="central.html?aba=agenda">Agenda</a>'),
-      stalled ? section('Parados há mais de 7 dias', stalled, '<a class="btn-link" href="ats.html">Abrir pipeline</a>') : '',
-      section('Vagas por situação', jobsBySituation + '<p class="home-relatorio">Relatório de todas as vagas: <button type="button" class="btn-link" data-relatorio-geral="csv">CSV</button> <button type="button" class="btn-link" data-relatorio-geral="pdf">PDF</button></p>', '<button type="button" class="btn-link" data-ir-aba="vagas">Gerenciar vagas</button>'),
+      section('Próximas entrevistas', interviews || '<p class="meta">Nenhuma entrevista nos próximos 7 dias.</p>', '<a class="btn btn-t btn-sm" href="central.html?aba=agenda">Agenda</a>', true),
+      stalled ? section('Parados há mais de 7 dias', stalled, '<a class="btn btn-t btn-sm" href="ats.html">Pipeline</a>', true) : '',
+      section('Vagas por situação', jobsBySituation + '<p class="meta home-relatorio">Relatório de todas as vagas: <button type="button" class="btn-link" data-relatorio-geral="csv">CSV</button> <button type="button" class="btn-link" data-relatorio-geral="pdf">PDF</button></p>', '<button type="button" class="btn btn-t btn-sm" data-ir-aba="vagas">Gerenciar</button>', true),
     ];
     const passos = await primeirosPassos(Number(data.vagas_publicadas) || 0);
     if (passos) principal.unshift(passos);
-    $('#inicioEmpresa').innerHTML = `<div class="home-coluna">${principal.join('')}</div><div class="home-coluna home-coluna--lado">${lateral.join('')}</div>`;
+    $('#inicioEmpresa').innerHTML = `<div class="stack">${principal.join('')}</div><aside class="home__side" aria-label="Agenda e vagas">${lateral.join('')}</aside>`;
   }
   document.querySelector('main').addEventListener('click', run(async event => {
     const goTo = event.target.closest('[data-ir-aba]');
@@ -110,32 +118,63 @@ document.addEventListener('DOMContentLoaded', async () => {
     const process = event.target.closest('#inicioEmpresa [data-processo]');
     if (process) await openProcess(process.dataset.processo);
   }));
+  // Vagas (protótipo 2026): abas por situação, busca pelo título e tabela com o número de candidaturas.
+  let contagemPorVaga = new Map();
   async function loadJobs() {
-    jobs = await api(`/vagas?id_empresa=${company.ID_Empresas}&apenas_publicadas=false`);
+    const [lista, painel] = await Promise.all([
+      api(`/vagas?id_empresa=${company.ID_Empresas}&apenas_publicadas=false`),
+      api(`/dashboard/empresa/${company.ID_Empresas}`).catch(() => null),
+    ]);
+    jobs = lista;
+    contagemPorVaga = new Map((painel?.candidaturas_por_vaga || []).map(c => [String(c.ID_Vagas), c]));
     desenharVagas();
     const selected = $('#filtroVagaEmpresa').value;
     $('#filtroVagaEmpresa').innerHTML = '<option value="">Todas as vagas</option>' + jobs.map(v => `<option value="${esc(v.ID_Vagas)}">${esc(v.Titulo)}</option>`).join('');
     $('#filtroVagaEmpresa').value = selected;
   }
-  // Lista de vagas no estilo do protótipo: abas por situação e linhas com as ações principais;
-  // encerrar, relatório e excluir ficam no menu "⋯".
+  // Encerrar, relatório e excluir ficam no menu "⋯" de cada linha.
   let situacaoVagas = '';
   const SITUACOES = [['', 'Todas'], ['2', 'Publicadas'], ['1', 'Rascunhos'], ['3', 'Pausadas'], ['4', 'Encerradas']];
+  const SELO_VAGA = {1:[1, 'edit'], 2:[5, 'check'], 3:[4, 'clock'], 4:[7, 'archive'], 5:[6, 'slash']};
+  const semAcento = texto => String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function linhaVaga(v) {
+    const id = esc(v.ID_Vagas), st = Number(v.ID_Status_Vaga), [tom, icone] = SELO_VAGA[st] || [1, 'info'];
+    const conta = contagemPorVaga.get(String(v.ID_Vagas));
+    const novas = Number(conta?.novas) || 0;
+    const itemMenu = (attrs, iconeItem, texto, perigo = false) => `<button type="button" class="row-menu__item${perigo ? ' row-menu__item--perigo' : ''}" ${attrs}>${UI.ic(iconeItem)}${texto}</button>`;
+    const menu = [
+      itemMenu(`data-editar="${id}"`, 'edit', 'Editar vaga'),
+      st !== 4 ? itemMenu(`data-acao="encerrar" data-vaga="${id}"`, 'archive', 'Encerrar vaga') : '',
+      itemMenu(`data-relatorio="${id}"`, 'download', 'Baixar relatório (CSV)'),
+      '<hr>',
+      itemMenu(`data-acao="excluir" data-vaga="${id}"`, 'trash', 'Excluir', true),
+    ].join('');
+    const principal = st !== 2
+      ? `<button type="button" class="btn btn-p btn-sm" data-acao="publicar" data-vaga="${id}">Publicar</button>`
+      : `<button type="button" class="btn btn-o btn-sm" data-acao="pausar" data-vaga="${id}">Pausar</button>`;
+    return `<tr><td data-l="Vaga"><b>${esc(v.Titulo)}</b><small>${[v.Localizacao, v.Modalidade].filter(Boolean).map(esc).join(' · ') || 'Local não informado'}</small></td>
+      <td data-l="Situação">${UI.seloTom(labels[st] || 'Sem situação', tom, icone)}</td>
+      <td data-l="Candidatos">${esc(conta?.total ?? 0)}${novas ? ` <small>· ${esc(plural(novas, 'nova', 'novas'))}</small>` : ''}</td>
+      <td data-l="Publicada em">${v.PublicadaEm ? esc(TalentixFormato.diaMesCurto(v.PublicadaEm)) : '—'}</td>
+      <td class="r" data-l="Ações"><div class="btn-row vaga-acoes"><button type="button" class="btn btn-s btn-sm" data-ver-candidatos="${id}">Ver candidatos</button>${principal}<details class="row-menu row-menu--pop"><summary class="ebtn" aria-label="Mais ações para ${esc(v.Titulo)}" title="Mais ações">${UI.ic('dots')}</summary><div class="row-menu__itens">${menu}</div></details></div></td></tr>`;
+  }
   function desenharVagas() {
     const conta = id => jobs.filter(v => String(v.ID_Status_Vaga) === id).length;
     $('#situacoesVagas').innerHTML = SITUACOES.filter(([id]) => !id || conta(id)).map(([id, nome]) => `<button type="button" class="segmentos__item" data-situacao="${id}"${id === situacaoVagas ? ' aria-current="page"' : ''}>${esc(nome)} <span class="segmentos__conta">${id ? conta(id) : jobs.length}</span></button>`).join('');
-    const lista = jobs.filter(v => !situacaoVagas || String(v.ID_Status_Vaga) === situacaoVagas);
-    $('#listaVagasEmpresa').innerHTML = lista.length ? lista.map(v => {
-      const menu = [v.ID_Status_Vaga !== 4 ? `<button type="button" class="row-menu__item" data-acao="encerrar" data-vaga="${esc(v.ID_Vagas)}">Encerrar vaga</button>` : '',
-        `<button type="button" class="row-menu__item" data-relatorio="${esc(v.ID_Vagas)}">Baixar relatório (CSV)</button>`,
-        `<button type="button" class="row-menu__item row-menu__item--perigo" data-acao="excluir" data-vaga="${esc(v.ID_Vagas)}">Excluir</button>`].join('');
-      return `<article class="list-item vaga-linha"><div class="list-item__main"><h2 class="list-item__heading">${esc(v.Titulo)}</h2><p>${[v.Localizacao, v.Modalidade].filter(Boolean).map(esc).join(' · ')}</p></div><span class="badge status-vaga-${Number(v.ID_Status_Vaga)}">${esc(labels[v.ID_Status_Vaga])}</span><div class="list-item__actions"><button type="button" class="btn btn-secondary btn-small" data-ver-candidatos="${esc(v.ID_Vagas)}">Ver candidatos</button><button class="btn btn-secondary btn-small" data-editar="${esc(v.ID_Vagas)}">Editar</button>${v.ID_Status_Vaga !== 2 ? `<button class="btn btn-primary btn-small" data-acao="publicar" data-vaga="${esc(v.ID_Vagas)}">Publicar</button>` : `<button class="btn btn-secondary btn-small" data-acao="pausar" data-vaga="${esc(v.ID_Vagas)}">Pausar</button>`}<details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Mais ações para ${esc(v.Titulo)}" title="Mais ações">⋯</summary><div class="row-menu__itens">${menu}</div></details></div></article>`;
-    }).join('') : `<p class="empty-state">${jobs.length ? 'Nenhuma vaga nesta situação.' : 'Crie a primeira vaga da empresa.'}</p>`;
+    const termo = semAcento($('#buscaVagasEmpresa').value.trim());
+    const lista = jobs.filter(v => (!situacaoVagas || String(v.ID_Status_Vaga) === situacaoVagas) && (!termo || semAcento(v.Titulo).includes(termo)));
+    if (!lista.length) {
+      const texto = !jobs.length ? 'Crie a primeira vaga da empresa.' : termo ? 'Nenhuma vaga com esse título.' : 'Nenhuma vaga nesta situação.';
+      $('#listaVagasEmpresa').innerHTML = `<div class="card"><div class="empty empty--c">${UI.ic('briefcase')}<p>${esc(texto)}</p></div></div>`;
+      return;
+    }
+    $('#listaVagasEmpresa').innerHTML = `<div class="tblw"><table class="tbl stk"><caption class="visually-hidden">Vagas da empresa</caption><thead><tr><th scope="col">Vaga</th><th scope="col">Situação</th><th scope="col">Candidatos</th><th scope="col">Publicada em</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr></thead><tbody>${lista.map(linhaVaga).join('')}</tbody></table></div>`;
   }
   $('#situacoesVagas').addEventListener('click', event => {
     const b = event.target.closest('[data-situacao]'); if (!b) return;
     situacaoVagas = b.dataset.situacao; desenharVagas();
   });
+  $('#buscaVagasEmpresa').addEventListener('input', () => desenharVagas());
   // Perguntas de triagem: editor simples de até 5 linhas (pergunta, tipo, obrigatória).
   const MAX_PERGUNTAS = 5;
   function linhaPergunta(p = {}, i = 0) {
@@ -222,11 +261,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     button.disabled = true;
     try { await api(`/vagas/${button.dataset.vaga}${button.dataset.acao === 'excluir' ? '' : '/'+button.dataset.acao}`, {method:button.dataset.acao === 'excluir' ? 'DELETE' : 'PATCH'}); await Promise.all([loadJobs(),loadMetrics()]); toast('Vaga atualizada.'); } finally { button.disabled = false; }
   }));
+  // Candidatos e processos, visão "Lista" (protótipo 2026): tabela com a pessoa, a situação e as ações.
+  let candidaturasEmpresa = [];
   async function loadApplications() {
     const filter = $('#filtroVagaEmpresa').value, statusFilter = Number($('#filtroStatusEmpresa').value);
-    const records = (await api('/candidaturas' + (filter ? `?id_vaga=${encodeURIComponent(filter)}` : ''))).filter(c => !statusFilter || c.ID_Status_Candidatura === statusFilter);
-    $('#listaCandidaturasEmpresa').innerHTML = records.length ? records.map(c => `<article class="list-item"><div class="list-item__main"><h2 class="list-item__heading">${esc(c.NomeCandidato)}</h2><p>${esc(c.TituloVaga)} · candidatura em ${esc(TalentixFormato.data(c.CriadaEm))}</p><span class="badge status-${Number(c.ID_Status_Candidatura)}">${esc(status.find(s => s.ID_Status_Candidatura === c.ID_Status_Candidatura)?.Descricao)}</span><p>${c.CurriculoUrl ? `<a href="${esc(safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Abrir currículo anexado</a>` : 'Nenhum currículo anexado.'}</p></div><div class="list-item__actions"><button class="btn btn-primary" data-processo="${esc(c.ID_Candidaturas)}">Ver processo</button><button class="btn btn-secondary" data-conversar="${esc(c.ID_Usuario_Candidato)}" data-contexto="${esc(c.ID_Candidaturas)}">Mensagem</button></div></article>`).join('') : '<p class="empty-state">Ainda não há candidaturas.</p>';
+    candidaturasEmpresa = (await api('/candidaturas' + (filter ? `?id_vaga=${encodeURIComponent(filter)}` : ''))).filter(c => !statusFilter || c.ID_Status_Candidatura === statusFilter);
+    desenharCandidaturas();
   }
+  function desenharCandidaturas() {
+    const termo = semAcento($('#buscaCandidaturasEmpresa').value.trim());
+    const lista = candidaturasEmpresa.filter(c => !termo || semAcento(c.NomeCandidato).includes(termo));
+    if (!lista.length) {
+      $('#listaCandidaturasEmpresa').innerHTML = `<div class="card"><div class="empty empty--c">${UI.ic('search')}<p>${candidaturasEmpresa.length ? 'Ninguém encontrado com esse nome.' : 'Ainda não há candidaturas.'}</p></div></div>`;
+      return;
+    }
+    const linhas = lista.map(c => {
+      const situacao = status.find(s => s.ID_Status_Candidatura === c.ID_Status_Candidatura)?.Descricao || c.StatusDescricao || '';
+      const curriculo = c.CurriculoUrl ? `<a class="btn btn-t btn-sm" href="${esc(safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">${UI.ic('file')}Abrir<span class="visually-hidden"> currículo anexado</span></a>` : '<span class="meta">Não anexado</span>';
+      return `<tr><td data-l="Pessoa"><div class="row">${UI.av(c.NomeCandidato || '?', 's')}<span><b>${esc(c.NomeCandidato)}</b><small>${esc(c.TituloVaga)}</small></span></div></td>
+        <td data-l="Situação">${UI.selo(c.ID_Status_Candidatura, situacao)}</td>
+        <td data-l="Candidatura em">${esc(TalentixFormato.data(c.CriadaEm))}</td>
+        <td data-l="Currículo">${curriculo}</td>
+        <td class="r" data-l="Ações"><div class="btn-row vaga-acoes"><button type="button" class="btn btn-s btn-sm" data-processo="${esc(c.ID_Candidaturas)}">Ver processo</button><button type="button" class="ebtn" data-conversar="${esc(c.ID_Usuario_Candidato)}" data-contexto="${esc(c.ID_Candidaturas)}" aria-label="Mensagem para ${esc(c.NomeCandidato)}" title="Mensagem">${UI.ic('chat')}</button></div></td></tr>`;
+    }).join('');
+    $('#listaCandidaturasEmpresa').innerHTML = `<div class="tblw"><table class="tbl stk"><caption class="visually-hidden">Candidaturas recebidas</caption><thead><tr><th scope="col">Pessoa</th><th scope="col">Situação</th><th scope="col">Candidatura em</th><th scope="col">Currículo</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+  }
+  $('#buscaCandidaturasEmpresa').addEventListener('input', () => desenharCandidaturas());
   $('#filtroVagaEmpresa').addEventListener('change', run(loadApplications));
   $('#filtroStatusEmpresa').addEventListener('change', run(loadApplications));
   $('#listaCandidaturasEmpresa').addEventListener('click', run(async event => {

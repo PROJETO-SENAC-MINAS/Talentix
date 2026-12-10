@@ -88,7 +88,7 @@ async function checkLayout(page, name) {
         });
         const file = role === 'administrador' ? 'admin' : role;
         await page.goto(front + '/html/dashboard-' + file + '.html');
-        await page.locator('.metric').first().waitFor();
+        await page.locator('.metric, .kpi').first().waitFor();
         await checkLayout(page, role + '-initial-' + width);
         await page.screenshot({path:path.join(out,role+'-'+width+'.png'),fullPage:true});
         assert.equal(await page.locator('.sidebar a[href="ats.html"]').count(),1);
