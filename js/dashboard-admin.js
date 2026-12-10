@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const {$, esc, safeUrl, api, toast, bindTabs, bindLogout} = Talentix;
   let usuarios = [], empresas = [], cursos = [];
+  const UI = window.TalentixUI;
 
   const run = fn => async event => { try { await fn(event); } catch (error) { toast(error.message, true); } };
   const dataBR = value => {
@@ -9,7 +10,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString('pt-BR');
   };
   const vazio = (n, texto) => '<tr><td colspan="' + n + '" class="empty-cell">' + esc(texto) + '</td></tr>';
-  const badgeAtivo = ativo => '<span class="badge ' + (ativo ? '' : 'badge-muted') + '">' + (ativo ? 'Ativo' : 'Inativo') + '</span>';
+  // Selos com ícone (protótipo 2026): a cor e o ícone dizem a situação sem depender só do texto.
+  const badgeAtivo = ativo => ativo ? UI.seloTom('Ativo', 5, 'check') : UI.seloTom('Desativado', 6, 'slash');
+  const seloVerificacao = verificada => verificada ? UI.seloTom('Verificada', 5, 'shield') : UI.seloTom('Não verificada', 4, 'clock');
+  // Mesmos assuntos do formulário público (html/contato.html).
+  const ASSUNTOS_CONTATO = {candidato:'Candidato: dúvida sobre a conta', empresa:'Empresa: vagas ou plano', parceria:'Proposta de parceria', imprensa:'Imprensa', outro:'Outro assunto'};
+  const SELO_DENUNCIA = {1:[6, 'flag'], 2:[3, 'search'], 3:[5, 'check'], 4:[7, 'x']};
+  const seloLeitura = (lida, textoLida, textoNova) => lida ? UI.seloTom(textoLida, 7, 'check') : UI.seloTom(textoNova, 3, 'mail');
+  // "20 fev 2026", como no protótipo.
+  const dataCurta = valor => { const d = TalentixFormato.paraData(valor); return d ? `${TalentixFormato.diaMesCurto(valor)} ${d.toLocaleDateString('pt-BR', {timeZone:'America/Sao_Paulo', year:'numeric'})}` : '—'; };
 
   bindLogout();
   $('#btnModoUsuario')?.addEventListener('click', run(async () => {
@@ -37,15 +46,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       ['Vagas publicadas', d.total_vagas_ativas, `${d.total_candidaturas} candidaturas`, ''],
       ['Denúncias abertas', d.denuncias_abertas, d.denuncias_abertas ? 'aguardando análise' : 'nenhuma pendente', 'denuncias'],
     ];
-    $('#metricasAdmin').innerHTML = cartoes.map(([nome, valor, detalhe, aba]) => '<div class="card metric"><span>' + esc(nome) + '</span><strong>' + esc(valor) + '</strong><small class="metric__detalhe">' + esc(detalhe) + '</small>' + (aba ? '<button type="button" class="btn-link" data-ir-aba="' + aba + '">Ver</button>' : '') + '</div>').join('');
+    $('#metricasAdmin').innerHTML = cartoes.map(([nome, valor, detalhe]) => '<div class="card kpi"><span>' + esc(nome) + '</span><b>' + esc(valor ?? 0) + '</b><small>' + esc(detalhe) + '</small></div>').join('');
   }
 
-  const ICONES_FILA = {
-    denuncias: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
-    empresas: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>',
-    contatos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-  };
-  const iconeFila = aba => `<svg class="nav-icon home-tasks__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES_FILA[aba]}</svg>`;
+  const ICONES_FILA = {denuncias:'flag', empresas:'building', contatos:'mail'};
 
   // Filas da moderação no Início (redesign 2026, lote 7): o que espera uma ação do administrador.
   async function filas() {
@@ -60,8 +64,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       ['contatos', con, plural(con, 'mensagem nova pelo formulário de contato', 'mensagens novas pelo formulário de contato'), 'Leia e marque como lida.', 'Ler'],
     ];
     $('#filasAdminLista').innerHTML = itens.map(([aba, total, titulo, sub, acao]) =>
-      '<li>' + iconeFila(aba) + '<div class="home-tasks__texto"><p class="home-item__title">' + esc(titulo) + '</p><p class="home-item__meta">' + esc(total ? sub : 'Em dia.') + '</p></div>' +
-      (total ? '<button type="button" class="btn btn-secondary btn-small" data-ir-aba="' + aba + '">' + esc(acao) + '</button>' : '') + '</li>').join('');
+      '<li>' + UI.ic(ICONES_FILA[aba]) + '<span class="tasks__texto"><b>' + esc(titulo) + '</b><span class="meta">' + esc(total ? sub : 'Em dia.') + '</span></span>' +
+      (total ? '<button type="button" class="btn btn-o btn-sm" data-ir-aba="' + aba + '">' + esc(acao) + '</button>' : '') + '</li>').join('');
   }
 
   // Últimas ações registradas pela administração (tabela de auditoria, só ações ADMIN_*).
@@ -72,8 +76,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function ultimasAcoes() {
     const registros = (await api('/admin/auditoria?limite=200')).filter(a => ACOES_ADMIN[a.Acao]).slice(0, 6);
     $('#acoesAdmin').innerHTML = registros.length
-      ? registros.map(a => '<li><div class="home-tasks__texto"><p class="home-item__title">' + esc((a.UsuarioNome || 'Administração') + ' ' + ACOES_ADMIN[a.Acao]) + '</p><p class="home-item__meta">' + esc(TalentixFormato.dataHora(a.CriadoEm)) + '</p></div></li>').join('')
-      : '<li><p class="home-item__meta">Nenhuma ação da administração registrada ainda.</p></li>';
+      ? registros.map(a => '<li>' + UI.ic('history') + '<span class="tasks__texto"><span class="acao-admin">' + esc((a.UsuarioNome || 'Administração') + ' ' + ACOES_ADMIN[a.Acao]) + '</span><span class="meta">' + esc(TalentixFormato.dataHora(a.CriadoEm)) + '</span></span></li>').join('')
+      : '<li><span class="meta">Nenhuma ação da administração registrada ainda.</span></li>';
   }
 
   // Gráfico de barras simples (CSS), acompanhado de tabela para leitores de tela.
@@ -95,7 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Ações menos usadas (e as que tiram acesso) ficam no menu "⋯", longe de cliques acidentais.
   function menuMais(nome, itens) {
     if (!itens) return '';
-    return '<details class="row-menu"><summary class="btn btn-secondary btn-small" aria-label="Mais ações para ' + esc(nome) + '" title="Mais ações">⋯</summary><div class="row-menu__itens">' + itens + '</div></details>';
+    return '<details class="row-menu"><summary class="ebtn" aria-label="Mais ações para ' + esc(nome) + '" title="Mais ações">' + UI.ic('dots') + '</summary><div class="row-menu__itens">' + itens + '</div></details>';
   }
   function botaoStatus(atributo, id, ativo) {
     return '<button type="button" class="row-menu__item' + (ativo ? ' row-menu__item--perigo' : '') + '" ' + atributo + '="' + esc(id) + '" data-ativo="' + (ativo ? '0' : '1') + '">' + (ativo ? 'Desativar acesso' : 'Reativar acesso') + '</button>';
@@ -105,8 +109,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#usuariosAdmin').innerHTML = lista.length ? lista.map(u =>
       '<tr><td><strong>' + esc(u.Nome) + '</strong>' + (u.EhUsuarioAtual ? '<span class="mini-label">Você</span>' : '') +
       '<small class="cell-wrap">' + esc(u.Email) + (u.Telefone ? ' · ' + esc(u.Telefone) : '') + '</small></td>' +
-      '<td>' + esc(u.Perfis) + '</td><td>' + badgeAtivo(Boolean(u.Ativo)) + '</td><td class="nowrap">' + esc(TalentixFormato.data(u.CriadoEm)) + '</td>' +
-      '<td><div class="table-actions"><button class="btn btn-secondary btn-small" data-u-edit="' + esc(u.ID_Usuarios) + '">Editar</button>' +
+      '<td>' + esc(u.Perfis) + '</td><td>' + badgeAtivo(Boolean(u.Ativo)) + '</td><td class="nowrap">' + esc(dataCurta(u.CriadoEm)) + '</td>' +
+      '<td><div class="table-actions"><button class="btn btn-t btn-sm" data-u-edit="' + esc(u.ID_Usuarios) + '" aria-label="Editar ' + esc(u.Nome) + '">' + UI.ic('edit') + 'Editar</button>' +
       (u.EhUsuarioAtual ? '' : menuMais(u.Nome, botaoStatus('data-u-status', u.ID_Usuarios, Boolean(u.Ativo)))) +
       '</div></td></tr>'
     ).join('') : vazio(5,'Nenhum usuário encontrado.');
@@ -139,16 +143,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderEmpresas(lista) {
     $('#empresasAdmin').innerHTML = lista.length ? lista.map(e =>
-      '<tr><td><strong>' + esc(e.NomeFantasia || e.RazaoSocial) + '</strong><small>' + esc([e.RazaoSocial, e.Cnpj].filter(Boolean).join(' · ')) + '</small>' +
+      '<tr><td><div class="admin-empresa">' + UI.logo(e.NomeFantasia || e.RazaoSocial, e.LogoUrl || '', true) + '<div><strong>' + esc(e.NomeFantasia || e.RazaoSocial) + '</strong><small>' + esc([e.RazaoSocial, e.Cnpj].filter(Boolean).join(' · ')) + '</small>' +
       (e.Endereco ? '<small class="cell-wrap">' + esc(e.Endereco) + '</small>' : '') +
-      (e.Descricao ? '<small class="cell-resumo" title="' + esc(e.Descricao) + '">' + esc(e.Descricao) + '</small>' : '') + '</td>' +
+      (e.Descricao ? '<small class="cell-resumo" title="' + esc(e.Descricao) + '">' + esc(e.Descricao) + '</small>' : '') + '</div></div></td>' +
       '<td><strong>' + esc(e.NomeResponsavel) + '</strong><small class="cell-wrap">' + esc(e.EmailResponsavel) + (e.TelefoneResponsavel ? ' · ' + esc(e.TelefoneResponsavel) : '') + '</small></td>' +
       '<td>' + esc(TalentixFormato.plural(e.FuncionariosCadastrados ?? 0, 'pessoa', 'pessoas')) + '<small>' + esc(TalentixFormato.plural(e.VagasAtivas ?? 0, 'vaga ativa', 'vagas ativas')) + '</small></td>' +
-      '<td><span class="badges-linha">' + (e.Verificada ? '<span class="badge">Verificada</span>' : '<span class="badge badge-warning">Não verificada</span>') + badgeAtivo(Boolean(e.Ativo)) + '</span></td>' +
+      '<td><span class="badges-linha">' + seloVerificacao(e.Verificada) + badgeAtivo(Boolean(e.Ativo)) + '</span></td>' +
       '<td><div class="table-actions">' +
-      (e.Verificada ? '' : '<button class="btn btn-primary btn-small" data-e-check="' + esc(e.ID_Empresas) + '">Verificar</button>') +
-      '<button class="btn btn-secondary btn-small" data-e-edit="' + esc(e.ID_Empresas) + '">Editar</button>' +
-      menuMais(e.NomeFantasia || e.RazaoSocial, botaoStatus('data-e-status', e.ID_Empresas, Boolean(e.Ativo))) +
+      (e.Verificada ? '' : '<button class="btn btn-s btn-sm" data-e-check="' + esc(e.ID_Empresas) + '">' + UI.ic('shield') + 'Verificar</button>') +
+      menuMais(e.NomeFantasia || e.RazaoSocial,
+        '<button type="button" class="row-menu__item" data-e-edit="' + esc(e.ID_Empresas) + '">' + UI.ic('edit') + 'Editar dados</button>' +
+        botaoStatus('data-e-status', e.ID_Empresas, Boolean(e.Ativo))) +
       '</div></td></tr>'
     ).join('') : vazio(5,'Nenhuma empresa encontrada.');
   }
@@ -177,31 +182,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#gruposDenuncias').innerHTML = GRUPOS_DENUNCIA.map(([id, nome, st]) => '<button type="button" class="segmentos__item" data-grupo="' + id + '"' + (id === grupoDenuncia ? ' aria-current="page"' : '') + '>' + nome + ' <span class="segmentos__conta">' + conta(st) + '</span></button>').join('');
     const status = GRUPOS_DENUNCIA.find(g => g[0] === grupoDenuncia)[2];
     const data = listaDenuncias.filter(d => status.includes(d.ID_Status_Denuncia) || (grupoDenuncia === 'abertas' && decididasAgora.has(d.ID_Denuncias)));
-    $('#denunciasAdmin').innerHTML = data.length ? data.map(d =>
-      '<tr><td><strong>' + esc(d.Motivo) + '</strong><small class="cell-wrap">' + esc(d.Descricao || 'Sem descrição') + '</small></td>' +
-      '<td>' + (d.VagaTitulo ? '<span class="mini-tipo">Vaga</span>' + esc(d.VagaTitulo) : '<span class="mini-tipo">Pessoa</span>' + esc(d.AlvoNome || '—') + (d.AlvoEmail ? '<small>' + esc(d.AlvoEmail) + '</small>' : '')) + '</td>' +
-      '<td>' + esc(d.DenuncianteNome) + '<small>' + esc(d.DenuncianteEmail) + '</small></td>' +
-      '<td class="nowrap">' + esc(TalentixFormato.data(d.CriadaEm)) + '</td>' +
-      '<td><span class="badge ' + ([3,4].includes(d.ID_Status_Denuncia) ? 'badge-muted' : 'badge-warning') + '">' + esc(d.StatusDescricao) + '</span></td><td>' +
-      ([1,2].includes(d.ID_Status_Denuncia) ? '<div class="table-actions"><button class="btn btn-primary btn-small" data-denuncia="' + esc(d.ID_Denuncias) + '" data-status="3">Resolver</button><button class="btn btn-secondary btn-small" data-denuncia="' + esc(d.ID_Denuncias) + '" data-status="4">Rejeitar</button></div>' : '<small>' + esc(d.AdministradorNome ? 'Decidida por ' + d.AdministradorNome : 'Concluída') + '</small>') +
-      '</td></tr>'
-    ).join('') : vazio(6, grupoDenuncia === 'abertas' ? 'Nenhuma denúncia aberta.' : 'Nenhuma denúncia nesta situação.');
+    $('#denunciasAdmin').innerHTML = data.length ? data.map(d => {
+      const alvo = d.VagaTitulo ? 'Vaga: ' + d.VagaTitulo : 'Usuário: ' + (d.AlvoNome || '—');
+      const aberta = [1,2].includes(d.ID_Status_Denuncia);
+      return '<li class="adm-item"><span class="item__ic">' + UI.ic(d.VagaTitulo ? 'briefcase' : 'user') + '</span>' +
+        '<div class="adm-item__m"><b class="adm-item__t">' + esc(d.Motivo) + '</b>' +
+        '<span class="adm-item__s">' + esc(alvo) + (d.AlvoEmail && !d.VagaTitulo ? ' (' + esc(d.AlvoEmail) + ')' : '') + ' · ' + esc(dataCurta(d.CriadaEm)) + '</span>' +
+        '<p class="adm-item__desc">' + esc(d.Descricao || 'Sem descrição.') + '</p>' +
+        '<span class="adm-item__s">Denunciada por ' + esc(d.DenuncianteNome) + (d.DenuncianteEmail ? ' · ' + esc(d.DenuncianteEmail) : '') + '</span></div>' +
+        '<div class="adm-item__lado">' + UI.seloTom(d.StatusDescricao || '—', ...(SELO_DENUNCIA[d.ID_Status_Denuncia] || [1, 'info'])) +
+        (aberta
+          ? '<div class="btn-row"><button class="btn btn-o btn-sm" data-denuncia="' + esc(d.ID_Denuncias) + '" data-status="4">Rejeitar</button><button class="btn btn-p btn-sm" data-denuncia="' + esc(d.ID_Denuncias) + '" data-status="3">' + UI.ic('check') + 'Resolver</button></div>'
+          : '<small>' + esc(d.AdministradorNome ? 'Decidida por ' + d.AdministradorNome : 'Concluída') + '</small>') +
+        '</div></li>';
+    }).join('') : '<li class="empty empty--c">' + UI.ic('flag') + '<p>' + esc(grupoDenuncia === 'abertas' ? 'Nenhuma denúncia aberta.' : 'Nenhuma denúncia nesta situação.') + '</p></li>';
   }
 
   async function contatos() {
     const data = await api('/contato');
     $('#contatosAdmin').innerHTML = data.length ? data.map(c =>
-      '<tr><td><strong>' + esc(c.Nome) + '</strong><small>' + esc(c.Email) + '</small></td><td>' + esc(c.Assunto) + '</td><td class="cell-wrap">' + esc(c.Mensagem) + '</td><td>' + esc(dataBR(c.CriadoEm)) + '</td><td>' +
-      (c.Lido ? '<span class="badge">Lido</span>' : '<span class="badge badge-warning">Novo</span>') + '</td><td>' +
-      (c.Lido ? '—' : '<button class="btn btn-secondary btn-small" data-contato="' + esc(c.ID_Contatos) + '">Marcar como lido</button>') + '</td></tr>'
-    ).join('') : vazio(6,'Nenhuma mensagem de contato.');
+      '<li class="adm-item">' + UI.av(c.Nome, 'm') + '<div class="adm-item__m"><b class="adm-item__t">' + esc(c.Nome) + '</b>' +
+      '<span class="adm-item__s">' + esc([ASSUNTOS_CONTATO[c.Assunto] || c.Assunto, c.Email, dataCurta(c.CriadoEm)].filter(Boolean).join(' · ')) + '</span>' +
+      '<p class="adm-item__desc">' + esc(c.Mensagem) + '</p></div>' +
+      '<div class="adm-item__lado">' + seloLeitura(c.Lido, 'Lida', 'Nova') +
+      (c.Lido ? '' : '<button class="btn btn-o btn-sm" data-contato="' + esc(c.ID_Contatos) + '">' + UI.ic('check') + 'Marcar como lida</button>') + '</div></li>'
+    ).join('') : '<li class="empty empty--c">' + UI.ic('mail') + '<p>Nenhuma mensagem de contato.</p></li>';
   }
 
   async function notificacoes() {
     const data = await api('/admin/notificacoes?limite=500');
     $('#notificacoesAdmin').innerHTML = data.length ? data.map(n =>
       '<tr><td><strong>' + esc(n.UsuarioNome) + '</strong><small>' + esc(n.UsuarioEmail) + '</small></td><td>' + esc(n.Titulo) + '</td><td class="cell-wrap">' + esc(n.Mensagem) + '</td><td>' + esc(n.Tipo || '—') + '</td><td>' +
-      (n.Lida ? '<span class="badge">Lida</span>' : '<span class="badge badge-warning">Pendente</span>') + '</td><td>' + esc(dataBR(n.CriadaEm)) + '</td></tr>'
+      (n.Lida ? UI.seloTom('Lida', 7, 'check') : UI.seloTom('Pendente', 4, 'clock')) + '</td><td>' + esc(dataBR(n.CriadaEm)) + '</td></tr>'
     ).join('') : vazio(6,'Nenhuma notificação registrada.');
   }
 
@@ -209,13 +221,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     const data = await api('/admin/mensagens?limite=500');
     $('#mensagensAdmin').innerHTML = data.length ? data.map(m =>
       '<tr><td><strong>' + esc(m.RemetenteNome) + '</strong><small>' + esc(m.RemetenteEmail) + '</small></td><td><strong>' + esc(m.DestinatarioNome) + '</strong><small>' + esc(m.DestinatarioEmail) + '</small></td><td class="cell-wrap">' + esc(m.Conteudo) + '</td><td>' + esc(m.ID_Candidaturas || 'Mensagem direta') + '</td><td>' +
-      (m.Lida ? '<span class="badge">Lida</span>' : '<span class="badge badge-warning">Não lida</span>') + '</td><td>' + esc(dataBR(m.EnviadaEm)) + '</td></tr>'
+      seloLeitura(m.Lida, 'Lida', 'Não lida') + '</td><td>' + esc(dataBR(m.EnviadaEm)) + '</td></tr>'
     ).join('') : vazio(6,'Nenhuma mensagem registrada.');
   }
 
   async function catalogo() {
     const [data,idiomas] = await Promise.all([api('/cursos'),api('/idiomas')]); cursos=data;
-    $('#cursosAdmin').innerHTML = data.length ? data.map(c => '<article class="list-item"><div><h2 class="list-item__heading">' + esc(c.Titulo) + '</h2><p>' + esc(c.Plataforma) + ' · ' + esc(c.Categoria) + '</p>' + (c.Url ? '<a href="' + esc(safeUrl(c.Url)) + '" target="_blank" rel="noopener">Abrir curso</a>' : '') + '</div><div class="inline-actions"><button class="btn btn-secondary" data-editar-curso="' + esc(c.ID_Cursos) + '">Editar</button><button class="btn-danger-ghost" data-excluir-curso="' + esc(c.ID_Cursos) + '">Desativar</button></div></article>').join('') : '<p class="empty-state">Nenhum curso cadastrado.</p>';
+    $('#contaCursos').textContent = data.length;
+    $('#contaIdiomas').textContent = idiomas.length;
+    $('#cursosAdmin').innerHTML = data.length ? data.map(c =>
+      '<li class="cat-item"><span class="item__ic">' + UI.ic('book') + '</span><div class="cat-item__m"><b>' + esc(c.Titulo) + '</b>' +
+      '<span class="cat-item__s">' + esc([c.Plataforma, c.Categoria].filter(Boolean).join(' · ') || 'Sem plataforma informada') + '</span>' +
+      (c.Url ? '<a class="cat-item__link" href="' + esc(safeUrl(c.Url)) + '" target="_blank" rel="noopener">' + UI.ic('ext') + 'Abrir curso</a>' : '') + '</div>' +
+      '<div class="cat-item__acoes"><button type="button" class="ebtn" data-editar-curso="' + esc(c.ID_Cursos) + '" aria-label="Editar ' + esc(c.Titulo) + '" title="Editar">' + UI.ic('edit') + '</button>' +
+      '<button type="button" class="ebtn ebtn--perigo" data-excluir-curso="' + esc(c.ID_Cursos) + '" aria-label="Desativar ' + esc(c.Titulo) + '" title="Desativar">' + UI.ic('slash') + '</button></div></li>').join('')
+      : '<li class="empty empty--c">' + UI.ic('book') + '<p>Nenhum curso cadastrado.</p></li>';
     $('#idiomasAdmin').innerHTML = idiomas.length
       ? idiomas.map(i => '<span class="language-chip">' + esc(i.Nome) + '</span>').join('')
       : '<span class="language-empty">Nenhum idioma cadastrado.</span>';
@@ -264,9 +284,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.close)?.close()));
 
-  $('#limparCurso').addEventListener('click',()=>{$('#formCursoAdmin').reset();$('#cursoId').value='';});
-  $('#formCursoAdmin').addEventListener('submit',run(async e=>{e.preventDefault();const d={titulo:$('#cursoTitulo').value.trim(),descricao:$('#cursoDescricao').value||null,plataforma:$('#cursoPlataforma').value||null,categoria:$('#cursoCategoria').value||null,url:$('#cursoUrl').value||null},id=$('#cursoId').value;await api(id?'/cursos/'+id:'/cursos',{method:id?'PUT':'POST',body:JSON.stringify(d)});$('#formCursoAdmin').reset();$('#cursoId').value='';await catalogo();toast('Curso salvo.');}));
-  $('#cursosAdmin').addEventListener('click',run(async e=>{if(e.target.dataset.editarCurso){const c=cursos.find(x=>x.ID_Cursos===e.target.dataset.editarCurso);if(!c)return;$('#cursoId').value=c.ID_Cursos;[['cursoTitulo','Titulo'],['cursoDescricao','Descricao'],['cursoPlataforma','Plataforma'],['cursoCategoria','Categoria'],['cursoUrl','Url']].forEach(([i,k])=>$('#'+i).value=c[k]||'');$('#cursoTitulo').focus();}if(e.target.dataset.excluirCurso){await api('/cursos/'+e.target.dataset.excluirCurso,{method:'DELETE'});await catalogo();}}));
+  function limparFormCurso(){$('#formCursoAdmin').reset();$('#cursoId').value='';$('#tituloFormCurso').textContent='Novo curso';}
+  $('#limparCurso').addEventListener('click',limparFormCurso);
+  $('#catalogoNovoCurso').addEventListener('click',()=>{mostrarCatalogo('cursos');limparFormCurso();$('#cursoTitulo').scrollIntoView({block:'center'});$('#cursoTitulo').focus();});
+  // Catálogo em duas partes (protótipo 2026): cursos e idiomas.
+  function mostrarCatalogo(parte){
+    document.querySelectorAll('#gruposCatalogo [data-catalogo]').forEach(b=>{if(b.dataset.catalogo===parte)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    $('#catalogoCursos').hidden=parte!=='cursos';$('#catalogoIdiomas').hidden=parte!=='idiomas';$('#catalogoNovoCurso').hidden=parte!=='cursos';
+  }
+  $('#gruposCatalogo').addEventListener('click',e=>{const b=e.target.closest('[data-catalogo]');if(b)mostrarCatalogo(b.dataset.catalogo);});
+  $('#formCursoAdmin').addEventListener('submit',run(async e=>{e.preventDefault();const d={titulo:$('#cursoTitulo').value.trim(),descricao:$('#cursoDescricao').value||null,plataforma:$('#cursoPlataforma').value||null,categoria:$('#cursoCategoria').value||null,url:$('#cursoUrl').value||null},id=$('#cursoId').value;await api(id?'/cursos/'+id:'/cursos',{method:id?'PUT':'POST',body:JSON.stringify(d)});limparFormCurso();await catalogo();toast('Curso salvo.');}));
+  $('#cursosAdmin').addEventListener('click',run(async e=>{if(e.target.dataset.editarCurso){const c=cursos.find(x=>x.ID_Cursos===e.target.dataset.editarCurso);if(!c)return;$('#cursoId').value=c.ID_Cursos;[['cursoTitulo','Titulo'],['cursoDescricao','Descricao'],['cursoPlataforma','Plataforma'],['cursoCategoria','Categoria'],['cursoUrl','Url']].forEach(([i,k])=>$('#'+i).value=c[k]||'');$('#tituloFormCurso').textContent='Editar curso';$('#cursoTitulo').scrollIntoView({block:'center'});$('#cursoTitulo').focus();}if(e.target.dataset.excluirCurso){await api('/cursos/'+e.target.dataset.excluirCurso,{method:'DELETE'});await catalogo();}}));
   $('#formIdiomaAdmin').addEventListener('submit',run(async e=>{e.preventDefault();await api('/idiomas',{method:'POST',body:JSON.stringify({nome:$('#idiomaNome').value.trim()})});$('#formIdiomaAdmin').reset();await catalogo();toast('Idioma adicionado.');}));
 
   try{

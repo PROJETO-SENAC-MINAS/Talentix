@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png">
     <title>Administração — Talentix</title>
-    <link rel="stylesheet" href="../css/painel.css?v=20261231"><link rel="stylesheet" href="../css/componentes.css?v=20261231">
-    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261231">
-  <link rel="stylesheet" href="../css/identidade.css?v=20261231">
+    <link rel="stylesheet" href="../css/painel.css?v=20261232"><link rel="stylesheet" href="../css/componentes.css?v=20261232">
+    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261232">
+  <link rel="stylesheet" href="../css/identidade.css?v=20261232">
   </head>
 
   <body data-painel="administrador">
@@ -47,22 +47,22 @@
               <p class="content__sub">Filas de trabalho da equipe do Talentix.</p>
             </div>
           </header>
-          <div class="metric-grid metric-grid--quatro" id="metricasAdmin"></div>
-          <div class="home-grid home-grid--duas">
-            <div class="home-coluna">
-              <section class="card" id="filasAdmin" aria-labelledby="filasTitulo"><h2 class="home-card__title" id="filasTitulo">Precisa de atenção</h2><ul class="home-tasks" id="filasAdminLista"><li>Carregando…</li></ul></section>
+          <div class="kpis" id="metricasAdmin"></div>
+          <div class="home">
+            <div class="stack">
+              <section class="card" id="filasAdmin" aria-labelledby="filasTitulo"><div class="ch"><h2 class="h2" id="filasTitulo">Precisa de atenção</h2></div><ul class="tasks" id="filasAdminLista"><li>Carregando…</li></ul></section>
               <section class="card" id="evolucaoAdmin" aria-labelledby="evolucaoTitulo">
-                <h2 class="home-card__title" id="evolucaoTitulo">Evolução semanal</h2>
-                <p class="home-item__meta">Novos cadastros e candidaturas por semana (últimas 8 semanas).</p>
+                <h2 class="h2" id="evolucaoTitulo">Evolução semanal</h2>
+                <p class="meta evolucao-sub">Novos cadastros e candidaturas por semana (últimas 8 semanas).</p>
                 <div id="graficoSemanal"></div>
               </section>
             </div>
-            <div class="home-coluna">
+            <aside class="home__side" aria-label="Últimas ações">
               <section class="card" aria-labelledby="acoesAdminTitulo">
-                <h2 class="home-card__title" id="acoesAdminTitulo">Últimas ações da administração</h2>
-                <ul class="home-tasks" id="acoesAdmin"><li>Carregando…</li></ul>
+                <div class="ch"><h2 class="h3" id="acoesAdminTitulo">Últimas ações da administração</h2></div>
+                <ul class="tasks tasks--atividade" id="acoesAdmin"><li>Carregando…</li></ul>
               </section>
-            </div>
+            </aside>
           </div>
         </section>
         <section class="tab-panel" id="tab-usuarios">
@@ -128,56 +128,60 @@
             </div>
           </header>
           <nav class="segmentos" id="gruposDenuncias" aria-label="Denúncias por situação"></nav>
-          <section class="card admin-card">
-            <div class="scroll-table" tabindex="0" role="region" aria-label="Tabela de registros">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th>Denúncia</th><th>Sobre</th><th>Denunciante</th><th>Data</th><th>Situação</th><th><span class="visually-hidden">Ações</span></th>
-                  </tr>
-                </thead>
-                <tbody id="denunciasAdmin"></tbody>
-              </table>
-            </div>
+          <section class="card admin-card" aria-label="Denúncias">
+            <ul class="adm-lista" id="denunciasAdmin"></ul>
           </section>
         </section>
         <section class="tab-panel" id="tab-catalogo">
           <header class="content__header">
-            <h1>Catálogo de cursos e idiomas</h1>
+            <div>
+              <h1>Catálogo</h1>
+              <p>Cursos recomendados aos candidatos e idiomas usados nos perfis.</p>
+            </div>
+            <button class="btn btn-primary" id="catalogoNovoCurso" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>Adicionar curso</button>
           </header>
-          <div class="card">
-            <form id="formCursoAdmin">
-              <input type="hidden" id="cursoId">
-              <div class="field">
-                <label for="cursoTitulo">Título do curso</label>
-                <input id="cursoTitulo" required maxlength="200">
-              </div>
-              <div class="field">
-                <label for="cursoDescricao">Descrição</label>
-                <textarea id="cursoDescricao" rows="3"></textarea>
-              </div>
-              <div class="grid-2">
-                <div class="field">
-                  <label for="cursoPlataforma">Plataforma</label>
-                  <input id="cursoPlataforma" maxlength="100">
-                </div>
-                <div class="field">
-                  <label for="cursoCategoria">Categoria</label>
-                  <input id="cursoCategoria" maxlength="100">
-                </div>
-              </div>
-              <div class="field">
-                <label for="cursoUrl">Link</label>
-                <input id="cursoUrl" type="url" maxlength="500">
-              </div>
-              <div class="form-actions form-actions--start">
-                <button class="btn btn-primary" type="submit">Salvar curso</button>
-                <button class="btn btn-secondary" id="limparCurso" type="button">Novo curso</button>
-              </div>
-            </form>
+          <nav class="segmentos" id="gruposCatalogo" aria-label="Partes do catálogo">
+            <button type="button" class="segmentos__item" data-catalogo="cursos" aria-current="page">Cursos <span class="segmentos__conta" id="contaCursos"></span></button>
+            <button type="button" class="segmentos__item" data-catalogo="idiomas">Idiomas <span class="segmentos__conta" id="contaIdiomas"></span></button>
+          </nav>
+          <div class="home" id="catalogoCursos">
+            <section class="card cat-card" aria-label="Cursos cadastrados">
+              <ul class="cat-lista" id="cursosAdmin"></ul>
+            </section>
+            <div class="home__side">
+              <section class="card" aria-labelledby="tituloFormCurso">
+                <h2 class="h2" id="tituloFormCurso">Novo curso</h2>
+                <form id="formCursoAdmin">
+                  <input type="hidden" id="cursoId">
+                  <div class="field">
+                    <label for="cursoTitulo">Título do curso</label>
+                    <input id="cursoTitulo" required maxlength="200">
+                  </div>
+                  <div class="field">
+                    <label for="cursoDescricao">Descrição</label>
+                    <textarea id="cursoDescricao" rows="3"></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="cursoPlataforma">Plataforma</label>
+                    <input id="cursoPlataforma" maxlength="100">
+                  </div>
+                  <div class="field">
+                    <label for="cursoCategoria">Categoria</label>
+                    <input id="cursoCategoria" maxlength="100">
+                  </div>
+                  <div class="field">
+                    <label for="cursoUrl">Link</label>
+                    <input id="cursoUrl" type="url" maxlength="500">
+                  </div>
+                  <div class="form-actions form-actions--start">
+                    <button class="btn btn-primary" type="submit">Salvar curso</button>
+                    <button class="btn btn-secondary" id="limparCurso" type="button">Limpar</button>
+                  </div>
+                </form>
+              </section>
+            </div>
           </div>
-          <div class="list" id="cursosAdmin"></div>
-          <div class="card catalog-language-card">
+          <div class="card catalog-language-card" id="catalogoIdiomas" hidden>
             <form id="formIdiomaAdmin">
               <div class="field">
                 <label for="idiomaNome">Novo idioma</label>
@@ -195,20 +199,11 @@
           <header class="content__header">
             <div>
               <h1>Contato</h1>
-              <p>Solicitações enviadas pelo formulário público.</p>
+              <p>Mensagens enviadas pelo formulário do site.</p>
             </div>
           </header>
-          <section class="card admin-card">
-            <div class="scroll-table" tabindex="0" role="region" aria-label="Tabela de registros">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th>Remetente</th><th>Assunto</th><th>Mensagem</th><th>Data</th><th>Status</th><th>Ação</th>
-                  </tr>
-                </thead>
-                <tbody id="contatosAdmin"></tbody>
-              </table>
-            </div>
+          <section class="card admin-card" aria-label="Mensagens de contato">
+            <ul class="adm-lista" id="contatosAdmin"></ul>
           </section>
         </section>
         <section class="tab-panel" id="tab-notificacoes">
@@ -337,7 +332,7 @@
         </div>
       </form>
     </dialog>
-    <script src="../js/config.js?v=20261231"></script><script src="../js/componentes.js?v=20261231"></script><script src="../js/painel-comum.js?v=20261231"></script><script src="../js/dashboard-admin.js?v=20261231"></script> <script src="../js/seguranca-conta.js?v=20261231"></script> <script src="../js/acessibilidade.js?v=20261231"></script>
-  <script src="../js/ajudante.js?v=20261231"></script>
+    <script src="../js/config.js?v=20261232"></script><script src="../js/componentes.js?v=20261232"></script><script src="../js/painel-comum.js?v=20261232"></script><script src="../js/dashboard-admin.js?v=20261232"></script> <script src="../js/seguranca-conta.js?v=20261232"></script> <script src="../js/acessibilidade.js?v=20261232"></script>
+  <script src="../js/ajudante.js?v=20261232"></script>
   </body>
 </html>

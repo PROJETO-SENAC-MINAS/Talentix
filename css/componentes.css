@@ -695,3 +695,84 @@ html[data-tix="on"] .compose{padding-right:96px}
 .dados-lista dd{margin:0;overflow-wrap:anywhere}
 #tab-perfil .perfil-principal>.card{margin-bottom:0}
 body[data-painel] .card.perfil-capa,.candidate-dashboard .card.perfil-capa{padding:0}
+/* Visão geral do admin (protótipo): números, filas e últimas ações. */
+#metricasAdmin{margin-bottom:24px}
+.evolucao-sub{margin:4px 0 12px}
+.tasks--atividade li{align-items:flex-start}
+.tasks--atividade .ic{margin-top:2px}
+.acao-admin{display:block;font-size:14px}
+/* Tabelas do admin no visual do protótipo: cabeçalho discreto e linhas de 14px. */
+.admin-table th{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.admin-table td{font-size:14px;vertical-align:middle}
+.admin-table tbody tr:hover td{background:var(--bg)}
+.admin-table .st{white-space:nowrap}
+.admin-empresa{display:flex;gap:12px;align-items:flex-start}
+.admin-empresa>.logo{flex:none}
+.admin-empresa>div{min-width:0}
+.table-actions .btn .ic{width:16px;height:16px}
+.row-menu>summary.ebtn{font-weight:400;letter-spacing:0}
+/* Ícone dentro de botão não "rouba" o clique de quem lê e.target.dataset. */
+button .ic,summary .ic,a.btn .ic{pointer-events:none}
+@media (max-width:700px){
+  .admin-table td[data-label]::before{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--ink2)}
+}
+#tab-usuarios .admin-table td,#tab-empresas .admin-table td{padding:12px 16px}
+@media (min-width:701px){.admin-table td:last-child{width:1%;white-space:nowrap}}
+@media (min-width:1101px){
+  #tab-empresas .admin-table th:nth-child(1){width:34%}
+  #tab-empresas .admin-table th:nth-child(2){width:26%}
+  #tab-usuarios .admin-table th:nth-child(1){width:40%}
+}
+.admin-table .row-menu__item{display:flex;align-items:center;gap:10px;min-height:40px;font:400 14px/1.3 var(--ui);color:var(--ink)}
+.admin-table .row-menu__item .ic{width:16px;height:16px;color:var(--ink2)}
+.admin-table .row-menu__item--perigo{color:var(--err)}
+.admin-table .row-menu__itens{border-color:var(--line);border-radius:12px;background:var(--el)}
+/* Denúncias e contato do admin: listas como no protótipo, com a ação à vista. */
+.adm-lista{list-style:none;margin:0;padding:0 24px}
+.adm-item{display:flex;gap:14px;align-items:flex-start;padding:18px 0;border-top:1px solid var(--soft)}
+.adm-item:first-child{border-top:0}
+.adm-item__m{flex:1;min-width:0;display:grid;gap:3px}
+.adm-item__t{font-weight:600}
+.adm-item__s{font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
+.adm-item__desc{margin:6px 0 4px;font-size:14px;overflow-wrap:anywhere;max-width:72ch}
+.adm-item__lado{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none;text-align:right}
+.adm-item__lado small{color:var(--ink2);font-size:12.5px}
+.adm-item__lado .btn .ic{width:16px;height:16px}
+@media (max-width:640px){
+  .adm-lista{padding:0 16px}
+  .adm-item{flex-wrap:wrap}
+  .adm-item>.item__ic{width:40px;height:40px}
+  .adm-item__m{flex:1 1 calc(100% - 54px)}
+  .adm-item__lado{flex:1 1 100%;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;text-align:left;padding-left:54px}
+}
+/* Catálogo do admin: cursos em lista com ícone e formulário ao lado. */
+.cat-lista{list-style:none;margin:0;padding:0}
+.cat-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--soft)}
+.cat-item:first-child{border-top:0;padding-top:0}
+.cat-item:last-child{padding-bottom:0}
+.cat-item__m{flex:1;min-width:0;display:grid;gap:2px}
+.cat-item__m b{font-weight:600;overflow-wrap:anywhere}
+.cat-item__s{font-size:13px;color:var(--ink2)}
+.cat-item__link{display:inline-flex;align-items:center;gap:6px;font-size:13px;width:max-content}
+.cat-item__link .ic{width:14px;height:14px}
+.cat-item__acoes{display:flex;gap:4px;flex:none}
+#catalogoCursos .home__side .h2{margin:0 0 14px}
+#catalogoCursos .form-actions{margin-top:6px}
+#catalogoCursos[hidden],#catalogoIdiomas[hidden],#catalogoNovoCurso[hidden]{display:none}
+/* Celular: as linhas viram cartões, então a largura mínima da tabela não vale aqui. */
+@media (max-width:700px){
+  #tab-usuarios .admin-table,#tab-empresas .admin-table{min-width:0}
+  .admin-table .table-actions,#tab-usuarios .admin-table .table-actions,#tab-empresas .admin-table .table-actions{justify-content:flex-start}
+  .table-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .table-filters .table-search{grid-column:1/-1;width:100%}
+  .table-filters select{width:100%}
+}
+/* Tablet: sem "Equipe e vagas" (empresas) e "Cadastro" (usuários) as tabelas cabem sem rolar de lado. */
+@media (min-width:701px) and (max-width:1100px){
+  #tab-empresas .admin-table,#tab-usuarios .admin-table{min-width:0}
+  #tab-empresas .admin-table th:nth-child(3),#tab-empresas .admin-table td:nth-child(3),
+  #tab-usuarios .admin-table th:nth-child(4),#tab-usuarios .admin-table td:nth-child(4){display:none}
+  #tab-empresas .admin-table td:last-child{white-space:normal}
+  #tab-empresas .table-actions{flex-wrap:wrap}
+  #tab-empresas .admin-table small,#tab-usuarios .admin-table small{overflow-wrap:anywhere}
+}
