@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function metricas() {
     const d = await api('/dashboard/admin');
+    Talentix.contador('denuncias', Number(d.denuncias_abertas) || 0, 'abertas');
     // Quatro números principais (protótipo 2026); os demais aparecem como detalhe de cada cartão.
     const cartoes = [
       ['Usuários', d.total_usuarios, `${d.total_candidatos} candidatos`, 'usuarios'],

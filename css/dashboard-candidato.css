@@ -1,4 +1,4 @@
-@import url('tokens.css?v=20261224');
+@import url('tokens.css?v=20261225');
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 body{
@@ -12,7 +12,7 @@ input,select,textarea{font-family:inherit;}
 
 .app{
   display:grid;
-  grid-template-columns:260px 1fr;
+  grid-template-columns:232px minmax(0,1fr);
   min-height:100vh;
   align-items:stretch;
 }
@@ -23,7 +23,7 @@ input,select,textarea{font-family:inherit;}
   color:var(--painel-texto);
   display:flex;
   flex-direction:column;
-  padding:26px 18px;
+  padding:18px 14px;
   position:sticky;
   top:0;
   height:100vh;
@@ -34,20 +34,20 @@ input,select,textarea{font-family:inherit;}
 }
 .sidebar__brand{
   font-family:var(--font-display);
-  font-size:26px;
+  font-size:24px;
   font-weight:600;
   line-height:1;
   display:flex;
   align-items:center;
-  gap:12px;
+  gap:10px;
   min-height:44px;
-  padding:0 8px;
-  margin-bottom:24px;
+  padding:4px 8px;
+  margin-bottom:14px;
   color:var(--painel-texto);
   text-decoration:none;
 }
 /* O ícone oficial do Talentix (T creme sobre marinho) aparece antes do nome em todos os painéis. */
-.sidebar__brand::before{content:"";width:36px;height:36px;flex:none;border-radius:9px;background:url('../icons/talentix.svg') center/contain no-repeat;outline:1px solid var(--painel-borda);outline-offset:-1px;transition:transform .5s var(--ease);}
+.sidebar__brand::before{content:"";width:34px;height:34px;flex:none;border-radius:8px;background:url('../icons/talentix.svg') center/contain no-repeat;outline:1px solid var(--painel-borda);outline-offset:-1px;transition:transform .5s var(--ease);}
 .sidebar__brand:hover::before{transform:rotate(-6deg);}
 .sidebar__brand:focus-visible{outline:2px solid var(--painel-acento);outline-offset:2px;border-radius:var(--raio-controle);}
 .brand-mark{display:none;}
@@ -56,24 +56,28 @@ input,select,textarea{font-family:inherit;}
 .nav-item{
   display:flex;
   align-items:center;
-  gap:11px;
+  gap:12px;
+  position:relative;
   background:none;
   border:none;
   color:var(--painel-texto-2);
   text-align:left;
-  padding:11px 12px;
+  padding:8px 12px;
   min-height:44px;
-  border-radius:var(--raio-controle);
+  border-radius:8px;
   font-family:inherit;
   font-size:15px;
   font-weight:500;
+  line-height:1.2;
   text-decoration:none;
   transition:background .2s var(--ease), color .2s var(--ease);
 }
-.nav-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.9;}
+.nav-icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 .nav-item:hover{background:var(--painel-escuro-3);color:var(--painel-texto);}
 .nav-item:focus-visible{outline:2px solid var(--painel-acento);outline-offset:-2px;}
-.nav-item.active{background:var(--accent);color:var(--texto-sobre-acento);}
+.nav-item.active{background:var(--painel-escuro-2);color:var(--painel-texto);font-weight:600;}
+/* Item atual: faixa verde à esquerda, como no protótipo. */
+.nav-item.active::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--painel-acento);}
 
 .sidebar__footer{border-top:1px solid var(--painel-borda);padding-top:16px;margin-top:16px;}
 /* Telas baixas (notebook 768px): o menu do administrador tem 11 itens; compacta para o rodapé (sair, acessibilidade) caber sem rolar. */
@@ -110,17 +114,17 @@ input,select,textarea{font-family:inherit;}
 .btn-logout:focus-visible{outline:2px solid var(--painel-acento);outline-offset:2px;}
 
 /* ---------- Conteúdo ---------- */
-.content{padding:40px 44px 24px;max-width:none;width:100%;min-width:0;min-height:100vh;position:relative;display:flex;flex-direction:column;}
+.content{padding:32px 32px 24px;max-width:none;width:100%;min-width:0;min-height:100vh;position:relative;display:flex;flex-direction:column;}
 .content__header{margin-bottom:26px;}
 .content__header h1,.content > h1{
   font-family:var(--font-display);
   font-weight:600;
-  font-size:34px;
+  font-size:30px;
   line-height:1.15;
-  margin:0 0 8px;
+  margin:0 0 6px;
   letter-spacing:-0.01em;
 }
-.content__sub{font-size:14px;color:var(--text-muted);margin:0;}
+.content__sub{font-size:15px;color:var(--text-muted);margin:0;}
 .muted{color:var(--text-muted);font-weight:400;}
 
 .tab-panel{display:none;}
@@ -129,16 +133,16 @@ input,select,textarea{font-family:inherit;}
 .card{
   background:var(--panel);
   border:1px solid var(--border);
-  border-radius:var(--raio-container);
-  padding:28px;
-  margin-bottom:24px;
-  box-shadow:var(--sombra-1);
+  border-radius:14px;
+  padding:24px;
+  margin-bottom:20px;
+  box-shadow:0 1px 2px rgba(36,33,30,.05),0 4px 14px rgba(36,33,30,.04);
 }
 .card h3{
   font-family:var(--font-display);
   font-weight:600;
-  font-size:21px;
-  line-height:1.2;
+  font-size:18px;
+  line-height:1.25;
   margin:0 0 4px;
 }
 
@@ -149,11 +153,11 @@ input,select,textarea{font-family:inherit;}
 .field label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;}
 .field input, .field select, .field textarea{
   width:100%;
-  min-height:44px;
+  min-height:46px;
   padding:10px 12px;
   border:1px solid var(--border-strong);
-  border-radius:var(--radius);
-  font-size:15px;
+  border-radius:8px;
+  font-size:16px;
   color:var(--text);
   background:var(--superficie-elevada);
   transition:border-color .2s var(--ease), box-shadow .2s var(--ease);
@@ -205,57 +209,66 @@ input,select,textarea{font-family:inherit;}
 .page-footer span:first-child{font-weight:700;color:var(--accent-dark);}
 
 /* Quatro níveis de botão: primário (terracota), secundário (terracota suave), perigo (texto vermelho) e link. */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10.5px 18px;border-radius:var(--radius);border:none;font:700 14px/1.2 var(--font-body);text-decoration:none;cursor:pointer;transition:background .15s ease;}
+/* Medidas do protótipo: 44 px de altura, cantos de 8 px, texto 600 15px; ícone .ic de 18 px. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid transparent;font:600 15px/1.2 var(--font-body);text-decoration:none;cursor:pointer;transition:background .15s ease,border-color .15s ease;}
+.btn .ic{width:18px;height:18px;}
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.6;cursor:not-allowed;}
-.btn-link{background:none;border:none;padding:6px 4px;color:var(--accent-dark);font:600 14px var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
-.btn-small{padding:7px 12px;font-size:13px;}
+.btn-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;background:none;border:none;border-radius:8px;padding:0 8px;color:var(--accent-dark);font:600 15px var(--font-body);text-decoration:none;cursor:pointer;}
+.btn-link:hover{background:var(--accent-soft);}
+.btn-small{min-height:36px;padding:4px 14px;font-size:14px;}
 .btn-primary{background:var(--accent);color:var(--texto-sobre-acento);}
 .btn-primary:hover{background:var(--accent-dark);}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .btn-primary[data-loading="true"]{opacity:.65;cursor:progress;}
-.btn-secondary{background:var(--accent-soft);color:var(--accent-dark);}
-.btn-secondary:hover{background:color-mix(in srgb,var(--accent) 18%,transparent);}
-.btn-danger-ghost{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:var(--danger);border:none;border-radius:var(--radius);font:700 14px/1.2 var(--font-body);padding:10.5px 14px;cursor:pointer;}
+/* Secundário = contorno (btn-o do protótipo); o verde suave fica para .btn-s. */
+.btn-secondary{background:var(--superficie);border-color:var(--borda);color:var(--texto-principal);}
+.btn-secondary:hover{border-color:var(--borda-controle);}
+.btn-danger-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:transparent;color:var(--danger);border:none;border-radius:8px;font:600 15px/1.2 var(--font-body);padding:8px 14px;cursor:pointer;}
 .btn-danger-ghost:hover{background:var(--danger-soft);}
 
 /* ---------- Listas / itens ---------- */
 .list{display:flex;flex-direction:column;gap:10px;}
 .list-item{
   border:1px solid var(--border);
-  border-radius:var(--radius);
+  border-radius:12px;
   padding:14px 16px;
   display:flex;
   justify-content:space-between;
-  align-items:flex-start;
+  align-items:center;
   gap:14px;
-  background:var(--superficie-elevada);
+  background:var(--superficie);
 }
 .list-item__main{flex:1 1 360px;min-width:0;}
-.list-item__title{font-weight:600;font-size:14.5px;margin:0 0 2px;}
-.list-item__sub{font-size:13px;color:var(--text-muted);margin:0;}
-.list-item__meta{font-size:12px;color:var(--text-muted);margin-top:5px;}
+.list-item__title{font-weight:600;font-size:15px;line-height:1.35;margin:0 0 2px;}
+.list-item__sub{font-size:13.5px;color:var(--text-muted);margin:0;}
+.list-item__meta{font-size:13px;color:var(--text-muted);margin-top:5px;}
 .list-item__actions{display:flex;gap:8px;flex-shrink:0;align-items:center;}
 
 .empty-state{
   color:var(--text-muted);
-  font-size:13.5px;
+  font-size:15px;
   text-align:center;
-  padding:24px 12px;
-  border:1px dashed var(--border-strong);
-  border-radius:var(--radius);
+  padding:32px 16px;
+  border:0;
+  border-radius:12px;
   margin:0;
 }
 
+/* Selo (.st do protótipo): pílula com ícone opcional (.ic de 14 px). */
 .badge{
-  display:inline-block;
-  font-size:11.5px;
-  font-weight:700;
-  padding:3px 9px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1.2;
+  padding:4px 10px;
   border-radius:999px;
   background:var(--accent-soft);
   color:var(--accent-dark);
   white-space:nowrap;
 }
+.badge .ic{width:14px;height:14px;stroke-width:2.2;}
 .badge.badge--warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);}
 .badge.badge--danger{background:var(--danger-soft);color:var(--danger);}
 .badge.badge--muted{background:var(--bg);color:var(--text-muted);box-shadow:inset 0 0 0 1px var(--border);}

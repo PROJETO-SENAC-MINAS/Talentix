@@ -4,7 +4,7 @@
    as páginas. Os demais arquivos CSS só consomem estas variáveis.
    O ícone da marca (T creme sobre marinho) mantém as cores originais.
    ============================================================ */
-@import url('marca.css?v=20261224');
+@import url('marca.css?v=20261225');
 
 :root{
   /* Cores — tema claro */

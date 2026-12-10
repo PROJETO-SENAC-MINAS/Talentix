@@ -71,6 +71,7 @@ window.Talentix = (() => {
       if (!grupos.has(chave)) grupos.set(chave, {ultima: m, naoLidas: []});
       if (!m.Lida) grupos.get(chave).naoLidas.push(m.ID_Mensagens);
     });
+    contador('mensagens', [...grupos.values()].filter(g => g.naoLidas.length).length, 'conversas com mensagens novas');
     target.innerHTML = grupos.size ? [...grupos.values()].map(({ultima: m, naoLidas}) => {
       const nome = m.NomeRemetente || 'Mensagem recebida';
       return `<button type="button" class="conversa-linha${naoLidas.length ? ' conversa-linha--nova' : ''}" data-responder="${esc(m.ID_Remetente)}" data-contexto="${esc(m.ID_Candidaturas || '')}" data-msg="${esc(m.ID_Mensagens)}" data-msgs="${esc(naoLidas.join(','))}"><span class="conversa-linha__avatar" aria-hidden="true">${esc(nome.charAt(0).toUpperCase())}</span><span class="conversa-linha__texto"><span class="conversa-linha__topo"><strong>${esc(nome)}</strong><span class="conversa-linha__data">${esc(TalentixFormato.data(m.EnviadaEm))}</span></span><span class="conversa-linha__ultima">${esc(m.Conteudo)}</span></span>${naoLidas.length ? `<span class="conversa-linha__conta">${naoLidas.length}<span class="visually-hidden"> não ${naoLidas.length === 1 ? 'lida' : 'lidas'}</span></span>` : ''}<span class="visually-hidden">Responder</span></button>`;
@@ -110,50 +111,44 @@ window.Talentix = (() => {
       } catch(error) { toast(error.message, true); } finally { button.disabled = false; }
     });
   }
-  // Ícones do menu lateral: um conjunto único (traço, 24×24) para todos os painéis.
-  const ICONES = {
-    usuario:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
-    maleta:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
-    lista:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
-    sino:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/>',
-    conversa:'<path d="M21 12a8 8 0 0 1-12 7l-6 2 2-5a8 8 0 1 1 16-4z"/>',
-    ideia:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10z"/>',
-    predio:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>',
-    equipe:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.5 4 2.5 4 5.5"/>',
-    grafico:'<path d="M5 20V10M11 20V4M17 20v-7M2 20h20"/>',
-    bandeira:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
-    livro:'<path d="M4 19a2 2 0 0 1 2-2h14V3H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h14v-4"/>',
-    envelope:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-    estrela:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-    marcador:'<path d="M6 3h12v18l-6-4-6 4z"/>',
-    calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-    raio:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-    globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-    escudo:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
-    lupa:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
-    camadas:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
-    colunas:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/>',
-    voltar:'<path d="M15 18l-6-6 6-6"/>',
-    inicio:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
-  };
+  // Ícones do menu lateral: os mesmos do protótipo (js/componentes.js, TalentixUI.ic).
+  const UI = window.TalentixUI;
+  const icone = (nome, classe = '') => UI ? UI.ic(nome, classe) : '';
   const ICONE_DO_ITEM = {
-    inicio:'inicio', perfil:'usuario', 'empresa:perfil':'predio', 'recrutador:perfil':'predio', conta:'usuario',
-    vagas:'maleta', candidaturas:'lista', processos:'lista', pipeline:'colunas', notificacoes:'sino',
-    mensagens:'conversa', comunicacao:'conversa', recomendacoes:'ideia', inteligencia:'ideia',
-    recrutadores:'equipe', equipe:'equipe', usuarios:'equipe', metricas:'grafico', analytics:'grafico',
-    empresas:'predio', denuncias:'bandeira', catalogo:'livro', contatos:'envelope', scorecards:'estrela',
-    talentos:'marcador', agenda:'calendario', automacoes:'raio', publicacao:'globo', privacidade:'escudo',
-    auditoria:'lupa', seguranca:'escudo', 'central.html':'camadas', 'ats.html':'colunas',
+    inicio:'home', perfil:'user', 'empresa:perfil':'building', 'recrutador:perfil':'building', conta:'user',
+    vagas:'briefcase', candidaturas:'lista', 'empresa:candidaturas':'columns', 'recrutador:candidaturas':'columns', processos:'lista', pipeline:'columns', notificacoes:'bell',
+    mensagens:'chat', comunicacao:'chat', recomendacoes:'compass', inteligencia:'compass',
+    recrutadores:'team', equipe:'team', usuarios:'team', metricas:'home', analytics:'chart',
+    empresas:'building', denuncias:'flag', catalogo:'book', contatos:'mail', scorecards:'star',
+    talentos:'bookmark', agenda:'calendar', automacoes:'bolt', publicacao:'globe', privacidade:'shield',
+    auditoria:'search', seguranca:'shield', 'central.html':'calendar', 'administrador:central.html':'grid', 'ats.html':'columns',
   };
   function decorateNav() {
     const painel = document.body.dataset.painel || '';
     document.querySelectorAll('.sidebar .nav-item').forEach(item => {
       if (item.querySelector('.nav-icon')) return;
-      const destino = (item.getAttribute('href') || '').split('/').pop();
-      const chave = item.dataset.tab ? (ICONE_DO_ITEM[`${painel}:${item.dataset.tab}`] || ICONE_DO_ITEM[item.dataset.tab]) : (ICONE_DO_ITEM[destino] || 'voltar');
+      const destino = (item.getAttribute('href') || '').split('/').pop().split('?')[0];
+      const chave = ICONE_DO_ITEM[`${painel}:${item.dataset.tab || destino}`] || ICONE_DO_ITEM[item.dataset.tab || destino] || 'back';
       if (!chave) return;
-      item.insertAdjacentHTML('afterbegin', `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[chave]}</svg>`);
+      item.insertAdjacentHTML('afterbegin', icone(chave, 'nav-icon'));
     });
+  }
+  // Contador no item do menu (protótipo): conversas com mensagem nova, denúncias abertas.
+  function contador(aba, quantidade, rotulo) {
+    const item = document.querySelector(`.sidebar .nav-item[data-tab="${aba}"]`);
+    if (!item) return;
+    let marca = item.querySelector('.cnt');
+    if (!quantidade) { marca?.remove(); return; }
+    if (!marca) { marca = document.createElement('span'); marca.className = 'cnt'; item.append(marca); }
+    marca.innerHTML = `${quantidade > 99 ? '99+' : quantidade}<span class="visually-hidden"> ${esc(rotulo)}</span>`;
+  }
+  // Conversas com mensagens não lidas (quem tem a aba Mensagens; no admin a aba é só leitura).
+  async function contarConversasNovas() {
+    if (!document.querySelector('.nav-item[data-tab="mensagens"]') || document.body.dataset.painel === 'administrador') return;
+    try {
+      const novas = await api('/mensagens?apenas_nao_lidas=true');
+      contador('mensagens', new Set(novas.map(m => m.ID_Remetente)).size, 'conversas com mensagens novas');
+    } catch { /* sem sessão ou sem rede: fica sem número */ }
   }
   // No celular o menu rola na horizontal: mantém o item atual visível.
   function mostrarItemAtivo() {
@@ -183,7 +178,7 @@ window.Talentix = (() => {
     mais.type = 'button';
     mais.className = 'nav-mais';
     mais.setAttribute('aria-expanded', 'false');
-    mais.innerHTML = '<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span>';
+    mais.innerHTML = `${icone('grid', 'nav-icon')}<span>Mais</span>`;
     menu.append(mais);
     const fundo = document.createElement('div');
     fundo.className = 'nav-fundo';
@@ -247,15 +242,14 @@ window.Talentix = (() => {
     const main = document.querySelector('.app > main.content');
     const painel = document.body.dataset.painel || (document.body.classList.contains('candidate-dashboard') ? 'candidato' : '');
     if (!main || main.querySelector('.topo-painel') || !document.querySelector('.sidebar__nav')) return;
-    const svg = nome => `<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONES[nome]}</svg>`;
     const busca = BUSCAS[painel] && document.querySelector(BUSCAS[painel].campo) ? BUSCAS[painel] : null;
     const topo = document.createElement('div');
     topo.className = 'topo-painel';
-    topo.innerHTML = `${busca ? `<form class="topo-busca" role="search" aria-label="Busca rápida">${svg('lupa')}<label class="visually-hidden" for="topoBusca">${esc(busca.rotulo)}</label><input id="topoBusca" type="search" maxlength="200" placeholder="${esc(busca.dica)}" autocomplete="off"></form>` : '<span class="topo-painel__espaco"></span>'}
+    topo.innerHTML = `${busca ? `<form class="topo-busca" role="search" aria-label="Busca rápida">${icone('search')}<label class="visually-hidden" for="topoBusca">${esc(busca.rotulo)}</label><input id="topoBusca" type="search" maxlength="200" placeholder="${esc(busca.dica)}" autocomplete="off"></form>` : '<span class="topo-painel__espaco"></span>'}
       <div class="topo-painel__fim">
-        <button type="button" class="topo-sino" hidden aria-label="Notificações">${svg('sino')}<span class="topo-sino__conta" hidden></span></button>
+        <button type="button" class="topo-sino" hidden aria-label="Notificações">${icone('bell')}<span class="topo-sino__conta" hidden></span></button>
         <div class="topo-pessoa">
-          <button type="button" class="topo-pessoa__botao" aria-expanded="false" aria-controls="topoMenuPessoa"><span class="topo-pessoa__avatar" aria-hidden="true"></span><span class="topo-pessoa__nome"></span><svg class="topo-pessoa__seta" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="topo-pessoa__botao" aria-expanded="false" aria-controls="topoMenuPessoa"><span class="topo-pessoa__avatar" aria-hidden="true"></span><span class="topo-pessoa__nome"></span>${icone('chevd')}</button>
           <div class="topo-pessoa__menu" id="topoMenuPessoa" hidden></div>
         </div>
       </div>`;
@@ -288,23 +282,18 @@ window.Talentix = (() => {
     contarNotificacoes();
     document.querySelector('#listaNotificacoes')?.addEventListener('click', () => setTimeout(contarNotificacoes, 800));
 
-    // Nome e inicial vêm do cartão da pessoa no menu lateral, que cada painel preenche ao carregar.
-    const nome = document.querySelector('#userName'), avatar = document.querySelector('#userAvatar');
-    const copiarPessoa = () => {
-      const texto = (nome?.textContent || '').trim();
-      const primeiro = texto && !/carregando/i.test(texto) ? texto.split(/\s+/)[0] : '';
-      topo.querySelector('.topo-pessoa__nome').textContent = primeiro || 'Minha conta';
-      topo.querySelector('.topo-pessoa__avatar').textContent = (avatar?.textContent || primeiro.charAt(0) || '').trim().slice(0, 2) || '·';
+    // Nome e iniciais vêm do cartão da pessoa no menu lateral, que cada painel preenche ao carregar.
+    const nome = document.querySelector('#userName');
+    const mostrarPessoa = texto => {
+      const completo = texto && !/carregando/i.test(texto) ? texto.trim() : '';
+      topo.querySelector('.topo-pessoa__nome').textContent = completo.split(/\s+/)[0] || 'Minha conta';
+      topo.querySelector('.topo-pessoa__avatar').textContent = completo && UI ? UI.iniciais(completo) : '·';
     };
+    const copiarPessoa = () => mostrarPessoa(nome?.textContent || '');
     copiarPessoa();
     // Central e ATS não têm o cartão da pessoa: o nome vem da sessão.
-    if (!nome) api('/auth/me').then(eu => {
-      const primeiro = String(eu?.Nome || '').trim().split(/\s+/)[0];
-      if (!primeiro) return;
-      topo.querySelector('.topo-pessoa__nome').textContent = primeiro;
-      topo.querySelector('.topo-pessoa__avatar').textContent = primeiro.charAt(0);
-    }).catch(() => {});
-    [nome, avatar].filter(Boolean).forEach(el => new MutationObserver(copiarPessoa).observe(el, {childList: true, characterData: true, subtree: true}));
+    if (!nome) api('/auth/me').then(eu => mostrarPessoa(String(eu?.Nome || ''))).catch(() => {});
+    if (nome) new MutationObserver(copiarPessoa).observe(nome, {childList: true, characterData: true, subtree: true});
 
     // Menu da pessoa: montado na hora de abrir, com o que existir na página.
     const botao = topo.querySelector('.topo-pessoa__botao'), menu = topo.querySelector('.topo-pessoa__menu');
@@ -312,20 +301,21 @@ window.Talentix = (() => {
     const opcoes = () => {
       const lista = [];
       const perfil = document.querySelector('.nav-item[data-tab="perfil"]');
-      if (perfil) lista.push([perfil.textContent.trim() || 'Meu perfil', 'usuario', () => perfil.click()]);
-      if (document.querySelector('.nav-item[data-tab="seguranca"]')) lista.push(['Segurança da conta', 'escudo', () => abrirAbaPorNome('seguranca')]);
+      if (perfil) lista.push([perfil.textContent.trim() || 'Meu perfil', perfil.querySelector('.nav-icon') ? (ICONE_DO_ITEM[`${painel}:perfil`] || 'user') : 'user', () => perfil.click()]);
+      if (document.querySelector('.nav-item[data-tab="seguranca"]')) lista.push(['Segurança da conta', 'lock', () => abrirAbaPorNome('seguranca')]);
       const a11y = document.querySelector('.a11y-toolbar__toggle');
-      if (a11y && !a11y.closest('[hidden]')) lista.push(['Acessibilidade', 'ideia', () => { a11y.click(); a11y.scrollIntoView({block: 'nearest'}); }]);
-      const modoAdmin = document.querySelector('#btnModoAdmin');
-      if (modoAdmin && !modoAdmin.hidden) lista.push([modoAdmin.textContent.trim(), 'voltar', () => modoAdmin.click()]);
+      if (a11y && !a11y.closest('[hidden]')) lista.push(['Acessibilidade', 'access', () => { if (a11y.getAttribute('aria-expanded') !== 'true') a11y.click(); a11y.scrollIntoView({block: 'nearest'}); a11y.focus(); }]);
+      // Trocar de perfil: "Acessar outro perfil" (admin) ou "Voltar à administração".
+      ['#btnModoUsuario', '#btnModoAdmin'].map(s => document.querySelector(s)).filter(b => b && !b.hidden)
+        .forEach(b => lista.push([b.textContent.trim(), 'refresh', () => b.click()]));
       const sair = document.querySelector('#btnLogout');
-      if (sair) lista.push(['Sair', 'voltar', () => sair.click()]);
+      if (sair) lista.push(['Sair', 'logout', () => sair.click(), true]);
       return lista;
     };
     botao.addEventListener('click', () => {
       if (!menu.hidden) { fechar(); return; }
       const lista = opcoes();
-      menu.innerHTML = lista.map(([texto, icone], i) => `<button type="button" data-opcao="${i}">${svg(icone)}<span>${esc(texto)}</span></button>`).join('');
+      menu.innerHTML = lista.map(([texto, nomeIcone, , separar], i) => `${separar ? '<hr>' : ''}<button type="button" data-opcao="${i}">${icone(nomeIcone)}<span>${esc(texto)}</span></button>`).join('');
       menu.onclick = event => { const b = event.target.closest('[data-opcao]'); if (!b) return; fechar(); lista[+b.dataset.opcao][2](); };
       menu.hidden = false; botao.setAttribute('aria-expanded', 'true');
       menu.querySelector('button')?.focus();
@@ -339,9 +329,10 @@ window.Talentix = (() => {
   }
 
   decorateNav();
+  contarConversasNovas();
   marcarSecundarias();
   montarMenuCelular();
   montarTopo();
   mostrarItemAtivo();
-  return {$, esc, safeUrl, api, toast, bindTabs, abrirAbaDaUrl, bindLogout, notifications, messages, conversation, bindCommunication, decorateNav};
+  return {$, esc, safeUrl, api, toast, bindTabs, abrirAbaDaUrl, bindLogout, notifications, messages, conversation, bindCommunication, decorateNav, contador};
 })();

@@ -1,4 +1,4 @@
-@import url('dashboard-candidato.css?v=20261224');
+@import url('dashboard-candidato.css?v=20261225');
 
 .content{min-width:0;max-width:none;width:100%}.content__header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px}.content__header h1{margin-bottom:6px}.content__header p{margin:0;color:var(--text-muted)}
 .panel-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:20px 0 28px}.metric{min-height:126px;display:flex;flex-direction:column;justify-content:center}.metric span{font-weight:500}.metric strong{display:block;font-family:var(--font-display);font-weight:600;font-size:36px;line-height:1.1;color:var(--text);margin:8px 0 0}
@@ -276,68 +276,150 @@ fieldset.triage-question label{display:inline-flex;align-items:center;gap:6px;ma
 @media(max-width:800px){#tab-empresas .cell-wrap{min-width:0}}
 
 /* ============================================================
-   Navegação (redesign 2026, lote 2)
-   - 768 px ou mais: menu lateral fixo (mais estreito no tablet).
-   - Até 767 px: barra no topo (marca, acessibilidade, sair) e barra de
-     abas embaixo com as 4 primeiras abas e "Mais", que abre as demais.
-   A barra de baixo é montada em js/painel-comum.js (montarMenuCelular).
+   Casca dos painéis no visual do protótipo de UX/UI 2026
+   - 1024 px ou mais: menu lateral escuro (232 px) e barra de cima clara
+     com busca, sino e menu da pessoa (montarTopo, em js/painel-comum.js).
+   - 768 a 1023 px: o menu vira um trilho de 84 px, com o nome embaixo do ícone.
+   - Até 767 px: barra de cima clara (marca, acessibilidade, sair) e barra de
+     abas embaixo com 4 abas e "Mais" (montarMenuCelular, em js/painel-comum.js).
+   O rodapé do menu (acessibilidade, troca de perfil, sair) usa o mesmo estilo
+   dos itens; os ícones dele vêm do CSS (máscara), porque os botões são
+   criados por outros scripts.
    ============================================================ */
 .sidebar__menu,.sidebar__links{display:contents}
-.nav-mais,.nav-fundo{display:none}
+.nav-mais,.nav-fundo,.topo-painel{display:none}
+.app .sidebar .user-chip{display:none}
 
+/* Contador no item do menu: mensagens não lidas, denúncias abertas. */
+.nav-item .cnt{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--painel-acento);color:#171614;font-size:12px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
+.nav-item .cnt[hidden]{display:none}
+
+/* Rodapé do menu */
+.app .sidebar__footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--painel-borda);display:flex;flex-direction:column;gap:2px}
+.app .sidebar__footer .a11y-toolbar{order:-1;position:static;margin:0;padding:0;gap:2px;align-items:stretch;background:none;box-shadow:none;color:inherit}
+.app .sidebar__footer :is(.btn-logout,.btn-switch-mode,.a11y-toolbar button){display:flex;align-items:center;gap:12px;width:100%;min-width:0;min-height:44px;margin:0;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--painel-texto-2);font:500 14px/1.2 var(--font-body);text-align:left;cursor:pointer;box-shadow:none}
+.app .sidebar__footer :is(.btn-logout,.btn-switch-mode,.a11y-toolbar button):hover{background:var(--painel-escuro-3);color:var(--painel-texto)}
+.app .sidebar__footer :is(.btn-logout,.btn-switch-mode,.a11y-toolbar__toggle)::before{content:"";width:20px;height:20px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/20px no-repeat;mask:var(--ic) center/20px no-repeat}
+.app .sidebar__footer .btn-logout{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10'/%3E%3C/svg%3E")}
+.app .sidebar__footer .btn-switch-mode{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 0-14.7-4.3L3 9M4 13a8 8 0 0 0 14.7 4.3L21 15'/%3E%3Cpath d='M3 4v5h5M21 20v-5h-5'/%3E%3C/svg%3E")}
+.app .sidebar__footer .a11y-toolbar__toggle{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='4.5' r='1.8'/%3E%3Cpath d='M4 8l8 1.5L20 8M12 9.5V14l-3 7M12 14l3 7'/%3E%3C/svg%3E")}
+.app .sidebar__footer .a11y-toolbar__toggle[aria-expanded="true"]{background:var(--painel-escuro-2);color:var(--painel-texto)}
+.app .sidebar__footer .a11y-toolbar__options{display:flex;flex-direction:column;gap:2px;margin:0;padding:0 0 2px 32px;border:0;background:none;box-shadow:none;color:inherit}
+.app .sidebar__footer .a11y-toolbar__options[hidden]{display:none}
+.app .sidebar__footer .a11y-toolbar button[aria-pressed="true"]{background:var(--painel-escuro-2);color:var(--painel-acento);font-weight:600}
+
+/* ---------- Computador e tablet (768 px ou mais) ---------- */
+@media (min-width:768px){
+  .app{display:grid}
+  /* z-index: as opções de acessibilidade (no trilho do tablet) ficam por cima do conteúdo. */
+  .app > .sidebar{position:sticky;top:0;z-index:40;height:100vh;height:100dvh;flex-direction:column;align-items:stretch;overflow-y:auto}
+  .app .sidebar__nav{display:flex;flex-direction:column;flex-flow:column nowrap}
+  /* Menu e rodapé não encolhem: em telas baixas o menu lateral inteiro rola. */
+  .app .sidebar__menu,.app .sidebar__footer{flex:0 0 auto}
+  .app .sidebar__menu{display:flex;flex-direction:column;gap:2px}
+  .app .sidebar__menu .sidebar__nav,.app .sidebar__menu .sidebar__links{display:flex;flex-direction:column;gap:2px}
+  .app .sidebar__nav > .nav-item--secundario:not(.active){display:none}
+  .app .sidebar__menu.aberto .sidebar__nav > .nav-item--secundario:not([hidden]){display:flex}
+  .app .nav-mais{display:flex;align-items:center;gap:12px;order:9;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--painel-texto-2);font:500 15px/1.2 var(--font-body);text-align:left;cursor:pointer}
+  .app .nav-mais[hidden]{display:none}
+  .app .nav-mais:hover{background:var(--painel-escuro-3);color:var(--painel-texto)}
+  .app .nav-mais:focus-visible{outline:2px solid var(--painel-acento);outline-offset:-2px}
+  .app .nav-mais--ativo{color:var(--painel-texto);font-weight:600}
+
+  /* Área principal: barra de cima de ponta a ponta e conteúdo de até 1200 px, centralizado. */
+  .app > main.content{--conteudo-x:32px;padding:0 var(--conteudo-x) 24px}
+  .app > main.content > :not(.topo-painel):not(.toast){width:100%;max-width:1136px;margin-inline:auto}
+  body[data-painel="ats"] .app > main.content > :not(.topo-painel):not(.toast){max-width:none}
+  .topo-painel{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;min-height:68px;margin:0 calc(-1 * var(--conteudo-x)) 32px;padding:12px var(--conteudo-x);background:var(--fundo-principal);border-bottom:1px solid var(--soft)}
+  .topo-painel__espaco{flex:1}
+  .topo-busca{position:relative;flex:1 1 auto;min-width:0;max-width:520px;display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 12px;border:1px solid var(--borda);border-radius:999px;background:var(--superficie)}
+  .topo-busca:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .topo-busca .ic{color:var(--texto-secundario)}
+  .topo-busca input{flex:1;min-width:0;min-height:0;height:100%;border:0;background:none;padding:0;font:inherit;font-size:15px;color:var(--texto-principal);outline:none}
+  .topo-painel__fim{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .topo-sino{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--texto-principal);cursor:pointer}
+  .topo-sino:hover,.topo-pessoa__botao:hover{background:var(--accent-soft)}
+  .topo-sino__conta{position:absolute;top:8px;right:8px;min-width:18px;height:18px;padding:0 5px;border:2px solid var(--fundo-principal);border-radius:999px;background:var(--accent);color:var(--texto-sobre-acento);font-size:11px;font-weight:700;line-height:14px;text-align:center}
+  .topo-pessoa{position:relative}
+  .topo-pessoa__botao{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px 4px 4px;border:0;border-radius:999px;background:none;color:var(--texto-principal);font:600 15px/1.2 var(--font-body);cursor:pointer}
+  .topo-pessoa__avatar{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--marinho,#172B36);color:var(--creme,#F1EDE3);font-size:12.5px;font-weight:600;letter-spacing:.02em}
+  .topo-pessoa__botao > .ic{width:16px;height:16px;color:var(--texto-secundario)}
+  .topo-pessoa__menu{position:absolute;right:0;top:calc(100% + 6px);min-width:240px;padding:6px;border:1px solid var(--borda);border-radius:12px;background:var(--superficie-elevada);box-shadow:var(--sh-m,0 16px 48px rgba(36,33,30,.2));z-index:40}
+  .topo-pessoa__menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--texto-principal);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+  .topo-pessoa__menu button .ic{color:var(--texto-secundario)}
+  .topo-pessoa__menu button:hover,.topo-pessoa__menu button:focus-visible{background:var(--accent-soft);outline:none}
+  .topo-pessoa__menu button:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+  .topo-pessoa__menu hr{margin:6px 4px;border:0;border-top:1px solid var(--soft)}
+  .topo-painel button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+}
+
+/* ---------- Tablet (768 a 1023 px): trilho compacto ---------- */
 @media (min-width:768px) and (max-width:1023px){
-  .app{grid-template-columns:220px minmax(0,1fr)}
-  .app > .sidebar{padding:18px 12px}
-  .app .sidebar .nav-item{font-size:14px;padding:9px 10px;gap:9px}
-  /* Com o menu lateral, o conteúdo fica mais estreito: os botões das listas quebram linha. */
+  .app{grid-template-columns:84px minmax(0,1fr)}
+  .app > .sidebar{padding:14px 8px}
+  .app .sidebar__brand{justify-content:center;padding:4px 0;margin-bottom:10px;font-size:0;gap:0}
+  .app .sidebar :is(.nav-item,.nav-mais),.app > .sidebar .sidebar__footer :is(.btn-logout,.btn-switch-mode,.a11y-toolbar__toggle){flex-direction:column;justify-content:center;gap:4px;min-height:56px;padding:8px 4px;font-size:11.5px;font-weight:500;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+  .app .sidebar .nav-item.active::before{display:none}
+  .app .sidebar .nav-item .cnt{position:absolute;top:4px;right:10px;min-width:18px;height:18px;padding:0 5px;font-size:11px}
+  .app > .sidebar .sidebar__footer .a11y-toolbar__options:not([hidden]){position:fixed;left:92px;bottom:16px;z-index:70;min-width:220px;padding:6px;border:1px solid var(--borda);border-radius:12px;background:var(--superficie-elevada);box-shadow:var(--sh-m,0 16px 48px rgba(36,33,30,.2))}
+  .app > .sidebar .sidebar__footer .a11y-toolbar__options button{color:var(--texto-principal);font-size:15px}
+  .app > .sidebar .sidebar__footer .a11y-toolbar__options button:hover{background:var(--accent-soft);color:var(--texto-principal)}
+  .app > .sidebar .sidebar__footer .a11y-toolbar__options button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-dark)}
+  .app > main.content{--conteudo-x:24px}
+  .topo-painel{margin-bottom:24px}
+  .topo-pessoa__nome,.topo-pessoa__botao > .ic{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* Com o trilho, o conteúdo fica mais estreito: os botões das listas quebram linha. */
   .list-item__actions{flex-shrink:1;flex-wrap:wrap;max-width:100%;min-width:0}
 }
-@media (min-width:768px) and (max-width:900px){
-  .app{display:grid}
-  .app > .sidebar{position:sticky;top:0;height:100vh;height:100dvh;flex-direction:column;align-items:stretch;overflow-y:auto}
-  .app .sidebar__brand{padding:0 8px;margin-bottom:18px}
-  .app .sidebar__nav{display:flex;flex-direction:column;flex-flow:column nowrap;overflow:visible}
-  .app .sidebar__footer{display:block;margin-top:16px;padding-top:12px}
-  .app .btn-logout{width:100%}
-  .app .user-chip{display:flex}
-}
 
+/* ---------- Celular (até 767 px) ---------- */
 @media (max-width:767px){
   .app{display:block}
-  /* Barra do topo: marca à esquerda; acessibilidade, troca de painel e sair à direita. */
-  .app > .sidebar{position:static;height:auto;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 14px;overflow:visible}
-  .app .sidebar__brand{flex:1 1 auto;margin:0;padding:0;font-size:22px;min-height:44px}
-  .app .sidebar__brand::before{width:32px;height:32px}
-  .app .sidebar__footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0;padding:0;border:0}
-  .app .sidebar__footer .user-chip{display:none}
-  .app .sidebar__footer .btn-logout,.app .sidebar__footer .btn-switch-mode{width:auto;min-height:44px;padding:0 14px;margin:0}
-  body[data-painel] .sidebar__footer .a11y-toolbar,.candidate-dashboard .sidebar__footer .a11y-toolbar{margin:0}
+  /* Barra de cima clara: marca à esquerda; acessibilidade, troca de perfil e sair como ícones. */
+  .app > .sidebar{position:sticky;top:0;z-index:50;height:auto;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:2px;min-height:60px;padding:8px 8px 8px 16px;overflow:visible;background:var(--fundo-principal);color:var(--texto-principal);border-bottom:1px solid var(--soft)}
+  .app .sidebar__brand{flex:1 1 auto;min-width:0;margin:0;padding:0;font-size:21px;min-height:44px;color:var(--texto-principal)}
+  .app .sidebar__brand::before{width:30px;height:30px;border-radius:7px;outline:0}
+  .app .sidebar__footer{flex-direction:row;align-items:center;gap:2px;margin:0;padding:0;border:0}
+  .app > .sidebar .sidebar__footer :is(.btn-logout,.btn-switch-mode,.a11y-toolbar__toggle){width:44px;height:44px;padding:0;justify-content:center;border-radius:999px;font-size:0;color:var(--texto-principal)}
+  .app > .sidebar .sidebar__footer :is(.btn-logout,.btn-switch-mode,.a11y-toolbar__toggle):hover{background:var(--accent-soft);color:var(--texto-principal)}
+  .app > .sidebar .sidebar__footer :is(.btn-logout,.btn-switch-mode,.a11y-toolbar__toggle)::before{width:22px;height:22px;-webkit-mask-size:22px;mask-size:22px}
+  .app > .sidebar .sidebar__footer .a11y-toolbar__toggle[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent-dark)}
+  .app > .sidebar .sidebar__footer .a11y-toolbar__options:not([hidden]){position:absolute;right:8px;top:calc(100% + 6px);z-index:61;min-width:220px;padding:6px;border:1px solid var(--borda);border-radius:12px;background:var(--superficie-elevada);box-shadow:var(--sh-m,0 16px 48px rgba(36,33,30,.2))}
+  .app > .sidebar .sidebar__footer .a11y-toolbar__options button{color:var(--texto-principal);font-size:15px}
+  .app > .sidebar .sidebar__footer .a11y-toolbar__options button:hover{background:var(--accent-soft);color:var(--texto-principal)}
+  .app > .sidebar .sidebar__footer .a11y-toolbar__options button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-dark)}
 
-  /* Barra de abas embaixo */
-  .app .sidebar__menu{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--painel-escuro);border-top:1px solid var(--painel-borda);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
-  .app .sidebar__menu .sidebar__nav{flex:4 1 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;min-width:0;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
-  .app .sidebar__menu .nav-item,.app .nav-mais{flex-direction:column;justify-content:center;align-items:center;gap:3px;width:auto;min-width:0;min-height:56px;padding:6px 1px;font-size:11px;font-weight:600;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:break-word;hyphens:auto}
+  /* Barra de abas embaixo, clara como no protótipo */
+  .app .sidebar__menu{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:stretch;gap:0;padding:0 0 env(safe-area-inset-bottom);background:var(--superficie);border-top:1px solid var(--borda)}
+  .app .sidebar__menu .sidebar__nav{flex:4 1 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;min-width:0;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .app .sidebar__menu :is(.nav-item,.nav-mais){position:relative;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:auto;min-width:0;min-height:60px;padding:6px 1px;border-radius:0;background:none;color:var(--texto-secundario);font-size:11.5px;font-weight:500;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:break-word;hyphens:auto}
+  .app .sidebar__menu .nav-item.active{background:none;color:var(--accent-dark);font-weight:600}
+  .app .sidebar__menu .nav-item.active::before{display:none}
+  .app .sidebar__menu .nav-item.active .nav-icon{stroke-width:2.2}
+  .app .sidebar__menu :is(.nav-item,.nav-mais):hover{background:var(--accent-soft);color:var(--texto-principal)}
   .app .sidebar__menu .nav-icon{width:22px;height:22px}
+  .app .sidebar__menu .nav-item .cnt{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;background:var(--accent);color:var(--texto-sobre-acento);font-size:11px}
   .app .sidebar__menu .sidebar__nav > .nav-item--extra{display:none}
   .app .sidebar__menu .sidebar__links{display:none}
   .app .nav-mais[hidden]{display:none}
-  .app .nav-mais{display:flex;flex:1 1 0;border:0;border-radius:var(--raio-controle);background:none;color:var(--painel-texto-2);cursor:pointer;font-family:inherit}
-  .app .nav-mais:hover{background:var(--painel-escuro-3);color:var(--painel-texto)}
-  .app .nav-mais:focus-visible{outline:2px solid var(--painel-acento);outline-offset:-2px}
-  .app .nav-mais--ativo{color:var(--painel-texto);box-shadow:inset 0 3px 0 var(--accent)}
+  .app .nav-mais{display:flex;flex:1 1 0;border:0;cursor:pointer;font-family:inherit}
+  .app .nav-mais:focus-visible,.app .sidebar__menu .nav-item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .app .nav-mais--ativo{color:var(--accent-dark);font-weight:600}
   /* "Mais" aberto: a barra cresce e mostra todas as abas e os atalhos. */
-  .app .sidebar__menu.aberto{flex-direction:column;max-height:calc(100dvh - 24px);overflow-y:auto;padding:14px 12px calc(10px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
-  .app .sidebar__menu.aberto .sidebar__nav{grid-template-columns:repeat(3,minmax(0,1fr));flex:none}
+  .app .sidebar__menu.aberto{flex-direction:column;max-height:calc(100dvh - 24px);overflow-y:auto;padding:14px 12px calc(10px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:var(--sh-m,0 16px 48px rgba(36,33,30,.2))}
+  .app .sidebar__menu.aberto .sidebar__nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:none}
+  .app .sidebar__menu.aberto :is(.nav-item,.nav-mais){border-radius:12px}
   .app .sidebar__menu.aberto .sidebar__nav > .nav-item--extra:not([hidden]){display:flex}
-  .app .sidebar__menu.aberto .sidebar__links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:8px;padding-top:8px;border-top:1px solid var(--painel-borda)}
-  .app .sidebar__menu.aberto .nav-mais{flex:none;flex-direction:row;min-height:48px;margin-top:8px;font-size:14px;border:1px solid var(--painel-borda)}
-  .app .nav-fundo{position:fixed;inset:0;z-index:59;background:rgba(23,22,20,.5)}
+  .app .sidebar__menu.aberto .sidebar__links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--borda)}
+  .app .sidebar__menu.aberto .sidebar__links .nav-item{color:var(--texto-secundario)}
+  .app .sidebar__menu.aberto .nav-mais{flex:none;flex-direction:row;min-height:48px;margin-top:8px;font-size:14px;border:1px solid var(--borda)}
+  .app .nav-fundo{position:fixed;inset:0;z-index:59;background:var(--scrim,rgba(23,22,20,.46))}
   .app .nav-fundo:not([hidden]){display:block}
   /* Espaço para a barra de baixo não cobrir o fim da página. */
   .app .page-footer{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
   html[data-a11y-contrast="high"] .app .sidebar__menu{border-top:2px solid #fff}
 }
-@media (max-width:359px){.app .sidebar__menu .nav-item,.app .nav-mais{font-size:10px;letter-spacing:-.01em}}
+@media (max-width:359px){.app .sidebar__menu :is(.nav-item,.nav-mais){font-size:10px;letter-spacing:-.01em}.app .sidebar__brand{font-size:18px}}
 @media print{.sidebar__menu,.nav-fundo{display:none!important}}
 
 
@@ -373,57 +455,6 @@ html[data-reduced-motion="true"] #modalVaga .modal{animation:none}
 }
 
 
-/* ============================================================
-   Barra de cima e menu enxuto (redesign, protótipo 2026)
-   - Barra de cima (768 px ou mais): busca, sino e menu da pessoa.
-     Montada em js/painel-comum.js (montarTopo); no celular fica escondida,
-     porque a barra de baixo e o "Mais" já levam a tudo.
-   - Menu lateral: item ativo com faixa verde à esquerda; abas secundárias
-     (notificações, desenvolvimento, segurança) dentro de "Mais".
-   ============================================================ */
-.topo-painel{display:none}
-@media (min-width:768px){
-  .app > main.content{--conteudo-x:44px;padding:0 var(--conteudo-x) 24px}
-  .topo-painel{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;margin:0 calc(-1 * var(--conteudo-x)) 28px;padding:12px var(--conteudo-x);background:color-mix(in srgb,var(--fundo-principal) 92%,transparent);border-bottom:1px solid var(--borda);backdrop-filter:blur(6px)}
-  .topo-painel__espaco{flex:1}
-  .topo-busca{flex:1 1 auto;min-width:0;max-width:520px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid var(--borda);border-radius:999px;background:var(--superficie)}
-  .topo-busca:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
-  .topo-busca .nav-icon{color:var(--texto-secundario)}
-  .topo-busca input{flex:1;min-width:0;border:0;background:none;padding:10px 0;font:inherit;color:var(--texto-principal);outline:none}
-  .topo-painel__fim{margin-left:auto;display:flex;align-items:center;gap:8px}
-  .topo-sino{position:relative;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--texto-principal);cursor:pointer}
-  .topo-sino:hover,.topo-pessoa__botao:hover{background:var(--superficie)}
-  .topo-sino .nav-icon{width:20px;height:20px}
-  .topo-sino__conta{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--texto-sobre-acento);font-size:11px;font-weight:700;line-height:18px;text-align:center}
-  .topo-pessoa{position:relative}
-  .topo-pessoa__botao{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px 4px 4px;border:0;border-radius:999px;background:none;color:var(--texto-principal);font:inherit;font-weight:700;cursor:pointer}
-  .topo-pessoa__avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--painel-escuro);color:var(--painel-texto);font-size:14px;font-weight:700}
-  .topo-pessoa__seta{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .topo-pessoa__menu{position:absolute;right:0;top:calc(100% + 6px);min-width:230px;padding:6px;border:1px solid var(--borda);border-radius:var(--raio-card);background:var(--superficie-elevada);box-shadow:0 12px 32px rgba(0,0,0,.14);z-index:40}
-  .topo-pessoa__menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:var(--raio-controle);background:none;color:var(--texto-principal);font:inherit;text-align:left;cursor:pointer}
-  .topo-pessoa__menu button:hover,.topo-pessoa__menu button:focus-visible{background:var(--fundo-principal);outline:none}
-  .topo-pessoa__menu button:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
-  .topo-painel button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-  /* Menu lateral no estilo do protótipo */
-  .app .sidebar .nav-item.active{background:var(--painel-escuro-3);color:var(--painel-texto);box-shadow:inset 3px 0 0 var(--painel-acento);font-weight:700}
-  .app .sidebar .user-chip{display:none}
-  .app .sidebar__menu{display:flex;flex-direction:column;gap:2px}
-  .app .sidebar__menu .sidebar__nav{display:flex;flex-direction:column;gap:2px}
-  .app .sidebar__menu .sidebar__links{display:flex;flex-direction:column;gap:2px}
-  .app .sidebar__nav > .nav-item--secundario:not(.active){display:none}
-  .app .sidebar__menu.aberto .sidebar__nav > .nav-item--secundario:not([hidden]){display:flex}
-  .app .nav-mais{display:flex;align-items:center;gap:11px;order:9;min-height:44px;padding:11px 12px;border:0;border-radius:var(--raio-controle);background:none;color:var(--painel-texto-2);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
-  .app .nav-mais[hidden]{display:none}
-  .app .nav-mais:hover{background:var(--painel-escuro-3);color:var(--painel-texto)}
-  .app .nav-mais:focus-visible{outline:2px solid var(--painel-acento);outline-offset:-2px}
-}
-@media (min-width:768px) and (max-width:1023px){
-  .app > main.content{--conteudo-x:24px}
-  .topo-painel{margin-bottom:24px}
-  .topo-pessoa__nome{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-}
-@media (min-width:768px){.app .nav-mais--ativo{color:var(--painel-texto);font-weight:700}}
 
 /* Início no estilo do protótipo: números compactos, coluna principal e coluna lateral. */
 body[data-painel] .metric-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin-bottom:24px}
