@@ -118,7 +118,7 @@ async def listar_candidaturas(
 ):
     query = """
         SELECT c.*, v.Titulo AS TituloVaga, v.Localizacao AS LocalizacaoVaga,
-               v.Modalidade AS ModalidadeVaga, e.NomeFantasia AS NomeEmpresa,
+               v.Modalidade AS ModalidadeVaga, COALESCE(e.NomeFantasia, e.RazaoSocial) AS NomeEmpresa,
                e.LogoUrl AS LogoEmpresa,
                e.ID_Usuarios AS ID_Usuario_Empresa, u.Nome AS NomeCandidato,
                u.ID_Usuarios AS ID_Usuario_Candidato

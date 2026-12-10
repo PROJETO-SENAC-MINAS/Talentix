@@ -55,6 +55,7 @@ html[data-a11y-contrast="high"]{--soft:#fff;--sh:none}
 .detail--modal{position:static;overflow:visible}
 .detail--modal .detail__h,.detail--modal .detail__b{padding-left:0;padding-right:0}
 .detail--modal .detail__h{padding-top:0}
+.detail--modal .detail__h>.row{padding-right:36px}
 .job-search-options,.saved-search-options{margin-top:14px}
 @media (max-width:1023px){.split{grid-template-columns:minmax(0,1fr)}.split>.detail-col{display:none}}
 @media (max-width:767px){.content__header h1,.content > h1{font-size:26px}.searchbar .gsearch{flex-basis:200px}.hero-search .gsearch{min-width:0}}
@@ -328,6 +329,28 @@ button.lrow:first-child{border-top:0}
 .tl b{display:block;font-weight:600;line-height:1.35}
 .tl span{font-size:13px;color:var(--ink2)}
 .tl li.fut b{color:var(--ink2);font-weight:500}
+/* Minhas candidaturas: lista e detalhe (mesmo .split das vagas). */
+/* O detalhe da candidatura acompanha a página (não rola por dentro, como o das vagas). */
+.split--apps .detail{position:static;max-height:none;overflow:visible}
+.split--vazio{grid-template-columns:minmax(0,1fr)}
+.split--vazio>.detail-col{display:none}
+.app-i__t{display:block;line-height:1.3;font-weight:600}
+.app-i__m .meta{display:block}
+.tl li.evento .pt{border-color:var(--line)}
+.tl li.evento .pt .ic{color:var(--ink2);stroke-width:2}
+.tl li p{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
+.detail__b h3+.meta{margin:0 0 8px}
+.detail__b section>.btn-t{margin:8px 0 0 -8px}
+.detail__b .acao-cancelar{margin:16px 0 6px}
+.detail__b .btn-d{margin-left:-12px}
+.entrevistas-lista .meta{display:block}
+.mensagem-ultima,.resposta-triagem{overflow-wrap:anywhere}
+.resposta-triagem+.resposta-triagem{margin-top:8px}
+.row--topo{align-items:flex-start}
+.box__corpo{flex:1;min-width:0}
+.box__corpo h3{margin:0 0 4px}
+.box__corpo .meta{margin-top:4px}
+.box__corpo .btn-row{margin-top:12px}
 .box{border:1px solid var(--soft);border-radius:12px;padding:16px;background:var(--bg)}
 .box--hl{background:var(--s4-b);border-color:transparent}
 .box--hl .ic{color:var(--s4-i)}

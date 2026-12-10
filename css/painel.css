@@ -1,4 +1,4 @@
-@import url('dashboard-candidato.css?v=20261226');
+@import url('dashboard-candidato.css?v=20261227');
 
 .content{min-width:0;max-width:none;width:100%}.content__header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px}.content__header h1{margin-bottom:6px}.content__header p{margin:0;color:var(--text-muted)}
 .panel-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:20px 0 28px}.metric{min-height:126px;display:flex;flex-direction:column;justify-content:center}.metric span{font-weight:500}.metric strong{display:block;font-family:var(--font-display);font-weight:600;font-size:36px;line-height:1.1;color:var(--text);margin:8px 0 0}
@@ -181,21 +181,6 @@ html[data-theme="dark"] .week-chart__bar--b,html[data-theme="dark"] .week-chart_
 .profile-index a:hover,.profile-index a:focus-visible{border-color:var(--accent);color:var(--accent-dark)}
 #tab-perfil [id^="secao"]{scroll-margin-top:20px}
 .job-detail__descricao{white-space:pre-line;margin:6px 0 0}
-.app-steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 6px;padding:0;max-width:560px;min-width:min(100%,360px)}
-.app-steps__item{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;color:var(--text-muted)}
-.app-steps__item::before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--border)}
-.app-steps__item:first-child::before{display:none}
-.app-steps__ponto{position:relative;z-index:1;width:14px;height:14px;border-radius:50%;border:2px solid var(--border);background:var(--panel)}
-.app-steps__item--feito::before,.app-steps__item--atual::before{background:var(--accent)}
-.app-steps__item--feito .app-steps__ponto{background:var(--accent);border-color:var(--accent)}
-.app-steps__item--atual{color:var(--text);font-weight:600}
-.app-steps__item--atual .app-steps__ponto{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-.app-steps--encerrada .app-steps__item--atual .app-steps__ponto{border-color:var(--status-recusada);background:var(--status-recusada-bg);box-shadow:none}
-.app-steps__nome{overflow-wrap:break-word;word-break:normal;hyphens:none}
-.app-steps__data{font-size:11px;font-weight:400;color:var(--text-muted);font-variant-numeric:tabular-nums}
-@media (max-width:650px){
-  .app-steps{font-size:11px}
-}
 
 /* Perguntas de triagem: editor da vaga, campos na candidatura e respostas no processo. */
 .triage-editor{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px 16px;margin:6px 0 16px}
@@ -415,14 +400,6 @@ html[data-reduced-motion="true"] #modalVaga .modal{animation:none}
   #modalVaga .modal{max-width:none;height:100%;max-height:none;border-radius:0;border:0;padding:56px 18px 32px}
 }
 
-/* Histórico do processo dentro de "Acompanhar" (redesign 2026, lote 5). */
-.historico-processo{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
-.historico-processo__lista{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:2px solid var(--border);display:grid;gap:12px}
-.historico-processo__lista li{position:relative}
-.historico-processo__lista li::before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
-.historico-processo__tipo{font-size:12px;font-weight:700;color:var(--accent-dark);margin-right:8px}
-.historico-processo__lista time{font-size:12px;color:var(--text-muted)}
-.historico-processo__lista p{margin:2px 0 0;overflow-wrap:anywhere}
 
 /* Administração (redesign 2026, lote 7): editar usuário ou empresa abre como painel lateral
    no computador, com a tabela visível atrás. */
@@ -565,17 +542,6 @@ body[data-painel] .metric strong{font-size:30px;line-height:1.1;margin:6px 0 2px
   dialog#modalMensagem #conversa{flex:1;max-height:none}
 }
 
-/* Minhas candidaturas (protótipo 2026): marca da empresa, título e situação no topo do cartão */
-.application-card{flex-direction:column;align-items:stretch;gap:12px;padding:18px 20px;border-radius:14px}
-.application-card .list-item__main{flex:0 0 auto}
-.application-card .list-item__actions{justify-content:flex-start;padding-top:12px;border-top:1px solid var(--borda)}
-.application-card__topo{display:flex;align-items:flex-start;gap:14px}
-.application-card__titulo{flex:1;min-width:0}
-.application-card__titulo .list-item__title{font-size:17px}
-.application-card__topo>.badge{flex-shrink:0}
-.application-card__marca{flex-shrink:0;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--accent-soft);color:var(--accent-dark);font:700 18px/1 var(--font-display)}
-img.application-card__marca{object-fit:contain;background:var(--panel);border:1px solid var(--border)}
-@media (max-width:480px){.application-card__topo{flex-wrap:wrap;row-gap:8px}.application-card__titulo{flex-basis:calc(100% - 58px)}.application-card__topo>.badge{margin-left:58px}}
 
 /* Administração (protótipo 2026): quatro números com detalhe e filas com ícone */
 .metric-grid--quatro{grid-template-columns:repeat(4,minmax(0,1fr))}

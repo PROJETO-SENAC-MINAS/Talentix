@@ -1185,13 +1185,18 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'Salário a combinar';
   }
 
-  function publicadaHa(v) {
-    const data = TalentixFormato.paraData(v.PublicadaEm || v.CriadoEm);
+  // "hoje", "ontem" ou "há 3 dias" (vagas publicadas, candidaturas atualizadas).
+  function haQuantoTempo(valor) {
+    const data = TalentixFormato.paraData(valor);
     if (!data) return '';
     const dias = Math.floor((Date.now() - data.getTime()) / 86400000);
-    if (dias <= 0) return 'Publicada hoje';
-    if (dias === 1) return 'Publicada ontem';
-    return `Publicada há ${dias} dias`;
+    if (dias <= 0) return 'hoje';
+    if (dias === 1) return 'ontem';
+    return `há ${dias} dias`;
+  }
+  function publicadaHa(v) {
+    const quando = haQuantoTempo(v.PublicadaEm || v.CriadoEm);
+    return quando ? `Publicada ${quando}` : '';
   }
 
   function habilidadesDaVaga(v) {
@@ -1312,7 +1317,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#vagaDetalhe')?.addEventListener('click', async (e) => {
     const alvo = e.target.closest('button');
     if (!alvo) return;
-    if (alvo.hasAttribute('data-acompanhar-vaga')) { document.querySelector('.nav-item[data-tab="candidaturas"]')?.click(); return; }
+    if (alvo.hasAttribute('data-acompanhar-vaga')) { acompanharCandidaturaDaVaga(); return; }
     await acoesSecundariasVaga(alvo);
     if (alvo.dataset.candidatar) await candidatarSe(alvo.dataset.candidatar, alvo);
   });
@@ -1387,7 +1392,7 @@ document.addEventListener('DOMContentLoaded', () => {
       : `<button type="button" class="btn btn-primary" data-candidatar="${escapeHtml(vaga.ID_Vagas)}">Candidate-se à vaga</button>`;
     return `<div class="detail__h">
         ${empresa ? `<div class="row">${UI.logo(empresa, vaga.LogoEmpresa)}<div><b>${escapeHtml(empresa)}</b>${sobreEmpresa ? `<div class="meta">${sobreEmpresa}</div>` : ''}</div></div>` : ''}
-        <h2 id="${idTitulo}">${escapeHtml(vaga.Titulo)}</h2>
+        <h2 id="${idTitulo}" tabindex="-1">${escapeHtml(vaga.Titulo)}</h2>
         <div class="facts">${fatos.map(([icone, texto]) => `<span>${UI.ic(icone)}${escapeHtml(texto)}</span>`).join('')}</div>
         <div class="btn-row detail__acoes">${acoes}${salvarVagaBotao(vaga, true)}<button type="button" class="btn btn-t" data-compartilhar="${escapeHtml(vaga.ID_Vagas)}">${UI.ic('link')}Compartilhar</button></div>
       </div>
@@ -1401,8 +1406,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function abrirDetalheVaga(idVaga, focar = true) {
     const vaga = vagasEmCache.find((v) => v.ID_Vagas === idVaga);
     if (!vaga) return;
+    vagaSelecionada = idVaga;
     if (LADO_A_LADO.matches) {
-      vagaSelecionada = idVaga;
       document.querySelectorAll('#listaVagas .job').forEach(cartao => {
         if (cartao.dataset.vagaCartao === idVaga) cartao.setAttribute('aria-current', 'true'); else cartao.removeAttribute('aria-current');
       });
@@ -1416,6 +1421,13 @@ document.addEventListener('DOMContentLoaded', () => {
     modalVaga.showModal();
   }
 
+  // Da vaga para a candidatura dela em "Minhas candidaturas", já selecionada.
+  function acompanharCandidaturaDaVaga() {
+    const candidatura = candidaturaPorVaga.get(vagaSelecionada);
+    if (candidatura) candidaturaSelecionada = candidatura.ID_Candidaturas;
+    document.querySelector('.nav-item[data-tab="candidaturas"]')?.click();
+  }
+
   function fecharModalVaga() {
     modalVaga.close();
   }
@@ -1425,7 +1437,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#modalVagaConteudo')?.addEventListener('click', async (e) => {
     const alvo = e.target.closest('button');
     if (!alvo) return;
-    if (alvo.hasAttribute('data-acompanhar-vaga')) { fecharModalVaga(); document.querySelector('.nav-item[data-tab="candidaturas"]')?.click(); return; }
+    if (alvo.hasAttribute('data-acompanhar-vaga')) { fecharModalVaga(); acompanharCandidaturaDaVaga(); return; }
     await acoesSecundariasVaga(alvo);
     if (alvo.dataset.candidatar) await candidatarSe(alvo.dataset.candidatar, alvo);
   });
@@ -1434,82 +1446,235 @@ document.addEventListener('DOMContentLoaded', () => {
      MINHAS CANDIDATURAS
      ============================================================ */
 
-  // Andamento em passos: Enviada → Em análise → Triagem → Entrevista → resultado (5, 6 ou 7).
-  // Cada passo já alcançado mostra a data em que aconteceu (histórico da migration 010).
-  function linhaDoTempoCandidatura(status, historico = []) {
-    const resultado = status >= 5 ? (statusCandidaturaMap[status] || 'Resultado') : 'Resultado';
-    const passos = [[1,'Enviada'],[2,'Em análise'],[3,'Triagem'],[4,'Entrevista'],[5,resultado]];
-    const atual = Math.min(Number(status) || 1, 5);
-    const encerrada = status >= 6;
-    const dataDoPasso = (id) => {
-      const alvo = id === 5 ? Number(status) : id;
-      const registro = [...historico].reverse().find(h => Number(h.ID_Status_Candidatura) === alvo);
-      return registro ? TalentixFormato.diaMes(registro.CriadoEm) : '';
-    };
-    return `<ol class="app-steps${encerrada ? ' app-steps--encerrada' : ''}" aria-label="Andamento da candidatura">${passos.map(([id, nome]) => {
-      const estado = id < atual ? 'feito' : id === atual ? 'atual' : 'futuro';
-      const data = estado === 'futuro' ? '' : dataDoPasso(id);
-      return `<li class="app-steps__item app-steps__item--${estado}"${estado === 'atual' ? ' aria-current="step"' : ''}><span class="app-steps__ponto" aria-hidden="true"></span><span class="app-steps__nome">${escapeHtml(nome)}</span>${data ? `<span class="app-steps__data">${escapeHtml(data)}</span>` : ''}</li>`;
-    }).join('')}</ol>`;
+  // Minhas candidaturas no visual do protótipo: lista à esquerda e detalhe à direita a partir
+  // de 1024 px (abaixo disso o detalhe abre por cima, em #modalAcompanhamento).
+  // Tudo vem da API: /candidaturas, /candidaturas/{id}, /agenda e a timeline da comunicação.
+  const STATUS_ENTREVISTA = {1:'Agendada',2:'Realizada',3:'Reagendada',4:'Cancelada',5:'Não compareceu'};
+  const TIPO_ENTREVISTA = {Online:'Entrevista online', Presencial:'Entrevista presencial', Telefone:'Entrevista por telefone'};
+  let grupoCandidaturas = '';
+  let candidaturasEmCache = [];
+  let proximaEntrevistaPorCandidatura = new Map();
+  let candidaturaSelecionada = '';
+  let geracaoDetalheCandidatura = 0;
+
+  // Data da entrevista no fuso dela (a API manda DataHoraUtc e Fuso; as antigas só DataHora).
+  function dataEntrevista(en) {
+    return en.DataHoraUtc ? TalentixFormato.paraData(en.DataHoraUtc) : TalentixFormato.paraData(en.DataHora);
+  }
+  function formatarEntrevista(en, opcoes, somarMinutos = 0) {
+    const data = dataEntrevista(en);
+    if (!data) return '';
+    try { return new Intl.DateTimeFormat('pt-BR', {...opcoes, timeZone: en.Fuso || 'America/Sao_Paulo'}).format(new Date(data.getTime() + somarMinutos * 60000)); }
+    catch { return ''; }
+  }
+  const horaEntrevista = (en, somar = 0) => formatarEntrevista(en, {hour:'2-digit', minute:'2-digit'}, somar).replace(':', 'h');
+  const diaHoraCurto = (en) => `${formatarEntrevista(en, {day:'2-digit', month:'short'}).replace(' de ', ' ').replace('.', '')}, ${horaEntrevista(en)}`;
+  // Marcada (1) ou reagendada (3) e ainda não terminou.
+  function entrevistaFutura(en) {
+    const data = dataEntrevista(en);
+    return [1, 3].includes(Number(en.ID_Status_Entrevista)) && data && data.getTime() + (Number(en.DuracaoMin) || 30) * 60000 >= Date.now();
+  }
+  function proximaDe(entrevistas) {
+    return entrevistas.filter(entrevistaFutura).sort((a, b) => dataEntrevista(a) - dataEntrevista(b))[0] || null;
   }
 
-  let grupoCandidaturas = '';
+  // Linha do tempo dos status, com a data de cada passo (histórico da migration 010).
+  function linhaDoTempoCandidatura(status, historico = []) {
+    const dataDoPasso = (id) => {
+      const registro = [...historico].reverse().find(h => Number(h.ID_Status_Candidatura) === id);
+      return registro ? TalentixFormato.diaMesCurto(registro.CriadoEm) : '';
+    };
+    const passos = [[1,'Candidatura enviada'],[2,'Em análise'],[3,'Triagem'],[4,'Entrevista']];
+    const itens = [];
+    if (status <= 4) {
+      passos.forEach(([id, nome]) => itens.push([nome, dataDoPasso(id), id < status ? 'ok' : id === status ? 'now' : 'fut']));
+      itens.push(['Resultado', '', 'fut']);
+    } else {
+      // Encerrada: mostra os passos pelos quais passou e o resultado.
+      passos.forEach(([id, nome]) => { const data = dataDoPasso(id); if (data || id === 1) itens.push([nome, data, 'ok']); });
+      itens.push([status === 7 ? 'Cancelada por você' : statusCandidaturaMap[status] || 'Resultado', dataDoPasso(status), status === 5 ? 'ok' : 'fim']);
+    }
+    const leitor = {ok:' (concluída)', now:' (etapa atual)', fut:'', fim:''};
+    return `<ol class="tl" aria-label="Andamento da candidatura">${itens.map(([nome, data, estado]) => `<li class="${estado}"${estado === 'now' ? ' aria-current="step"' : ''}><span class="pt" aria-hidden="true">${estado === 'ok' ? UI.ic('check') : ''}</span><b>${escapeHtml(nome)}</b>${data ? `<span class="tl__data">${escapeHtml(data)}</span>` : estado === 'fut' ? '<span>Próxima etapa</span>' : ''}<span class="sr">${leitor[estado]}</span></li>`).join('')}</ol>`;
+  }
+
+  // Etapas que a empresa definiu para este processo (Etapas_Processo).
+  function etapasDoProcessoHtml(etapas) {
+    if (!etapas.length) return '';
+    const estado = {1:'fut', 2:'now', 3:'ok', 4:'fim'};
+    const nomeStatus = {1:'Pendente', 2:'Em andamento', 3:'Concluída', 4:'Cancelada'};
+    return `<section><h3>Etapas do processo</h3><ol class="tl">${etapas.map(e => {
+      const classe = estado[e.ID_Status_Etapa] || 'fut';
+      const data = TalentixFormato.diaMesCurto(Number(e.ID_Status_Etapa) === 3 ? e.FimEm : e.InicioEm);
+      return `<li class="${classe}"><span class="pt" aria-hidden="true">${classe === 'ok' ? UI.ic('check') : ''}</span><b>${escapeHtml(e.Nome)}</b><span>${escapeHtml([nomeStatus[e.ID_Status_Etapa], data].filter(Boolean).join(' · '))}</span></li>`;
+    }).join('')}</ol></section>`;
+  }
+
+  function entrevistaDestaqueHtml(en, tituloVaga) {
+    const dia = formatarEntrevista(en, {weekday:'long', day:'numeric', month:'long'});
+    const fim = en.DuracaoMin ? ` às ${horaEntrevista(en, Number(en.DuracaoMin))}` : '';
+    const fuso = en.Fuso && en.Fuso !== 'America/Sao_Paulo' ? `Fuso ${en.Fuso}` : 'Horário de Brasília';
+    return `<section class="box box--hl" aria-labelledby="entrevistaDestaque"><div class="row row--topo">${UI.ic('calendar')}<div class="box__corpo">
+      <h3 id="entrevistaDestaque">${escapeHtml(TIPO_ENTREVISTA[en.Tipo] || 'Entrevista')}${Number(en.ID_Status_Entrevista) === 3 ? ' (reagendada)' : ''}</h3>
+      <p>${escapeHtml(dia)}, ${escapeHtml(horaEntrevista(en))}${escapeHtml(fim)}</p>
+      <p class="meta">${escapeHtml(fuso)}.${en.LocalOuLink ? ` Local ou link: ${escapeHtml(en.LocalOuLink)}` : ''}</p>
+      <div class="btn-row">${TalentixAgenda.botao(en, tituloVaga, 'btn btn-o btn-sm')}<a class="btn btn-t btn-sm" href="central.html?aba=agenda">Ver na agenda</a></div>
+    </div></div></section>`;
+  }
+
+  function outrasEntrevistasHtml(entrevistas, destaque) {
+    const outras = entrevistas.filter(en => en !== destaque);
+    if (!outras.length) return '';
+    return `<section><h3>${destaque ? 'Outras entrevistas' : 'Entrevistas'}</h3><ul class="entrevistas-lista">${outras.map(en => `<li><b>${escapeHtml(STATUS_ENTREVISTA[en.ID_Status_Entrevista] || 'Entrevista')}</b> · ${escapeHtml(diaHoraCurto(en))}${en.LocalOuLink ? `<span class="meta">${escapeHtml(en.LocalOuLink)}</span>` : ''}</li>`).join('')}</ul></section>`;
+  }
+
+  function curriculoEnviadoHtml(c) {
+    if (!c.CurriculoUrl) return '<section><h3>Currículo enviado</h3><p class="meta">Nenhum currículo anexado a esta candidatura.</p></section>';
+    const tipo = /pdf/i.test(c.CurriculoTipoMime || c.CurriculoUrl) ? 'PDF' : 'DOC';
+    const tamanho = Number(c.CurriculoTamanhoBytes) ? ` · ${Math.max(1, Math.round(Number(c.CurriculoTamanhoBytes) / 1024))} KB` : '';
+    return `<section><h3>Currículo enviado</h3><div class="doc"><span class="doc__ic" aria-hidden="true">${tipo}</span><div class="item__m"><p class="item__t">Currículo anexado à candidatura</p><p class="meta">Enviado em ${escapeHtml(TalentixFormato.diaMesCurto(c.CriadaEm))}${tamanho}</p></div><a class="btn btn-t btn-sm" href="${escapeHtml(Talentix.safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Visualizar</a></div></section>`;
+  }
+
+  function mensagensHtml(c, linha) {
+    const mensagens = (linha || []).filter(i => i.tipo === 'mensagem');
+    const ultima = mensagens[mensagens.length - 1];
+    const botao = (texto) => `<button type="button" class="btn btn-t btn-sm" data-empresa-mensagem="${escapeHtml(c.ID_Usuario_Empresa)}" data-contexto="${escapeHtml(c.ID_Candidaturas)}">${texto}</button>`;
+    if (!ultima) return `<section><h3>Mensagens</h3><p class="meta">Nenhuma mensagem sobre esta candidatura ainda.</p>${botao('Enviar mensagem')}</section>`;
+    const quem = ultima.remetente === sessao?.id_usuario ? 'Você' : (c.NomeEmpresa || 'Empresa');
+    return `<section><h3>Mensagens</h3><p class="meta">${escapeHtml(quem)} · ${escapeHtml(TalentixFormato.dataHora(ultima.data))}</p><p class="mensagem-ultima">${escapeHtml(ultima.texto || '')}</p>${botao('Abrir conversa')}</section>`;
+  }
+
+  // Histórico do processo (lote 5): mensagens, entrevistas, anexos e e-mails da candidatura, em ordem.
+  function historicoProcessoHtml(linha) {
+    const tipos = {candidatura:['Candidatura','send'], mensagem:['Mensagem','chat'], entrevista:['Entrevista','calendar'], anexo:['Anexo','clip'], email:['E-mail','mail']};
+    if (!linha) return '<section class="historico-processo"><h3>Histórico do processo</h3><p class="meta">Não foi possível carregar o histórico agora. Os dados acima continuam valendo.</p></section>';
+    return `<section class="historico-processo"><h3>Histórico do processo</h3>${linha.length ? `<ol class="tl historico-processo__lista">${linha.map(i => {
+      const [nome, icone] = tipos[i.tipo] || [i.tipo, 'info'];
+      return `<li class="evento"><span class="pt" aria-hidden="true">${UI.ic(icone)}</span><b>${escapeHtml(nome)}</b><span><time>${escapeHtml(TalentixFormato.dataHora(i.data))}</time></span>${i.texto ? `<p>${escapeHtml(i.texto)}</p>` : ''}</li>`;
+    }).join('')}</ol>` : '<p class="meta">Nada registrado ainda.</p>'}</section>`;
+  }
+
+  function detalheCandidaturaHtml(c, d, linha, idTitulo) {
+    const status = Number(c.ID_Status_Candidatura);
+    const local = [c.LocalizacaoVaga, c.ModalidadeVaga].filter(Boolean).map(escapeHtml).join(' · ');
+    const entrevistas = d.entrevistas || [];
+    const destaque = status <= 4 ? proximaDe(entrevistas) : null;
+    return `<div class="detail__h">
+        <div class="row">${UI.logo(c.NomeEmpresa, c.LogoEmpresa)}<div><b>${escapeHtml(c.NomeEmpresa || '')}</b>${local ? `<div class="meta">${local}</div>` : ''}</div></div>
+        <h2 id="${idTitulo}" tabindex="-1">${escapeHtml(c.TituloVaga)}</h2>
+        <div class="facts">${UI.selo(status, statusCandidaturaMap[status])}<span>${UI.ic('clock')}Candidatura em ${escapeHtml(TalentixFormato.diaMesCurto(c.CriadaEm))}</span><span>Atualizada ${escapeHtml(haQuantoTempo(c.AtualizadaEm || c.CriadaEm))}</span></div>
+        <div class="btn-row detail__acoes"><button type="button" class="btn btn-s" data-empresa-mensagem="${escapeHtml(c.ID_Usuario_Empresa)}" data-contexto="${escapeHtml(c.ID_Candidaturas)}">${UI.ic('chat')}Abrir conversa</button><button type="button" class="btn btn-o" data-abrir-vaga="${escapeHtml(c.ID_Vagas)}">Ver vaga</button></div>
+      </div>
+      <div class="detail__b">
+        ${destaque ? entrevistaDestaqueHtml(destaque, c.TituloVaga) : ''}
+        <section><h3>Linha do tempo</h3>${linhaDoTempoCandidatura(status, d.historico_status || c.historico_status)}</section>
+        ${etapasDoProcessoHtml(d.etapas || [])}
+        ${outrasEntrevistasHtml(entrevistas, destaque)}
+        ${curriculoEnviadoHtml(c)}
+        ${(d.respostas || []).length ? `<section><h3>Suas respostas à triagem</h3>${d.respostas.map(r => `<p class="resposta-triagem"><b>${escapeHtml(r.Pergunta)}</b><br>${escapeHtml(r.Resposta)}</p>`).join('')}</section>` : ''}
+        ${mensagensHtml(c, linha)}
+        ${historicoProcessoHtml(linha)}
+        <section><h3>Ações</h3>
+          <p class="meta">Peça uma análise de compatibilidade entre seu perfil e esta vaga. O resultado aparece em Desenvolvimento.</p>
+          <div class="btn-row"><button type="button" class="btn btn-o btn-sm" data-solicitar-analise="${escapeHtml(c.ID_Vagas)}" data-candidatura="${escapeHtml(c.ID_Candidaturas)}">Analisar compatibilidade</button></div>
+          ${status <= 4 ? `<p class="meta acao-cancelar">Se não quiser mais participar, você pode cancelar. A empresa será avisada.</p><button type="button" class="btn btn-d" data-cancelar-candidatura="${escapeHtml(c.ID_Candidaturas)}" data-titulo="${escapeHtml(c.TituloVaga)}">Cancelar candidatura</button>` : ''}
+        </section>
+      </div>`;
+  }
+
+  function itemCandidaturaHtml(c) {
+    const status = Number(c.ID_Status_Candidatura);
+    const prox = status <= 4 ? proximaEntrevistaPorCandidatura.get(c.ID_Candidaturas) : null;
+    const selecionada = LADO_A_LADO.matches && c.ID_Candidaturas === candidaturaSelecionada;
+    return `<button type="button" class="app-i" data-acompanhar="${escapeHtml(c.ID_Candidaturas)}"${selecionada ? ' aria-current="true"' : ''}>${UI.logo(c.NomeEmpresa, c.LogoEmpresa)}<span class="app-i__m"><b class="app-i__t">${escapeHtml(c.TituloVaga)}</b><span class="meta">${escapeHtml(c.NomeEmpresa || '')} · candidatura em ${escapeHtml(TalentixFormato.diaMesCurto(c.CriadaEm))}</span></span><span class="app-i__r">${UI.selo(status, statusCandidaturaMap[status])}${prox ? `<span class="nexta">${UI.ic('calendar')}Entrevista em ${escapeHtml(diaHoraCurto(prox))}</span>` : `<span class="meta">Atualizada ${escapeHtml(haQuantoTempo(c.AtualizadaEm || c.CriadaEm))}</span>`}</span></button>`;
+  }
+
   $('#gruposCandidaturas')?.addEventListener('click', event => {
     const b = event.target.closest('[data-grupo]'); if (!b) return;
-    grupoCandidaturas = b.dataset.grupo; carregarCandidaturas();
+    grupoCandidaturas = b.dataset.grupo; candidaturaSelecionada = ''; renderizarCandidaturas();
   });
+
   async function carregarCandidaturas() {
     const container = $('#listaCandidaturas');
-    container.innerHTML = '<p class="empty-state">Carregando suas candidaturas…</p>';
-
+    if (!candidaturasEmCache.length) container.innerHTML = '<p class="empty-state">Carregando suas candidaturas…</p>';
     try {
-      const candidaturas = await api(`/candidaturas?id_candidato=${idCandidato}`);
-      if (candidaturas.length === 0) {
-        container.innerHTML = '<p class="empty-state">Você ainda não se candidatou a nenhuma vaga.</p>';
-        return;
+      const [candidaturas, agenda] = await Promise.all([
+        api(`/candidaturas?id_candidato=${idCandidato}`),
+        api('/agenda').catch(() => []), // sem a agenda, a lista só não mostra a próxima entrevista
+      ]);
+      candidaturasEmCache = candidaturas;
+      proximaEntrevistaPorCandidatura = new Map();
+      for (const c of candidaturas) {
+        const prox = proximaDe(agenda.filter(en => en.ID_Candidaturas === c.ID_Candidaturas));
+        if (prox) proximaEntrevistaPorCandidatura.set(c.ID_Candidaturas, prox);
       }
-
-      // Abas do protótipo: em andamento (até a etapa de entrevista) e encerradas.
-      const ativa = c => Number(c.ID_Status_Candidatura) <= 4;
-      const qtdAtivas = candidaturas.filter(ativa).length;
-      if (!grupoCandidaturas) grupoCandidaturas = qtdAtivas ? 'andamento' : 'encerradas';
-      $('#gruposCandidaturas').innerHTML = [['andamento', 'Em andamento', qtdAtivas], ['encerradas', 'Encerradas', candidaturas.length - qtdAtivas]]
-        .map(([id, nome, n]) => `<button type="button" class="segmentos__item" data-grupo="${id}"${id === grupoCandidaturas ? ' aria-current="page"' : ''}>${nome} <span class="segmentos__conta">${n}</span></button>`).join('');
-      const visiveis = candidaturas.filter(c => (grupoCandidaturas === 'andamento') === ativa(c));
-      if (!visiveis.length) { container.innerHTML = `<p class="empty-state">${grupoCandidaturas === 'andamento' ? 'Nenhuma candidatura em andamento.' : 'Nenhuma candidatura encerrada.'}</p>`; return; }
-      container.innerHTML = visiveis.map((c) => {
-        const statusTexto = statusCandidaturaMap[c.ID_Status_Candidatura] || `Status ${c.ID_Status_Candidatura}`;
-
-        return `
-          <div class="list-item application-card">
-            <div class="list-item__main">
-              <div class="application-card__topo">
-                ${UI.logo(c.NomeEmpresa, c.LogoEmpresa).replace('class="logo', 'class="application-card__marca logo')}
-                <div class="application-card__titulo">
-                  <p class="list-item__title">${escapeHtml(c.TituloVaga)}</p>
-                  <p class="list-item__sub">${[c.NomeEmpresa, c.ModalidadeVaga, c.LocalizacaoVaga].filter(Boolean).map(escapeHtml).join(' · ')}</p>
-                  <p class="list-item__meta">Candidatura enviada em ${formatarData(c.CriadaEm)}</p>
-                </div>
-                <span class="badge status-${Number(c.ID_Status_Candidatura)}">${escapeHtml(statusTexto)}</span>
-              </div>
-              ${linhaDoTempoCandidatura(Number(c.ID_Status_Candidatura), c.historico_status)}
-              ${c.CurriculoUrl ? `<p class="list-item__meta"><a href="${escapeHtml(Talentix.safeUrl(c.CurriculoUrl))}" target="_blank" rel="noopener">Currículo anexado</a></p>` : '<p class="list-item__meta">Nenhum currículo anexado.</p>'}
-            </div>
-            <div class="list-item__actions">
-              <button class="btn btn-secondary" type="button" data-acompanhar="${escapeHtml(c.ID_Candidaturas)}">Etapas e entrevistas</button>
-              <button class="btn btn-secondary" type="button" data-empresa-mensagem="${escapeHtml(c.ID_Usuario_Empresa)}" data-contexto="${escapeHtml(c.ID_Candidaturas)}">Mensagem à empresa</button>
-              ${Number(c.ID_Status_Candidatura) <= 4 ? `<button class="btn-danger-ghost" type="button" data-cancelar-candidatura="${escapeHtml(c.ID_Candidaturas)}" data-titulo="${escapeHtml(c.TituloVaga)}">Cancelar candidatura</button>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
+      renderizarCandidaturas();
     } catch (erro) {
       container.innerHTML = `<p class="empty-state">${escapeHtml(erro.message)}</p>`;
     }
   }
 
-  /* ============================================================ */
+  function renderizarCandidaturas() {
+    const container = $('#listaCandidaturas');
+    const split = $('#candidaturasSplit');
+    const candidaturas = candidaturasEmCache;
+    split.classList.toggle('split--vazio', !candidaturas.length);
+    if (!candidaturas.length) {
+      $('#gruposCandidaturas').innerHTML = '';
+      $('#candidaturaDetalhe').innerHTML = '';
+      container.innerHTML = `<div class="card"><div class="empty empty--c">${UI.ic('lista')}<p><b>Você ainda não se candidatou a nenhuma vaga.</b></p><p>Quando você se candidatar, cada etapa do processo aparece aqui.</p><button type="button" class="btn btn-p" data-ir-vagas>Encontrar vagas</button></div></div>`;
+      return;
+    }
+    // Abas do protótipo: em andamento (até a etapa de entrevista) e encerradas.
+    const ativa = c => Number(c.ID_Status_Candidatura) <= 4;
+    const qtdAtivas = candidaturas.filter(ativa).length;
+    const selecionada = candidaturas.find(c => c.ID_Candidaturas === candidaturaSelecionada);
+    if (selecionada) grupoCandidaturas = ativa(selecionada) ? 'andamento' : 'encerradas';
+    if (!grupoCandidaturas) grupoCandidaturas = qtdAtivas ? 'andamento' : 'encerradas';
+    $('#gruposCandidaturas').innerHTML = [['andamento', 'Em andamento', qtdAtivas], ['encerradas', 'Encerradas', candidaturas.length - qtdAtivas]]
+      .map(([id, nome, n]) => `<button type="button" class="segmentos__item" data-grupo="${id}"${id === grupoCandidaturas ? ' aria-current="page"' : ''}>${nome} <span class="segmentos__conta">${n}</span></button>`).join('');
+    const visiveis = candidaturas.filter(c => (grupoCandidaturas === 'andamento') === ativa(c));
+    if (!visiveis.some(c => c.ID_Candidaturas === candidaturaSelecionada)) candidaturaSelecionada = visiveis[0]?.ID_Candidaturas || '';
+    container.innerHTML = visiveis.length
+      ? visiveis.map(itemCandidaturaHtml).join('')
+      : `<div class="card"><div class="empty empty--c">${UI.ic('archive')}<p>${grupoCandidaturas === 'andamento' ? 'Nenhuma candidatura em andamento.' : 'Nenhuma candidatura encerrada.'}</p></div></div>`;
+    if (LADO_A_LADO.matches && candidaturaSelecionada) abrirDetalheCandidatura(candidaturaSelecionada, false);
+    else if (!candidaturaSelecionada) $('#candidaturaDetalhe').innerHTML = `<div class="card detail"><div class="empty empty--c">${UI.ic('lista')}<p>Selecione uma candidatura para ver a linha do tempo, a entrevista e as mensagens.</p></div></div>`;
+  }
 
+  // Computador: o detalhe fica ao lado da lista. Tablet e celular: abre por cima (#modalAcompanhamento).
+  async function abrirDetalheCandidatura(id, focar = true) {
+    const c = candidaturasEmCache.find(x => x.ID_Candidaturas === id);
+    if (!c) return;
+    candidaturaSelecionada = id;
+    const geracao = ++geracaoDetalheCandidatura;
+    const aoLado = LADO_A_LADO.matches;
+    document.querySelectorAll('#listaCandidaturas .app-i').forEach(item => {
+      if (aoLado && item.dataset.acompanhar === id) item.setAttribute('aria-current', 'true'); else item.removeAttribute('aria-current');
+    });
+    const alvo = aoLado ? $('#candidaturaDetalhe') : $('#acompanhamentoConteudo');
+    const idTitulo = aoLado ? 'candidaturaDetalheTitulo' : 'modalAcompanhamentoTitulo';
+    if (!aoLado) {
+      alvo.innerHTML = `<h2 id="${idTitulo}">${escapeHtml(c.TituloVaga)}</h2><p class="meta">Carregando…</p>`;
+      if (!$('#modalAcompanhamento').open) $('#modalAcompanhamento').showModal();
+    } else if (!alvo.querySelector(`[data-detalhe-de="${CSS.escape(id)}"]`)) {
+      alvo.innerHTML = `<article class="card detail" aria-busy="true"><div class="detail__h"><h2 id="${idTitulo}">${escapeHtml(c.TituloVaga)}</h2><p class="meta">Carregando…</p></div></article>`;
+    }
+    try {
+      const [d, linha] = await Promise.all([
+        api(`/candidaturas/${encodeURIComponent(id)}`),
+        api(`/comunicacao/candidaturas/${encodeURIComponent(id)}/timeline`).catch(() => null),
+      ]);
+      if (geracao !== geracaoDetalheCandidatura) return;
+      const html = detalheCandidaturaHtml({...c, ...d, NomeEmpresa: c.NomeEmpresa, LogoEmpresa: c.LogoEmpresa}, d, linha, idTitulo);
+      alvo.innerHTML = aoLado
+        ? `<article class="card detail" data-detalhe-de="${escapeHtml(id)}" aria-labelledby="${idTitulo}">${html}</article>`
+        : `<div class="detail detail--modal" data-detalhe-de="${escapeHtml(id)}">${html}</div>`;
+      if (focar && aoLado) $('#' + idTitulo)?.focus?.();
+    } catch (erro) {
+      if (geracao === geracaoDetalheCandidatura) mostrarToast(erro.message, 'error');
+    }
+  }
 
   // O candidato desiste do processo; a empresa é avisada e a vaga não aceita nova candidatura dele.
   async function cancelarCandidatura(botao) {
@@ -1518,50 +1683,54 @@ document.addEventListener('DOMContentLoaded', () => {
     botao.disabled = true;
     try {
       await api(`/candidaturas/${botao.dataset.cancelarCandidatura}`, { method: 'DELETE' });
-      mostrarToast('Candidatura cancelada.');
+      mostrarToast('Candidatura cancelada. A empresa foi avisada.');
+      candidaturaSelecionada = botao.dataset.cancelarCandidatura;
       await carregarCandidaturas();
+      if (!LADO_A_LADO.matches && $('#modalAcompanhamento').open) abrirDetalheCandidatura(candidaturaSelecionada, false);
     } finally {
       botao.disabled = false;
     }
   }
 
-  $('#fecharAcompanhamento').addEventListener('click', () => $('#modalAcompanhamento').close());
-  $('#listaCandidaturas').addEventListener('click', async event => {
-    const button = event.target.closest('button'); if (!button) return;
-    try {
-      if (button.dataset.empresaMensagem) { await Talentix.conversation(button.dataset.empresaMensagem, button.dataset.contexto); return; }
-      if (button.dataset.cancelarCandidatura) { await cancelarCandidatura(button); return; }
-      if (!button.dataset.acompanhar) return;
-      const c = await api(`/candidaturas/${button.dataset.acompanhar}`);
-      const labels = {1:'Agendada',2:'Realizada',3:'Reagendada',4:'Cancelada',5:'Não compareceu'};
-      $('#acompanhamentoConteudo').innerHTML = `<h3>Etapas do processo</h3>${c.etapas.map(e => `<p>${escapeHtml(e.Ordem)}. ${escapeHtml(e.Nome)} — ${e.ID_Status_Etapa === 3 ? 'Concluída' : 'Em andamento'}</p>`).join('')}<h3>Entrevistas</h3>${c.entrevistas.length ? c.entrevistas.map(e => `<p>${escapeHtml(TalentixFormato.dataHora(e.DataHora))} — ${escapeHtml(labels[e.ID_Status_Entrevista])}</p><p>${escapeHtml(e.LocalOuLink)}</p>${[1,3].includes(Number(e.ID_Status_Entrevista)) ? TalentixAgenda.botao(e, c.TituloVaga) : ''}`).join('') : '<p>Nenhuma entrevista agendada.</p>'}${(c.respostas || []).length ? `<h3>Suas respostas à triagem</h3>${c.respostas.map(r => `<p><strong>${escapeHtml(r.Pergunta)}</strong><br>${escapeHtml(r.Resposta)}</p>`).join('')}` : ''}<button class="btn btn-secondary" data-solicitar-analise="${escapeHtml(c.ID_Vagas)}" data-candidatura="${escapeHtml(c.ID_Candidaturas)}">Analisar compatibilidade</button>`;
-      $('#modalAcompanhamento').showModal();
-      await mostrarHistoricoProcesso(c.ID_Candidaturas);
-    } catch (error) { mostrarToast(error.message, 'error'); }
-  });
-  // Histórico do processo (redesign 2026, lote 5): o que antes só aparecia na Central —
-  // mensagens, entrevistas, anexos e e-mails da candidatura — em ordem, dentro de "Acompanhar".
-  async function mostrarHistoricoProcesso(idCandidatura) {
-    const alvo = document.createElement('section');
-    alvo.className = 'historico-processo';
-    alvo.innerHTML = '<h3>Histórico do processo</h3><p class="hint">Carregando…</p>';
-    $('#acompanhamentoConteudo').append(alvo);
-    const tipos = {candidatura:'Candidatura', mensagem:'Mensagem', entrevista:'Entrevista', anexo:'Anexo', email:'E-mail'};
-    try {
-      const itens = await api(`/comunicacao/candidaturas/${encodeURIComponent(idCandidatura)}/timeline`);
-      alvo.innerHTML = '<h3>Histórico do processo</h3>' + (itens.length
-        ? `<ol class="historico-processo__lista">${itens.map(i => `<li><span class="historico-processo__tipo">${escapeHtml(tipos[i.tipo] || i.tipo)}</span><time>${escapeHtml(TalentixFormato.dataHora(i.data))}</time><p>${escapeHtml(i.texto || '')}</p></li>`).join('')}</ol>`
-        : '<p>Nada registrado ainda.</p>');
-    } catch {
-      alvo.innerHTML = '<h3>Histórico do processo</h3><p>Não foi possível carregar o histórico agora. Os dados acima continuam valendo.</p>';
-    }
+  // Abre a vaga da candidatura na aba Vagas (mesmo caminho do Início).
+  async function abrirVagaDaCandidatura(idVaga) {
+    const detalhe = await api(`/vagas/${encodeURIComponent(idVaga)}`);
+    if (!vagasEmCache.some(v => v.ID_Vagas === detalhe.ID_Vagas)) vagasEmCache.push(detalhe);
+    if ($('#modalAcompanhamento').open) $('#modalAcompanhamento').close();
+    document.querySelector('.nav-item[data-tab="vagas"]')?.click();
+    abrirDetalheVaga(detalhe.ID_Vagas);
   }
-  $('#acompanhamentoConteudo').addEventListener('click', async event => {
-    if (!event.target.dataset.solicitarAnalise) return;
-    event.target.disabled = true;
-    try { await api('/analises-ia', {method:'POST',body:JSON.stringify({id_candidato:idCandidato,id_vaga:event.target.dataset.solicitarAnalise,id_candidatura:event.target.dataset.candidatura})}); mostrarToast('Análise solicitada. Acompanhe na aba Desenvolvimento.'); }
-    catch(error) { mostrarToast(error.message, 'error'); } finally { event.target.disabled = false; }
+
+  // Ações do detalhe (ao lado ou por cima) e da lista.
+  async function acaoCandidatura(event) {
+    const botao = event.target.closest('button');
+    if (!botao) return;
+    try {
+      if (botao.dataset.acompanhar) { await abrirDetalheCandidatura(botao.dataset.acompanhar); return; }
+      if (botao.hasAttribute('data-ir-vagas')) { document.querySelector('.nav-item[data-tab="vagas"]')?.click(); return; }
+      if (botao.dataset.empresaMensagem) { await Talentix.conversation(botao.dataset.empresaMensagem, botao.dataset.contexto); return; }
+      if (botao.dataset.abrirVaga) { await abrirVagaDaCandidatura(botao.dataset.abrirVaga); return; }
+      if (botao.dataset.cancelarCandidatura) { await cancelarCandidatura(botao); return; }
+      if (botao.dataset.solicitarAnalise) {
+        botao.disabled = true;
+        try {
+          await api('/analises-ia', {method:'POST', body:JSON.stringify({id_candidato:idCandidato, id_vaga:botao.dataset.solicitarAnalise, id_candidatura:botao.dataset.candidatura})});
+          mostrarToast('Análise solicitada. Acompanhe na aba Desenvolvimento.');
+        } finally { botao.disabled = false; }
+      }
+    } catch (error) { mostrarToast(error.message, 'error'); }
+  }
+  $('#listaCandidaturas').addEventListener('click', acaoCandidatura);
+  $('#candidaturaDetalhe').addEventListener('click', acaoCandidatura);
+  $('#acompanhamentoConteudo').addEventListener('click', acaoCandidatura);
+  $('#fecharAcompanhamento').addEventListener('click', () => $('#modalAcompanhamento').close());
+  $('#modalAcompanhamento').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  // Ao passar para a largura de computador, o detalhe volta para o lado da lista.
+  LADO_A_LADO.addEventListener('change', () => {
+    if (LADO_A_LADO.matches && $('#modalAcompanhamento').open) $('#modalAcompanhamento').close();
+    if (candidaturasEmCache.length) renderizarCandidaturas();
   });
+
   let developmentTimer;
   async function carregarDesenvolvimento() {
     clearTimeout(developmentTimer);

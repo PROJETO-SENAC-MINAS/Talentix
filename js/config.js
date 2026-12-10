@@ -73,6 +73,11 @@ window.TalentixFormato = (() => {
     const d = paraData(valor);
     return d ? d.toLocaleDateString('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit' }) : '';
   }
+  // "06 dez": como no protótipo (datas da candidatura e da linha do tempo).
+  function diaMesCurto(valor) {
+    const d = paraData(valor);
+    return d ? d.toLocaleDateString('pt-BR', { timeZone: FUSO, day: '2-digit', month: 'short' }).replace(' de ', ' ').replace('.', '') : '';
+  }
   function dataHora(valor) {
     const d = paraData(valor);
     if (!d) return '';
@@ -84,7 +89,7 @@ window.TalentixFormato = (() => {
     const quantidade = Number(n) || 0;
     return `${quantidade} ${quantidade === 1 ? singular : pluralTexto}`;
   }
-  return { paraData, data, diaMes, dataHora, plural };
+  return { paraData, data, diaMes, diaMesCurto, dataHora, plural };
 })();
 
 // Campo de arquivo em português: o botão nativo segue o idioma do navegador
@@ -182,9 +187,9 @@ window.TalentixAgenda = (() => {
   }
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // Botão pronto para listas de entrevistas; o clique é tratado abaixo, por delegação.
-  function botao(entrevista, tituloVaga) {
+  function botao(entrevista, tituloVaga, classe = 'btn btn-secondary btn-small') {
     const titulo = 'Entrevista' + ((tituloVaga || entrevista.TituloVaga) ? ' · ' + (tituloVaga || entrevista.TituloVaga) : '');
-    return `<button type="button" class="btn btn-secondary btn-small" data-agenda-inicio="${esc(entrevista.DataHora)}" data-agenda-titulo="${esc(titulo)}" data-agenda-local="${esc(entrevista.LocalOuLink || '')}">Adicionar à agenda</button>`;
+    return `<button type="button" class="${esc(classe)}" data-agenda-inicio="${esc(entrevista.DataHora)}" data-agenda-titulo="${esc(titulo)}" data-agenda-local="${esc(entrevista.LocalOuLink || '')}">Adicionar à agenda</button>`;
   }
   document.addEventListener('click', event => {
     const alvo = event.target.closest('[data-agenda-inicio]');

@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="../icons/talentix.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icons/talentix-192.png">
     <title>Meu painel — Talentix</title>
-    <link rel="stylesheet" href="../css/painel.css?v=20261226"><link rel="stylesheet" href="../css/componentes.css?v=20261226">
-    <link rel="stylesheet" href="../css/perfil-profissional.css?v=20261226">
-    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261226">
-  <link rel="stylesheet" href="../css/identidade.css?v=20261226">
+    <link rel="stylesheet" href="../css/painel.css?v=20261227"><link rel="stylesheet" href="../css/componentes.css?v=20261227">
+    <link rel="stylesheet" href="../css/perfil-profissional.css?v=20261227">
+    <link rel="stylesheet" href="../css/acessibilidade.css?v=20261227">
+  <link rel="stylesheet" href="../css/identidade.css?v=20261227">
   </head>
 
   <body class="candidate-dashboard">
@@ -403,8 +403,13 @@
             </div>
           </header>
           <nav class="segmentos" id="gruposCandidaturas" aria-label="Candidaturas por situação"></nav>
-          <div class="list" id="listaCandidaturas">
-            <p class="empty-state">Carregando suas candidaturas…</p>
+          <div class="split split--apps" id="candidaturasSplit">
+            <div class="apps-col">
+              <div class="apps" id="listaCandidaturas">
+                <p class="empty-state">Carregando suas candidaturas…</p>
+              </div>
+            </div>
+            <aside class="detail-col" id="candidaturaDetalhe" aria-label="Detalhe da candidatura"></aside>
           </div>
         </section>
         <section class="tab-panel" id="tab-notificacoes">
@@ -518,12 +523,11 @@
         </div>
       </form>
     </dialog>
-    <dialog aria-labelledby="modalAcompanhamentoTitulo" id="modalAcompanhamento">
-      <div class="dialog-header">
-        <h2 id="modalAcompanhamentoTitulo">Acompanhamento</h2>
-        <button id="fecharAcompanhamento" type="button" aria-label="Fechar acompanhamento">×</button>
+    <dialog class="modal-overlay" id="modalAcompanhamento" aria-labelledby="modalAcompanhamentoTitulo">
+      <div class="modal modal--wide">
+        <button type="button" class="modal__close" id="fecharAcompanhamento" aria-label="Fechar acompanhamento">✕</button>
+        <div id="acompanhamentoConteudo"><h2 id="modalAcompanhamentoTitulo">Acompanhamento</h2></div>
       </div>
-      <div id="acompanhamentoConteudo"></div>
     </dialog>
     <dialog id="modalPerfilSalvo" aria-labelledby="tituloPerfilSalvo">
       <div class="dialog-header"><h2 id="tituloPerfilSalvo">Seu perfil salvo</h2><button type="button" data-fechar-dialogo="modalPerfilSalvo" aria-label="Fechar prévia do perfil">×</button></div>
@@ -539,7 +543,7 @@
       <div class="dialog-header"><h2 id="tituloNomeCurriculo">Nome da versão</h2><button type="button" data-fechar-dialogo="modalNomeCurriculo" aria-label="Fechar edição do currículo">×</button></div>
       <form id="formNomeCurriculo"><input type="hidden" id="nomeCurriculoId"><div class="field"><label for="nomeCurriculoTexto">Nome do currículo</label><input id="nomeCurriculoTexto" maxlength="150" required></div><p id="nomeCurriculoErro" role="alert" hidden></p><div class="dialog-actions"><button type="button" class="btn btn-secondary" data-fechar-dialogo="modalNomeCurriculo">Cancelar</button><button class="btn btn-primary" type="submit">Salvar nome</button></div></form>
     </dialog>
-    <script src="../js/config.js?v=20261226"></script> <script src="../js/componentes.js?v=20261226"></script><script src="../js/painel-comum.js?v=20261226"></script> <script src="../js/dashboard-candidato.js?v=20261226"></script> <script src="../js/perfil-profissional.js?v=20261226"></script> <script src="../js/perfil-secoes.js?v=20261226"></script> <script src="../js/perfil-capa.js?v=20261226"></script> <script src="../js/curriculo-versoes.js?v=20261226"></script> <script src="../js/seguranca-conta.js?v=20261226"></script> <script src="../js/ats-consentimentos.js?v=20261226"></script><script src="../js/acessibilidade.js?v=20261226"></script>
-  <script src="../js/ajudante.js?v=20261226"></script>
+    <script src="../js/config.js?v=20261227"></script> <script src="../js/componentes.js?v=20261227"></script><script src="../js/painel-comum.js?v=20261227"></script> <script src="../js/dashboard-candidato.js?v=20261227"></script> <script src="../js/perfil-profissional.js?v=20261227"></script> <script src="../js/perfil-secoes.js?v=20261227"></script> <script src="../js/perfil-capa.js?v=20261227"></script> <script src="../js/curriculo-versoes.js?v=20261227"></script> <script src="../js/seguranca-conta.js?v=20261227"></script> <script src="../js/ats-consentimentos.js?v=20261227"></script><script src="../js/acessibilidade.js?v=20261227"></script>
+  <script src="../js/ajudante.js?v=20261227"></script>
   </body>
 </html>
